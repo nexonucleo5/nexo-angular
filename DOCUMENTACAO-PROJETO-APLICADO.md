@@ -1,0 +1,232 @@
+# DOCUMENTAÇÃO — PROJETO APLICADO
+
+## NEXO: Núcleo de Execução e Orientação Acadêmica
+
+**Instituição:** UNISENAI  
+**Autores:** Felipe Cascaes, Gabriel Zapelini, Lucas Machado, Henrique Pereira e Rodrigo de Mello  
+**Orientador:** Felipe Moura  
+**Local:** Tubarão — SC  
+**Ano:** 2026  
+**Versão documentada:** develop após a feature f29
+
+> Este arquivo é a fonte editável e versionada da documentação apresentada em PDF/imagens. Toda alteração mesclada na `develop` deve atualizar a seção correspondente e o histórico ao final deste documento.
+
+## 1. Objetivo do sistema
+
+O Nexo é uma plataforma de gestão de aprendizagem para alunos do Ensino Fundamental e Médio. O sistema reúne conteúdos didáticos, desafios, acompanhamento acadêmico, diário de classe, avaliações, comunicação e gestão institucional. O objetivo é apoiar o aprendizado e permitir intervenções pedagógicas com base em dados reais de notas, frequência, acesso e engajamento.
+
+## 2. Perfis e controle de acesso
+
+O controle de acesso é aplicado no Angular e novamente no Spring Boot. O backend é a fonte de verdade.
+
+| Perfil | Escopo principal |
+|---|---|
+| Aluno | Matérias da própria etapa, desafios, notas, progresso, ranking e mensagens |
+| Professor | Turmas atribuídas, diário, avaliações, notas, comunicação e mensagens |
+| Diretor | Dashboard institucional, evasão, monitoramento docente, relatórios, inscrições, cadastros, catálogo e contas pedagógicas |
+| Administrador | Contas, papéis privilegiados, catálogo e auditoria completa |
+
+### 2.1 Limites administrativos
+
+- O diretor pode administrar contas de alunos e professores.
+- O diretor não pode redefinir senha, ativar ou desativar contas de diretor ou administrador.
+- Somente o administrador altera papéis privilegiados e administra outras contas privilegiadas.
+- Uma senha provisória gera uma sessão restrita. Até a troca, o backend aceita somente troca de senha, renovação, consulta da própria sessão e logout.
+
+## 3. Sistema do diretor
+
+### 3.1 Dashboard executivo
+
+**Rota:** `/diretor-dashboards`  
+**API consolidada:** `GET /api/diretor/dashboard`
+
+O dashboard apresenta:
+
+- total de alunos;
+- percentual de alunos classificados com risco alto;
+- engajamento médio;
+- desempenho geral;
+- desempenho e frequência por turma;
+- alunos em risco de evasão;
+- correções pendentes;
+- baixa frequência;
+- cadastros aguardando aprovação.
+
+A f29 consolidou o carregamento do painel. Alunos, notas e frequência são carregados uma vez no backend e reutilizados no cálculo de desempenho e evasão. Antes, três chamadas paralelas repetiam as leituras institucionais e mantinham o painel bloqueado até todas terminarem.
+
+### 3.2 Gestão de evasão
+
+**Rota:** `/evasao`  
+**APIs:**
+
+- `GET /api/evasao/risco`
+- `POST /api/evasao/alunos/{alunoId}/intervencoes`
+
+A tela permite busca, filtro por turma e risco, exportação CSV, consulta detalhada e registro de intervenção pedagógica.
+
+A classificação usa notas, frequência, engajamento e último acesso. Um aluno recém-cadastrado e sem histórico passa a receber a classificação **Sem dados**, em vez de nascer incorretamente como risco alto. A interface mostra “Sem dados” em vez de transformar ausência de frequência em 100%.
+
+O sistema não fabrica número de matrícula. Como o Nexo não é o sistema acadêmico responsável pela matrícula institucional, esse campo foi removido do relatório de evasão.
+
+### 3.3 Monitoramento docente
+
+**Rota:** `/monitoramento`  
+**API:** `GET /api/monitoramento/professores`
+
+A tela apresenta disciplinas, turmas, correções, interações, tempo de resposta, avaliação e produtividade. Professores sem histórico suficiente aparecem como **Sem dados**. O cálculo visual de produtividade trata total zero e não gera mais `NaN%`.
+
+O botão de conversa usa o ID da conta do professor, diferente do ID do cadastro docente. Docentes sem conta não podem receber chat e o botão explica o motivo.
+
+### 3.4 Relatórios
+
+**Rota:** `/relatorios`
+
+- consulta de desempenho institucional;
+- filtro pelos períodos que possuem nota;
+- exportação PDF;
+- exportação XLSX;
+- médias calculadas apenas sobre alunos que possuem nota;
+- frequência por turma calculada apenas sobre alunos que possuem chamada registrada.
+
+### 3.5 Contas, inscrições, cadastros e catálogo
+
+O menu do diretor agora expõe as rotas já autorizadas no backend:
+
+- `/admin-dashboard`;
+- `/contas`;
+- `/catalogo`;
+- `/inscricoes`;
+- `/cadastro`.
+
+A tela de contas percorre todas as páginas da API, eliminando o truncamento silencioso nos primeiros 100 registros. As ações sobre contas privilegiadas são ocultadas para o diretor e recusadas pelo servidor.
+
+## 4. Autenticação e desempenho do login
+
+### 4.1 Fluxo
+
+1. O Angular envia uma única requisição para `POST /api/auth/login`.
+2. O backend consulta o usuário e executa uma comparação BCrypt, inclusive para login inexistente.
+3. O backend registra auditoria, emite o JWT e grava o hash do refresh token.
+4. O refresh token é enviado em cookie `HttpOnly` e `SameSite=Strict`.
+5. O access token fica somente em memória.
+6. O Angular navega diretamente para o painel do papel autenticado.
+
+### 4.2 Melhorias da f29
+
+- Removido o atraso artificial de 120 ms após o login.
+- O schema de novas instalações ganhou índice único em `lower(login)`, compatível com a busca sem diferença entre maiúsculas e minúsculas.
+- Diretor, professor e administrador seguem diretamente para o painel correto, evitando carregar o componente agregador com painéis de outros papéis.
+- O dashboard do diretor passou de várias chamadas com leituras repetidas para uma resposta consolidada.
+- A comparação BCrypt foi mantida. Reduzir seu custo facilitaria ataques de força bruta e não deve ser feito sem benchmark no mesmo hardware da produção.
+
+### 4.3 Medição recomendada em produção
+
+Monitorar p50, p95 e p99 separando:
+
+- tempo do `POST /api/auth/login`;
+- espera por conexão Hikari;
+- tempo do BCrypt;
+- tempo da primeira navegação;
+- tempo do `GET /api/diretor/dashboard`;
+- primeiro acesso após o cold start e acessos em regime estável.
+
+## 5. Segurança
+
+### 5.1 Controles aplicados
+
+- BCrypt para senhas;
+- JWT curto e refresh token rotativo;
+- refresh token armazenado no banco somente como SHA-256;
+- revogação imediata no logout, redefinição de senha, desativação e troca de papel;
+- bloqueio por conta e origem contra força bruta;
+- detecção de reutilização de refresh token;
+- CSP, CORS explícito, `nosniff` e política de referrer;
+- autorização por papel e por recurso no backend;
+- senha provisória restrita pelo backend;
+- limite de 20 envios multipart de chat por usuário por minuto;
+- frequência aceita somente alunos pertencentes à turma informada;
+- anexos limitados em quantidade e tamanho;
+- trilha de auditoria para login e alterações administrativas.
+
+### 5.2 Implantação segura
+
+O Docker Compose não contém segredo JWT, senha de banco ou conta privilegiada padrão. São obrigatórias:
+
+- `POSTGRES_PASSWORD`;
+- `NEXO_JWT_SECRET`, com ao menos 32 bytes;
+- `NEXO_BOOTSTRAP_ADMIN_LOGIN`;
+- `NEXO_BOOTSTRAP_ADMIN_PASSWORD`, com ao menos 12 caracteres.
+
+A primeira conta é criada apenas se o banco estiver vazio e precisa trocar a senha no primeiro acesso. O seed com usuários `admin`, `diretor`, `professor` e `aluno` só pode rodar no H2 de desenvolvimento; se for habilitado contra PostgreSQL, a aplicação recusa iniciar.
+
+## 6. Requisitos atualizados
+
+### Requisitos funcionais
+
+- **RF25:** o diretor deve consultar um dashboard institucional consolidado.
+- **RF26:** o diretor deve identificar alunos sem histórico como “Sem dados”.
+- **RF27:** o diretor deve registrar intervenções pedagógicas na gestão de evasão.
+- **RF28:** o diretor deve administrar somente contas de alunos e professores.
+- **RF29:** o administrador inicial deve ser criado por credenciais fornecidas no ambiente e trocar a senha no primeiro acesso.
+
+### Requisitos não funcionais
+
+- **RNF12:** a sessão com senha provisória deve ser restrita no servidor.
+- **RNF13:** o painel do diretor não deve repetir leituras globais de notas e frequência na mesma abertura.
+- **RNF14:** a implantação deve falhar quando os segredos obrigatórios não forem informados.
+- **RNF15:** uploads multipart devem possuir limitação por usuário.
+- **RNF16:** ausência de dados não pode ser apresentada como zero, 100% ou classificação de risco real.
+
+## 7. Testes e critérios de aceite
+
+A f29 é validada por:
+
+- testes de autorização do diretor contra contas administrativas;
+- teste de bloqueio da API durante o uso de senha provisória;
+- teste do contrato consolidado do dashboard;
+- teste de aluno sem histórico;
+- teste de registro de intervenção;
+- suíte completa do backend;
+- suíte de componentes/serviços Angular;
+- compilação TypeScript;
+- build de produção Angular.
+
+## 8. Pontos de atenção para produção
+
+A revisão da f29 não permite afirmar risco zero. Os itens abaixo exigem uma etapa posterior antes de uma implantação com dados reais em larga escala:
+
+- **Alto — comunicação pedagógica:** conversas e dúvidas antigas não possuem responsável/turma persistidos em todos os registros. O diretor tem visão institucional, mas o escopo entre professores ainda precisa de migração de dados e testes de propriedade por objeto.
+- **Alto — armazenamento de anexos:** a f29 limita a taxa de upload, porém os bytes ainda ficam no PostgreSQL. Produção deve usar quota cumulativa e armazenamento de objetos com política de retenção.
+- **Médio — métricas docentes legadas:** alguns indicadores de produtividade permanecem armazenados no cadastro do professor. Devem ser substituídos integralmente por agregações de avaliações, atividades e mensagens.
+- **Médio — relatório por período:** notas respeitam o período selecionado, enquanto frequência e engajamento ainda representam o estado acumulado/atual. A interface deve explicitar isso ou o modelo deve versionar todas as métricas por período.
+- **Médio — concorrência de login:** o BCrypt é executado dentro da transação de login. Em carga alta, medir contenção do pool Hikari e, se confirmada, separar leitura, BCrypt e emissão em transações curtas com revalidação da conta.
+- **Migração:** o índice `lower(login)` está no schema de instalações novas. Bancos existentes devem verificar colisões de login antes de criar o mesmo índice.
+
+## 9. Decisões de projeto
+
+- O Nexo não armazena CPF, endereço, documentos ou matrícula institucional do aluno.
+- O papel `ADMIN` cuida de privilégios e auditoria. O `DIRETOR` cuida da operação pedagógica e de contas não privilegiadas.
+- O backend decide autorização. Guards e botões do frontend não são barreiras de segurança.
+- Ausência de histórico é um estado próprio e não um valor zero.
+- O seed é ferramenta de desenvolvimento, não mecanismo de criação de usuário em produção.
+
+## 10. Histórico da develop
+
+### f29 — refatoramento do diretor, segurança e login
+
+- dashboard do diretor consolidado;
+- risco `SEM_DADOS` para aluno sem histórico;
+- registro real de intervenção;
+- frequência por turma sem distorção por ausência de chamadas;
+- remoção da matrícula fabricada na evasão;
+- menu do diretor com administração, contas e catálogo;
+- listagem completa de contas acima de 100 registros;
+- diretor impedido de alterar contas privilegiadas;
+- senha provisória bloqueada no backend;
+- Docker sem segredo JWT, senha ou conta padrão;
+- bootstrap seguro do primeiro administrador;
+- seed restrito ao H2;
+- limite para uploads do chat;
+- atraso artificial do login removido;
+- navegação direta ao painel do papel;
+- documentação versionada criada e README de implantação atualizado.

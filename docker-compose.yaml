@@ -1,7 +1,7 @@
 # docker compose up -d --build  ->  http://localhost:8080
 #
-# Funciona sem .env: os valores abaixo são padrões de desenvolvimento.
-# Para trocar senha/segredo, crie um .env (veja .env.example).
+# Requer um .env com POSTGRES_PASSWORD e NEXO_JWT_SECRET. Veja .env.example.
+# O seed de demonstração fica desligado por padrão para não criar contas previsíveis.
 name: nexo
 
 x-endurecimento: &endurecimento
@@ -21,7 +21,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-nexo}
       POSTGRES_USER: ${POSTGRES_USER:-nexo}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nexo-dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
     volumes:
       - nexo-pgdata:/var/lib/postgresql/data
     ports:
@@ -42,10 +42,12 @@ services:
       DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-nexo}
       DB_USER: ${POSTGRES_USER:-nexo}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-nexo-dev}
-      NEXO_JWT_SECRET: ${NEXO_JWT_SECRET:-nexo-dev-jwt-secret-troque-em-producao-0123456789}
+      NEXO_JWT_SECRET: ${NEXO_JWT_SECRET:?defina NEXO_JWT_SECRET no .env com pelo menos 32 bytes}
+      NEXO_BOOTSTRAP_ADMIN_LOGIN: ${NEXO_BOOTSTRAP_ADMIN_LOGIN:?defina NEXO_BOOTSTRAP_ADMIN_LOGIN no .env}
+      NEXO_BOOTSTRAP_ADMIN_PASSWORD: ${NEXO_BOOTSTRAP_ADMIN_PASSWORD:?defina NEXO_BOOTSTRAP_ADMIN_PASSWORD no .env}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
       PROXY_SALTOS_CONFIAVEIS: 1
-      SEED_ENABLED: ${SEED_ENABLED:-true}
+      SEED_ENABLED: ${SEED_ENABLED:-false}
     tmpfs:
       - /tmp
     depends_on:

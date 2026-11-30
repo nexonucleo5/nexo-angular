@@ -52,6 +52,9 @@ public class JwtService {
                 .claim("uid", usuario.getId())
                 .claim("role", usuario.getRole().name())
                 .claim("nome", usuario.getNome())
+                // Senha provisória recebe token restrito. O Angular orienta a troca,
+                // mas o servidor também bloqueia o restante da API.
+                .claim("trocaSenha", usuario.isPrecisaTrocarSenha())
                 // O iat padrão tem precisão de segundos. Para a revogação por usuário isso
                 // é pouco: quem recebe uma senha provisória e entra no mesmo segundo da
                 // redefinição teria o token recusado. Este claim (assinado, não forjável)

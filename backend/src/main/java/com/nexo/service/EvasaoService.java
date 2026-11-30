@@ -1,5 +1,6 @@
 package com.nexo.service;
 
+import com.nexo.api.ApiException;
 import com.nexo.domain.Aluno;
 import com.nexo.repository.AlunoRepository;
 import org.springframework.stereotype.Service;
@@ -14,12 +15,14 @@ import java.util.List;
 @Service
 public class EvasaoService {
 
-    public enum Risco { BAIXO, MEDIO, ALTO }
+    public enum Risco { SEM_DADOS, BAIXO, MEDIO, ALTO }
 
-    public record AlunoRiscoDTO(Long alunoId, String nome, String turma, String matricula,
+    public record AlunoRiscoDTO(Long alunoId, String nome, String turma,
                                 double media, double percentualFaltas, int engajamento, Risco risco,
                                 String foto, String motivoPrincipal, java.time.Instant ultimoAcessoEm,
                                 int intervencoes, java.time.Instant ultimaIntervencaoEm) {}
+
+    public record IntervencaoDTO(int intervencoes, java.time.Instant ultimaIntervencaoEm) {}
 
     private final AlunoRepository alunos;
     private final AgregadosAcademicos agregados;
@@ -54,14 +57,29 @@ public class EvasaoService {
                 .toList();
     }
 
+    @Transactional
+    public IntervencaoDTO registrarIntervencao(Long alunoId) {
+        Aluno aluno = alunos.findById(alunoId)
+                .orElseThrow(() -> ApiException.notFound("Aluno não encontrado."));
+        aluno.setIntervencoes(aluno.getIntervencoes() + 1);
+        aluno.setUltimaIntervencaoEm(java.time.Instant.now());
+        alunos.save(aluno);
+        return new IntervencaoDTO(aluno.getIntervencoes(), aluno.getUltimaIntervencaoEm());
+    }
+
     /** Classificação pura: não toca no banco, só consulta os agregados já carregados. */
     public AlunoRiscoDTO avaliar(Aluno aluno, AgregadosAcademicos.Indices indices) {
         double media = indices.mediaOuZero(aluno.getId());
         double percentualFaltas = indices.percentualFaltas(aluno.getId());
 
         int engajamento = aluno.getEngajamento();
+        boolean semHistorico = !indices.temFrequencia(aluno.getId())
+                && !indices.temNota(aluno.getId())
+                && aluno.getUltimoAcessoEm() == null;
         Risco risco;
-        if (percentualFaltas > 25 || (media > 0 && media < 5.0) || engajamento < 30) {
+        if (semHistorico) {
+            risco = Risco.SEM_DADOS;
+        } else if (percentualFaltas > 25 || (media > 0 && media < 5.0) || engajamento < 30) {
             risco = Risco.ALTO;
         } else if (percentualFaltas > 15 || (media > 0 && media < 6.5) || engajamento < 55) {
             risco = Risco.MEDIO;
@@ -71,24 +89,10 @@ public class EvasaoService {
 
         return new AlunoRiscoDTO(aluno.getId(), aluno.getNome(),
                 aluno.getTurma() != null ? aluno.getTurma().getNome() : null,
-                matricula(aluno.getId()),
                 Math.round(media * 10.0) / 10.0, percentualFaltas, engajamento, risco,
-                aluno.getFoto(), motivoPrincipal(percentualFaltas, media, engajamento),
+                aluno.getFoto(), semHistorico ? "Dados insuficientes para classificar"
+                        : motivoPrincipal(percentualFaltas, media, engajamento),
                 aluno.getUltimoAcessoEm(), aluno.getIntervencoes(), aluno.getUltimaIntervencaoEm());
-    }
-
-    /**
-     * Mesmo resultado de {@code String.format("2024%03d", id)}, sem o custo de compilar
-     * a máscara e montar um Formatter — este método roda para cada aluno da escola em
-     * toda abertura da tela de evasão e do dashboard do professor.
-     */
-    private static String matricula(Long id) {
-        String sufixo = String.valueOf(id);
-        return switch (sufixo.length()) {
-            case 1 -> "202400" + sufixo;
-            case 2 -> "20240" + sufixo;
-            default -> "2024" + sufixo;
-        };
     }
 
     /** Motivo dominante do risco, derivado dos mesmos fatores usados na classificação. */

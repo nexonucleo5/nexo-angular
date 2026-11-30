@@ -1,7 +1,6 @@
 package com.nexo.web;
 
-import com.nexo.repository.ConteudoAulaRepository;
-import com.nexo.repository.ProfessorRepository;
+import com.nexo.service.DiretorDashboardService;
 import com.nexo.service.EvasaoService;
 import com.nexo.service.RelatorioService;
 import org.springframework.http.HttpHeaders;
@@ -20,13 +19,19 @@ public class GestaoDiretorController {
 
     private final EvasaoService evasaoService;
     private final RelatorioService relatorioService;
-    private final ProfessorRepository professores;
+    private final DiretorDashboardService dashboardService;
+
     public GestaoDiretorController(EvasaoService evasaoService, RelatorioService relatorioService,
-                                   ProfessorRepository professores,
-                                   ConteudoAulaRepository conteudos) {
+                                   DiretorDashboardService dashboardService) {
         this.evasaoService = evasaoService;
         this.relatorioService = relatorioService;
-        this.professores = professores;
+        this.dashboardService = dashboardService;
+    }
+
+    /** Painel consolidado: um único carregamento de alunos, notas e frequência. */
+    @GetMapping("/api/diretor/dashboard")
+    public DiretorDashboardService.DashboardDTO dashboard() {
+        return dashboardService.montar();
     }
 
     // ── Gestão de Evasão ─────────────────────────────────────────────────────
@@ -36,6 +41,11 @@ public class GestaoDiretorController {
                                                    @RequestParam(required = false) Long turma,
                                                    @RequestParam(required = false) String busca) {
         return evasaoService.calcularRisco(risco, turma, busca);
+    }
+
+    @PostMapping("/api/evasao/alunos/{alunoId}/intervencoes")
+    public EvasaoService.IntervencaoDTO registrarIntervencao(@PathVariable Long alunoId) {
+        return evasaoService.registrarIntervencao(alunoId);
     }
 
     // ── Relatórios ───────────────────────────────────────────────────────────
@@ -66,35 +76,8 @@ public class GestaoDiretorController {
 
     // ── Monitoramento Docente ────────────────────────────────────────────────
 
-    /**
-     * O {@code id} é o do Professor; {@code usuarioId} é o da conta de login, que é
-     * por onde o chat identifica o interlocutor. São numerações diferentes (tabelas
-     * distintas), então mandar o id do professor para o chat abriria a conversa de
-     * outra pessoa. Vem nulo para docente ainda sem conta — nesse caso não há com
-     * quem conversar, e a tela desabilita o botão.
-     */
-    public record ProfessorMonitorDTO(Long id, Long usuarioId, String nome, String disciplina, String foto,
-                                      String turmas, int correcoesPendentes, double tempoRespostaDias,
-                                      int interacoesSemana, double avaliacao, int tarefasConcluidas,
-                                      int tarefasTotal, String status) {}
-
-    /** Classificação de desempenho derivada da avaliação docente. */
-    private static String statusDe(double avaliacao) {
-        if (avaliacao >= 4.7) return "Excelente";
-        if (avaliacao >= 4.3) return "Bom";
-        return "Atenção";
-    }
-
     @GetMapping("/api/monitoramento/professores")
-    public List<ProfessorMonitorDTO> monitoramento() {
-        return professores.findAllComMaterias().stream()
-                .sorted((a, b) -> Double.compare(b.getAvaliacao(), a.getAvaliacao()))
-                .map(p -> new ProfessorMonitorDTO(p.getId(),
-                        p.getUsuario() != null ? p.getUsuario().getId() : null,
-                        p.getNome(), p.getDisciplinas(), p.getFoto(),
-                        p.getTurmas(), p.getCorrecoesPendentes(), p.getTempoRespostaDias(),
-                        p.getInteracoesSemana(), p.getAvaliacao(), p.getTarefasConcluidas(),
-                        p.getTarefasTotal(), statusDe(p.getAvaliacao())))
-                .toList();
+    public List<DiretorDashboardService.ProfessorMonitorDTO> monitoramento() {
+        return dashboardService.monitoramento();
     }
 }

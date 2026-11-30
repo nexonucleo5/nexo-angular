@@ -62,6 +62,13 @@ public class RelatorioService {
     public Desempenho desempenho(String periodo) {
         var indices = agregados.carregar(periodo);
         var todosAlunos = alunos.findAllComTurma();
+        return montarDesempenho(todosAlunos, indices, turmas.findAll());
+    }
+
+    /** Monta os KPIs a partir de um snapshot já carregado, usado pelo dashboard consolidado. */
+    public Desempenho montarDesempenho(List<Aluno> todosAlunos,
+                                       AgregadosAcademicos.Indices indices,
+                                       List<Turma> todasTurmas) {
         long total = todosAlunos.size();
 
         // Um único passo pelos alunos alimenta os quatro KPIs. A versão anterior
@@ -94,22 +101,26 @@ public class RelatorioService {
                 .collect(Collectors.groupingBy(a -> a.getTurma().getId()));
 
         List<SerieTurma> series = new ArrayList<>(porTurma.size());
-        for (Turma turma : turmas.findAll()) {
+        for (Turma turma : todasTurmas) {
             var alunosTurma = porTurma.getOrDefault(turma.getId(), List.of());
             if (alunosTurma.isEmpty()) continue;
             double somaTurma = 0;
             int comNotaTurma = 0;
             double somaPresenca = 0;
+            int comFrequenciaTurma = 0;
             for (Aluno a : alunosTurma) {
                 Double m = indices.media(a.getId());
                 if (m != null) {
                     somaTurma += m;
                     comNotaTurma++;
                 }
-                somaPresenca += indices.percentualPresenca(a.getId());
+                if (indices.temFrequencia(a.getId())) {
+                    somaPresenca += indices.percentualPresenca(a.getId());
+                    comFrequenciaTurma++;
+                }
             }
             double media = arred(comNotaTurma == 0 ? 0 : somaTurma / comNotaTurma);
-            double freq = arred(somaPresenca / alunosTurma.size());
+            double freq = arred(comFrequenciaTurma == 0 ? 0 : somaPresenca / comFrequenciaTurma);
             series.add(new SerieTurma(turma.getNome(), media, freq, alunosTurma.size()));
         }
 

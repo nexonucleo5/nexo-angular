@@ -8,22 +8,23 @@ import { resolverFoto } from '../core/avatar';
 
 /** Aluno em risco já no formato de exibição da tela (derivado do DTO agregado do backend). */
 interface AlunoRiscoView {
+  alunoId: number;
   nome: string;
-  matricula: string;
   turma: string;
-  frequencia: number;
-  participacao: number;
-  notaMedia: number;
+  frequencia: number | null;
+  participacao: number | null;
+  notaMedia: number | null;
   ultimoAcesso: string;
-  risco: 'Alto' | 'Médio' | 'Baixo';
+  risco: 'Alto' | 'Médio' | 'Baixo' | 'Sem dados';
   motivoPrincipal: string;
-  intervencoes: string;
+  intervencoes: number;
   tempoIntervencao: string;
   foto: string;
 }
 
 
-const RISCO_LABEL: Record<RiscoEvasao, 'Alto' | 'Médio' | 'Baixo'> = {
+const RISCO_LABEL: Record<RiscoEvasao, 'Alto' | 'Médio' | 'Baixo' | 'Sem dados'> = {
+  SEM_DADOS: 'Sem dados',
   ALTO: 'Alto',
   MEDIO: 'Médio',
   BAIXO: 'Baixo',
@@ -47,8 +48,9 @@ export class GestaoEvasao {
   readonly erro = signal(false);
   private readonly alunos = signal<AlunoRiscoView[]>([]);
   readonly detalhe = signal<AlunoRiscoView | null>(null);
+  readonly registrandoIntervencao = signal(false);
 
-  readonly riscos = ['Todos os Riscos', 'Risco Alto', 'Risco Médio', 'Risco Baixo'];
+  readonly riscos = ['Todos os Riscos', 'Risco Alto', 'Risco Médio', 'Risco Baixo', 'Sem dados'];
 
   /** Turmas reais derivadas dos dados carregados (antes eram fixas e não batiam com o backend). */
   readonly turmas = computed(() => {
@@ -65,7 +67,6 @@ export class GestaoEvasao {
       const condicaoBusca =
         !termo ||
         this.normalizar(aluno.nome).includes(termo) ||
-        aluno.matricula.includes(termo) ||
         this.normalizar(aluno.turma).includes(termo);
 
       const condicaoRisco =
@@ -78,7 +79,7 @@ export class GestaoEvasao {
   });
 
   // KPIs derivados da lista real (antes eram números fixos no template)
-  readonly totalEmRisco = computed(() => this.alunos().filter((a) => a.risco !== 'Baixo').length);
+  readonly totalEmRisco = computed(() => this.alunos().filter((a) => a.risco === 'Alto' || a.risco === 'Médio').length);
   readonly totalAlto = computed(() => this.alunos().filter((a) => a.risco === 'Alto').length);
   readonly totalMedio = computed(() => this.alunos().filter((a) => a.risco === 'Médio').length);
   readonly totalBaixo = computed(() => this.alunos().filter((a) => a.risco === 'Baixo').length);
@@ -104,16 +105,16 @@ export class GestaoEvasao {
 
   private paraView(dto: AlunoRiscoDTO): AlunoRiscoView {
     return {
+      alunoId: dto.alunoId,
       nome: dto.nome,
-      matricula: dto.matricula,
       turma: dto.turma ?? 'Sem turma',
-      frequencia: Math.max(0, Math.round(100 - dto.percentualFaltas)),
-      participacao: dto.engajamento,
-      notaMedia: dto.media,
+      frequencia: dto.risco === 'SEM_DADOS' ? null : Math.max(0, Math.round(100 - dto.percentualFaltas)),
+      participacao: dto.risco === 'SEM_DADOS' ? null : dto.engajamento,
+      notaMedia: dto.risco === 'SEM_DADOS' && dto.media === 0 ? null : dto.media,
       ultimoAcesso: this.formatarRelativo(dto.ultimoAcessoEm),
       risco: RISCO_LABEL[dto.risco],
       motivoPrincipal: dto.motivoPrincipal,
-      intervencoes: `${dto.intervencoes} intervenção(ões)`,
+      intervencoes: dto.intervencoes,
       tempoIntervencao: dto.ultimaIntervencaoEm ? this.formatarRelativo(dto.ultimaIntervencaoEm) : 'Nenhuma ainda',
       foto: resolverFoto(dto.foto),
     };
@@ -136,23 +137,43 @@ export class GestaoEvasao {
   }
 
   getClasseRisco(risco: string): string {
-    return this.normalizar(risco); // 'alto' | 'medio' | 'baixo'
+    return this.normalizar(risco).replace(/\s+/g, '-');
   }
 
   /** Exporta a lista filtrada de alunos em risco para CSV. */
   exportar(): void {
     const linhas = this.alunosFiltrados().map((a) => [
-      a.nome, a.matricula, a.turma, a.risco, `${a.frequencia}%`, `${a.participacao}%`,
-      a.notaMedia, a.motivoPrincipal,
+      a.nome, a.turma, a.risco, a.frequencia == null ? 'Sem dados' : `${a.frequencia}%`,
+      a.participacao == null ? 'Sem dados' : `${a.participacao}%`,
+      a.notaMedia ?? 'Sem dados', a.motivoPrincipal,
     ]);
     exportarCsv('alunos-em-risco', [
-      'Nome', 'Matrícula', 'Turma', 'Risco', 'Frequência', 'Participação',
+      'Nome', 'Turma', 'Risco', 'Frequência', 'Participação',
       'Nota Média', 'Motivo Principal',
     ], linhas);
   }
 
   verDetalhes(aluno: AlunoRiscoView): void {
     this.detalhe.set(aluno);
+  }
+
+  registrarIntervencao(aluno: AlunoRiscoView): void {
+    if (this.registrandoIntervencao()) return;
+    this.registrandoIntervencao.set(true);
+    this.gestao.registrarIntervencao(aluno.alunoId).subscribe({
+      next: (resposta) => {
+        const atualizado = {
+          ...aluno,
+          intervencoes: resposta.intervencoes,
+          tempoIntervencao: this.formatarRelativo(resposta.ultimaIntervencaoEm),
+        };
+        this.alunos.update((lista) => lista.map((item) =>
+          item.alunoId === atualizado.alunoId ? atualizado : item));
+        this.detalhe.set(atualizado);
+        this.registrandoIntervencao.set(false);
+      },
+      error: () => this.registrandoIntervencao.set(false),
+    });
   }
 
   fecharDetalhes(): void {

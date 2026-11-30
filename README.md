@@ -21,9 +21,14 @@ O nginx repassa `/api` e `/ws` para `backend:8080` e o backend conecta em `db:54
 docker compose up -d --build
 ```
 
-Não precisa de `.env`: o compose tem valores padrão de desenvolvimento. Para trocar a senha do banco ou o segredo do JWT, copie o `.env.example` para `.env` e preencha `POSTGRES_PASSWORD` e `NEXO_JWT_SECRET` (mín. 32 caracteres).
+Crie o `.env` a partir de `.env.example` e preencha `POSTGRES_PASSWORD`,
+`NEXO_JWT_SECRET` (mínimo de 32 bytes), `NEXO_BOOTSTRAP_ADMIN_LOGIN` e
+`NEXO_BOOTSTRAP_ADMIN_PASSWORD` (mínimo de 12 caracteres). O Compose recusa iniciar
+sem esses valores. No primeiro banco vazio, a conta administrativa é criada e precisa
+trocar a senha antes de acessar qualquer outra API.
 
-Acesse http://localhost:8080. Logins de exemplo: `admin`, `diretor`, `professor` e `aluno`, senha `123456`.
+Acesse http://localhost:8080. O seed de demonstração fica desligado e só pode ser
+executado com H2 de desenvolvimento; ele nunca cria credenciais conhecidas no PostgreSQL.
 
 ## Testar
 
@@ -31,7 +36,7 @@ Acesse http://localhost:8080. Logins de exemplo: `admin`, `diretor`, `professor`
 docker compose ps                      # db, backend e frontend healthy
 curl -i http://localhost:8080/healthz  # 200 ok
 curl -i http://localhost:8080/api/auth/login -H "Content-Type: application/json" \
-     -d '{"login":"admin","senha":"123456"}'   # passa por frontend -> backend -> db
+     -d '{"login":"SEU_ADMIN","senha":"SUA_SENHA_INICIAL"}'
 docker compose logs -f backend
 docker compose exec backend id         # uid=nexo, não é root
 ```
@@ -84,9 +89,11 @@ Resultado em 28/10/2026 no backend: 6 críticas e 5 altas. A base (`eclipse-temu
 
 | Variável | Padrão | |
 |---|---|---|
-| `POSTGRES_PASSWORD` | `nexo-dev` | senha do banco (só vale na criação do volume) |
-| `NEXO_JWT_SECRET` | valor de dev | segredo dos tokens, mín. 32 caracteres |
+| `POSTGRES_PASSWORD` | obrigatório | senha do banco (só vale na criação do volume) |
+| `NEXO_JWT_SECRET` | obrigatório | segredo dos tokens, mínimo de 32 bytes |
+| `NEXO_BOOTSTRAP_ADMIN_LOGIN` | obrigatório no primeiro banco | login do administrador inicial |
+| `NEXO_BOOTSTRAP_ADMIN_PASSWORD` | obrigatório no primeiro banco | senha inicial, mínimo de 12 caracteres e troca obrigatória |
 | `HOST_PORT` | `8080` | porta do site |
 | `DB_HOST_PORT` | `5433` | porta do Postgres no host |
-| `SEED_ENABLED` | `true` | cria os dados de exemplo |
+| `SEED_ENABLED` | `false` | seed permitido somente no H2 de desenvolvimento |
 | `REGISTRY_NAMESPACE` / `TAG` | `1dzk` / `1.0` | nome e versão das imagens |

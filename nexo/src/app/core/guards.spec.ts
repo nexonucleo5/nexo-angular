@@ -75,7 +75,7 @@ describe('guards de rota', () => {
       // ninguém passa.
       sessao.set(usuarioCom('diretor'));
 
-      expect(destinoDe(rodar(roleGuard()))).toBe('/dashboards');
+      expect(destinoDe(rodar(roleGuard()))).toBe('/diretor-dashboards');
     });
   });
 

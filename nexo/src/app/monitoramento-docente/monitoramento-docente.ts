@@ -34,6 +34,7 @@ interface TopPerformer {
 
 
 const STATUS_CLASSE: Record<string, string> = {
+  'Sem dados': 'sem-dados',
   Excelente: 'excelente',
   Bom: 'bom',
   Atenção: 'atencao',

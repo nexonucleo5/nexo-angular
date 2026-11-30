@@ -1211,6 +1211,10 @@ ALTER TABLE ONLY public.alunos
 ALTER TABLE ONLY public.usuarios
     ADD CONSTRAINT ukr8oo98o39ykr4hi57md9nibmw UNIQUE (login);
 
+-- A autenticação compara login sem diferenciar maiúsculas/minúsculas. O índice
+-- funcional evita varredura da tabela e também impede duplicatas como Admin/admin.
+CREATE UNIQUE INDEX ux_usuarios_login_lower ON public.usuarios (lower(login));
+
 
 --
 -- Name: usuarios usuarios_pkey; Type: CONSTRAINT; Schema: public; Owner: -

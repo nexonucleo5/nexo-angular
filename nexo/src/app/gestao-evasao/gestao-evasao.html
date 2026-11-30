@@ -49,7 +49,7 @@
                     <svg class="ic px-2 text-secondary" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-search"></use></svg>
                     <input type="text" [ngModel]="buscaNome()" (ngModelChange)="buscaNome.set($event)"
                         class="form-control border-0 bg-transparent shadow-none"
-                        placeholder="Buscar por nome, matrícula ou turma...">
+                        placeholder="Buscar por nome ou turma...">
                 </div>
             </div>
             <div class="col-lg-3">
@@ -64,11 +64,7 @@
                     <option *ngFor="let t of turmas()" [value]="t">{{ t }}</option>
                 </select>
             </div>
-            <div class="col-lg-1">
-                <button class="btn gradient-btn w-100 d-flex align-items-center justify-content-center gap-1">
-                    <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-filter"></use></svg> Filtrar
-                </button>
-            </div>
+            <div class="col-lg-1 d-none d-lg-block" aria-hidden="true"></div>
         </div>
     </section>
 
@@ -101,7 +97,7 @@
                     </div>
                     <div>
                         <h3 class="fs-5 text-white fw-bold mb-1">{{ aluno.nome }}</h3>
-                        <p class="text-soft mb-0 fs-6">{{ aluno.turma }} • <span class="text-secondary">Mat: {{ aluno.matricula }}</span></p>
+                        <p class="text-soft mb-0 fs-6">{{ aluno.turma }}</p>
                     </div>
                 </div>
 
@@ -110,23 +106,23 @@
                         <p class="text-soft mb-1 small">Frequência</p>
                         <div class="d-flex align-items-center gap-2">
                             <div class="progress flex-grow-1" style="width: 60px;">
-                                <div class="progress-bar bg-purple" [style.width]="aluno.frequencia + '%'"></div>
+                                <div class="progress-bar bg-purple" [style.width]="(aluno.frequencia ?? 0) + '%'"></div>
                             </div>
-                            <span class="text-white fw-bold small">{{ aluno.frequencia }}%</span>
+                            <span class="text-white fw-bold small">{{ aluno.frequencia == null ? '—' : aluno.frequencia + '%' }}</span>
                         </div>
                     </div>
                     <div>
                         <p class="text-soft mb-1 small">Participação</p>
                         <div class="d-flex align-items-center gap-2">
                             <div class="progress flex-grow-1" style="width: 60px;">
-                                <div class="progress-bar bg-purple" [style.width]="aluno.participacao + '%'"></div>
+                                <div class="progress-bar bg-purple" [style.width]="(aluno.participacao ?? 0) + '%'"></div>
                             </div>
-                            <span class="text-white fw-bold small">{{ aluno.participacao }}%</span>
+                            <span class="text-white fw-bold small">{{ aluno.participacao == null ? '—' : aluno.participacao + '%' }}</span>
                         </div>
                     </div>
                     <div>
                         <p class="text-soft mb-1 small">Nota Média</p>
-                        <span class="fs-5 text-white fw-bold">{{ aluno.notaMedia }}</span>
+                        <span class="fs-5 text-white fw-bold">{{ aluno.notaMedia ?? '—' }}</span>
                     </div>
                     <div>
                         <p class="text-soft mb-1 small">Último Acesso</p>
@@ -150,7 +146,7 @@
                 </div>
                 <div class="col-md-6">
                     <p class="text-soft mb-1 small">Intervenções Realizadas</p>
-                    <p class="text-white fw-semibold mb-0">{{ aluno.intervencoes }}</p>
+                    <p class="text-white fw-semibold mb-0">{{ aluno.intervencoes }} intervenção(ões)</p>
                     <small class="text-soft text-secondary block dynamic-small">{{ aluno.tempoIntervencao }}</small>
                 </div>
             </div>
@@ -172,14 +168,16 @@
             <button class="detalhe-close" (click)="fecharDetalhes()">&times;</button>
           </div>
           <div class="detalhe-row"><span class="rot">Turma</span><span class="val">{{ a.turma }}</span></div>
-          <div class="detalhe-row"><span class="rot">Matrícula</span><span class="val">{{ a.matricula }}</span></div>
           <div class="detalhe-row"><span class="rot">Nível de risco</span><span class="val">{{ a.risco }}</span></div>
           <div class="detalhe-row"><span class="rot">Motivo principal</span><span class="val">{{ a.motivoPrincipal }}</span></div>
-          <div class="detalhe-row"><span class="rot">Frequência</span><span class="val">{{ a.frequencia }}%</span></div>
-          <div class="detalhe-row"><span class="rot">Participação</span><span class="val">{{ a.participacao }}%</span></div>
-          <div class="detalhe-row"><span class="rot">Nota média</span><span class="val">{{ a.notaMedia }}</span></div>
+          <div class="detalhe-row"><span class="rot">Frequência</span><span class="val">{{ a.frequencia == null ? 'Sem dados' : a.frequencia + '%' }}</span></div>
+          <div class="detalhe-row"><span class="rot">Participação</span><span class="val">{{ a.participacao == null ? 'Sem dados' : a.participacao + '%' }}</span></div>
+          <div class="detalhe-row"><span class="rot">Nota média</span><span class="val">{{ a.notaMedia ?? 'Sem dados' }}</span></div>
           <div class="detalhe-row"><span class="rot">Último acesso</span><span class="val">{{ a.ultimoAcesso }}</span></div>
           <div class="detalhe-row"><span class="rot">Intervenções</span><span class="val">{{ a.intervencoes }} ({{ a.tempoIntervencao }})</span></div>
+          <button class="btn gradient-btn w-100 mt-3" [disabled]="registrandoIntervencao()" (click)="registrarIntervencao(a)">
+            {{ registrandoIntervencao() ? 'Registrando…' : 'Registrar intervenção realizada' }}
+          </button>
         </div>
       </div>
     }

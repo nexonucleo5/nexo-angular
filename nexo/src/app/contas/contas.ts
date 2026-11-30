@@ -2,7 +2,9 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { EMPTY, expand, reduce } from 'rxjs';
 import { AdminService } from '../api/admin.service';
+import { AuthService } from '../services/auth.service';
 import { ContaDTO, PapelConta } from '../core/api.models';
 
 const PAPEL_LABEL: Record<PapelConta, string> = {
@@ -29,6 +31,7 @@ const PAPEL_LABEL: Record<PapelConta, string> = {
 })
 export class Contas {
   private readonly admin = inject(AdminService);
+  private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
 
   readonly carregando = signal(true);
@@ -67,11 +70,14 @@ export class Contas {
   carregar(): void {
     this.carregando.set(true);
     this.erro.set(false);
-    // size alto porque o filtro é local: a base de contas de uma escola cabe
-    // numa página, e paginar no servidor quebraria a busca enquanto se digita.
-    this.admin.contas({ size: 100 }).subscribe({
-      next: (page) => {
-        this.contas.set(page.content);
+    this.admin.contas({ size: 100, page: 0 }).pipe(
+      expand((pagina) => pagina.page + 1 < pagina.totalPages
+        ? this.admin.contas({ size: 100, page: pagina.page + 1 })
+        : EMPTY),
+      reduce((todas, pagina) => [...todas, ...pagina.content], [] as ContaDTO[]),
+    ).subscribe({
+      next: (contas) => {
+        this.contas.set(contas);
         this.carregando.set(false);
       },
       error: () => {
@@ -79,6 +85,11 @@ export class Contas {
         this.carregando.set(false);
       },
     });
+  }
+
+  podeAdministrar(c: ContaDTO): boolean {
+    const papel = this.auth.usuarioLogado()?.role;
+    return papel === 'admin' || c.papel === 'ALUNO' || c.papel === 'PROFESSOR';
   }
 
   papelLabel(p: PapelConta): string {

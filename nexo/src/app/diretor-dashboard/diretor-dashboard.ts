@@ -1,9 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { ChartConfiguration, ChartOptions, ChartType } from 'chart.js';
-import { forkJoin } from 'rxjs';
-import { CadastrosPendentesService } from '../api/cadastros-pendentes.service';
 import { GestaoDiretorService } from '../api/gestao-diretor.service';
 import { ConfiguracaoDiretorService } from '../configuracao-diretor/configuracao-diretor.service';
 import { AlunoRiscoDTO, DesempenhoDTO, ProfessorMonitorDTO } from '../core/api.models';
@@ -36,14 +35,13 @@ interface AlertaView {
 @Component({
   selector: 'app-dashboard-diretor',
   standalone: true,
-  imports: [CommonModule, BaseChartDirective],
+  imports: [CommonModule, RouterLink, BaseChartDirective],
   providers: [provideCharts(withDefaultRegisterables())],
   templateUrl: './diretor-dashboard.html',
   styleUrl: './diretor-dashboard.scss',
 })
 export class DashboardDiretor {
   private readonly gestao = inject(GestaoDiretorService);
-  private readonly cadastrosPendentes = inject(CadastrosPendentesService);
   private readonly configuracao = inject(ConfiguracaoDiretorService);
 
   readonly carregando = signal(true);
@@ -59,8 +57,9 @@ export class DashboardDiretor {
     const d = this.desempenho();
     if (!d) return [];
     const lista = this.risco();
-    const total = lista.length || d.totalAlunos;
-    const emRiscoAlto = lista.filter((a) => a.risco === 'ALTO').length;
+    const classificados = lista.filter((a) => a.risco !== 'SEM_DADOS');
+    const total = classificados.length;
+    const emRiscoAlto = classificados.filter((a) => a.risco === 'ALTO').length;
     const taxaEvasao = total ? Math.round((emRiscoAlto / total) * 1000) / 10 : 0;
     return [
       { label: 'Total de Alunos', value: `${d.totalAlunos}`, icon: 'bi-people-fill', color: 'blue' },
@@ -72,7 +71,7 @@ export class DashboardDiretor {
 
   readonly alunosRisco = computed<AlunoRiscoView[]>(() =>
     this.risco()
-      .filter((a) => a.risco !== 'BAIXO')
+      .filter((a) => a.risco === 'ALTO' || a.risco === 'MEDIO')
       .slice(0, 3)
       .map((a) => ({
         nome: a.nome,
@@ -134,20 +133,12 @@ export class DashboardDiretor {
   carregar(): void {
     this.carregando.set(true);
     this.erro.set(false);
-    // Fora do forkJoin: o contador é um aviso a mais, e a falha dele não derruba o painel.
-    this.cadastrosPendentes.contagem().subscribe({
-      next: (c) => this.cadastrosAguardando.set(c.pendentes),
-      error: () => this.cadastrosAguardando.set(0),
-    });
-    forkJoin({
-      desempenho: this.gestao.desempenho(),
-      risco: this.gestao.riscoEvasao(),
-      docentes: this.gestao.monitoramentoProfessores(),
-    }).subscribe({
-      next: ({ desempenho, risco, docentes }) => {
+    this.gestao.dashboard().subscribe({
+      next: ({ desempenho, alunos, professores, cadastrosPendentes }) => {
         this.desempenho.set(desempenho);
-        this.risco.set(risco);
-        this.docentes.set(docentes);
+        this.risco.set(alunos);
+        this.docentes.set(professores);
+        this.cadastrosAguardando.set(cadastrosPendentes);
         this.atualizarGrafico(desempenho);
         this.carregando.set(false);
       },

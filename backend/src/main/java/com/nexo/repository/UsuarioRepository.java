@@ -10,7 +10,9 @@ import java.util.List;
 import java.util.Optional;
 
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
-    Optional<Usuario> findByLoginIgnoreCase(String login);
+    /** Expressão alinhada ao índice funcional ux_usuarios_login_lower do PostgreSQL. */
+    @Query("select u from Usuario u where lower(u.login) = lower(:login)")
+    Optional<Usuario> findByLoginIgnoreCase(@Param("login") String login);
     boolean existsByLoginIgnoreCase(String login);
     List<Usuario> findByRoleInOrderByNome(List<Role> roles);
 

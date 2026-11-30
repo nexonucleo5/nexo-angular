@@ -12,6 +12,7 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @RestController
@@ -117,13 +118,14 @@ public class TurmasController {
         Map<Long, Frequencia> porAluno = frequencias.findByTurmaIdAndData(turmaId, dia).stream()
                 .collect(Collectors.toMap(f -> f.getAluno().getId(), f -> f));
 
-        List<Long> idsPedidos = request.presencas().stream()
-                .map(PresencaRequest::alunoId).distinct().toList();
-        Map<Long, Aluno> alunosDaChamada = alunos.findAllById(idsPedidos).stream()
+        Set<Long> idsPedidos = request.presencas().stream()
+                .map(PresencaRequest::alunoId).collect(Collectors.toSet());
+        Map<Long, Aluno> alunosDaChamada = alunos.findByTurmaIdOrderByNome(turmaId).stream()
+                .filter(a -> idsPedidos.contains(a.getId()))
                 .collect(Collectors.toMap(Aluno::getId, a -> a));
         for (Long id : idsPedidos) {
             if (!alunosDaChamada.containsKey(id)) {
-                throw ApiException.badRequest("Aluno inexistente: " + id);
+                throw ApiException.badRequest("Aluno inexistente ou não pertence à turma: " + id);
             }
         }
 

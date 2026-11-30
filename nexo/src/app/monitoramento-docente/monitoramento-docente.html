@@ -139,17 +139,16 @@
                             (click)="conversarCom(prof)">
                         <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-chat"></use></svg>
                     </button>
-                    <button type="button" class="btn btn-action-icon"><svg class="ic ic-rot-270" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-chev"></use></svg></button>
                 </div>
             </div>
 
             <div class="mt-4 pt-3 border-top-custom">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <small class="text-soft">Produtividade Geral</small>
-                    <small class="text-soft">{{ prof.tarefasConcluidas }} / {{ prof.tarefasTotal }} tarefas</small>
+                    <small class="text-soft">{{ prof.tarefasTotal > 0 ? prof.tarefasConcluidas + ' / ' + prof.tarefasTotal + ' tarefas' : 'Sem dados' }}</small>
                 </div>
                 <div class="progress">
-                    <div class="progress-bar bg-gradient-purple" [style.width]="(prof.tarefasConcluidas/prof.tarefasTotal)*100 + '%'"></div>
+                    <div class="progress-bar bg-gradient-purple" [style.width]="(prof.tarefasTotal > 0 ? (prof.tarefasConcluidas / prof.tarefasTotal) * 100 : 0) + '%'"></div>
                 </div>
             </div>
         </div>
