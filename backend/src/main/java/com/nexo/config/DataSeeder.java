@@ -73,6 +73,9 @@ public class DataSeeder {
 
         @Transactional
         void executar() {
+            if (!bancoDeDesenvolvimento()) {
+                throw new IllegalStateException("O seed de demonstração só pode rodar com banco H2 de desenvolvimento.");
+            }
             if (usuarios.count() > 0) {
                 // Banco já povoado: o seed de exemplo não se repete, mas um perfil
                 // criado depois dele precisa existir aqui também — senão a conta do

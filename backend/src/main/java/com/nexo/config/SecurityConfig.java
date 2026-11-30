@@ -1,6 +1,8 @@
 package com.nexo.config;
 
 import com.nexo.security.JwtAuthFilter;
+import com.nexo.security.TrocaSenhaObrigatoriaFilter;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nexo.service.RequisicaoLogFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -72,7 +74,8 @@ public class SecurityConfig {
             "frame-ancestors 'self'");
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter,
+                                           ObjectMapper objectMapper) throws Exception {
         http
                 // A API se autentica por header Bearer, que o navegador não anexa sozinho —
                 // então não há superfície de CSRF nos endpoints protegidos. O único cookie do
@@ -123,9 +126,11 @@ public class SecurityConfig {
                             .anyRequest().permitAll();
                 })
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
-                // Depois do JWT, para já conhecer o usuário. Instanciado aqui e não como
-                // @Component: como bean o Boot o registraria também fora desta cadeia.
-                .addFilterAfter(new RequisicaoLogFilter(requisicaoLentaMs), JwtAuthFilter.class);
+                .addFilterAfter(new TrocaSenhaObrigatoriaFilter(objectMapper), JwtAuthFilter.class)
+                // Depois do JWT e da restrição da senha provisória, para já conhecer o usuário.
+                // Instanciado aqui e não como @Component: como bean o Boot o registraria
+                // também fora desta cadeia.
+                .addFilterAfter(new RequisicaoLogFilter(requisicaoLentaMs), TrocaSenhaObrigatoriaFilter.class);
 
         return http.build();
     }

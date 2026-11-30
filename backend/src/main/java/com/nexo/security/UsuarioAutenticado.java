@@ -6,5 +6,6 @@ package com.nexo.security;
  * @param jti identidade do access token que autenticou esta requisição. É o que permite
  *            ao logout invalidar exatamente esta emissão (ver {@link AccessTokensRevogados}).
  */
-public record UsuarioAutenticado(Long id, String login, String nome, String role, String jti) {
+public record UsuarioAutenticado(Long id, String login, String nome, String role, String jti,
+                                  boolean precisaTrocarSenha) {
 }

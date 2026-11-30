@@ -40,6 +40,17 @@ public class AgregadosAcademicos {
             return medias.getOrDefault(alunoId, 0.0);
         }
 
+        /** Indica se existe ao menos uma chamada registrada para o aluno. */
+        public boolean temFrequencia(Long alunoId) {
+            Presenca p = presencas.get(alunoId);
+            return p != null && p.total() > 0;
+        }
+
+        /** Indica se existe ao menos uma nota calculável para o aluno. */
+        public boolean temNota(Long alunoId) {
+            return medias.containsKey(alunoId);
+        }
+
         /** Percentual de faltas com uma casa decimal; 0 para aluno sem registros. */
         public double percentualFaltas(Long alunoId) {
             Presenca p = presencas.get(alunoId);

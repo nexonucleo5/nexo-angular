@@ -14,6 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -113,6 +114,11 @@ class AdminPainelTest extends TesteApiBase {
         assertThat(sessao.get("usuario").get("precisaTrocarSenha").asBoolean())
                 .as("senha provisória exige troca").isTrue();
 
+        mvc.perform(get("/api/professores/me/dashboard")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + sessao.get("token").asText()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("TROCA_SENHA_OBRIGATORIA"));
+
         mvc.perform(post("/api/usuarios/me/senha")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"senhaAtual\":\"" + nova + "\",\"novaSenha\":\"Horizonte#Azul2026\"}")
@@ -122,6 +128,24 @@ class AdminPainelTest extends TesteApiBase {
         assertThat(autenticar("professor", "Horizonte#Azul2026").get("usuario")
                 .get("precisaTrocarSenha").asBoolean())
                 .as("depois da troca o login segue normal").isFalse();
+    }
+
+    @Test
+    @DisplayName("diretor não redefine nem desativa contas administrativas")
+    void diretorNaoAssumeContaAdministrativa() throws Exception {
+        String diretor = bearer("diretor");
+        long adminId = contaDeLogin("admin", diretor);
+
+        mvc.perform(post("/api/admin/contas/" + adminId + "/senha-provisoria")
+                        .header(HttpHeaders.AUTHORIZATION, diretor))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(patch("/api/admin/contas/" + adminId + "/ativo")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"ativo\":false}")
+                        .header(HttpHeaders.AUTHORIZATION, diretor))
+                .andExpect(status().isForbidden());
+
+        assertThat(loginHttp("admin", SENHA_PADRAO).getStatus()).isEqualTo(200);
     }
 
     // ── Catálogo ─────────────────────────────────────────────────────────────

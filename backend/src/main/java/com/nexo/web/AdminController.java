@@ -199,6 +199,7 @@ public class AdminController {
             throw ApiException.badRequest("Você não pode desativar a própria conta.");
         }
         Usuario usuario = exigirConta(id);
+        exigirPermissaoSobreConta(operador, usuario);
         if (usuario.isAtivo() == request.ativo()) {
             return ContaDTO.of(usuario); // idempotente
         }
@@ -279,6 +280,7 @@ public class AdminController {
                                              @AuthenticationPrincipal UsuarioAutenticado operador,
                                              HttpServletRequest http) {
         Usuario usuario = exigirConta(id);
+        exigirPermissaoSobreConta(operador, usuario);
         String senha = credenciais.redefinirSenhaProvisoria(usuario);
         usuarios.save(usuario);
         refreshTokens.revogarTodosDoUsuario(usuario.getId());
@@ -288,6 +290,18 @@ public class AdminController {
         auditoria.registrar(operador.nome(), EventoAuditoria.Tipo.ALTERACAO,
                 "Senha provisória redefinida", "Conta: " + usuario.getLogin(), clienteIp.de(http));
         return new SenhaRedefinidaDTO(usuario.getLogin(), senha);
+    }
+
+    /**
+     * O diretor administra contas pedagógicas, mas não pode tomar ou derrubar uma
+     * conta administrativa. A regra precisa estar no servidor: esconder o botão no
+     * Angular não impede uma chamada HTTP direta.
+     */
+    private static void exigirPermissaoSobreConta(UsuarioAutenticado operador, Usuario alvo) {
+        if ("DIRETOR".equals(operador.role())
+                && (alvo.getRole() == Role.ADMIN || alvo.getRole() == Role.DIRETOR)) {
+            throw ApiException.forbidden("Diretores só podem administrar contas de alunos e professores.");
+        }
     }
 
     private Usuario exigirConta(Long id) {

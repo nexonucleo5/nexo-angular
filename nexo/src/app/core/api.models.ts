@@ -430,13 +430,12 @@ export interface ObservacaoDTO {
 
 // ── Gestão do Diretor ────────────────────────────────────────────────────────
 
-export type RiscoEvasao = 'BAIXO' | 'MEDIO' | 'ALTO';
+export type RiscoEvasao = 'SEM_DADOS' | 'BAIXO' | 'MEDIO' | 'ALTO';
 
 export interface AlunoRiscoDTO {
   alunoId: number;
   nome: string;
   turma: string | null;
-  matricula: string;
   media: number;
   percentualFaltas: number;
   engajamento: number;
@@ -462,6 +461,13 @@ export interface DesempenhoDTO {
   engajamentoMedio: number;
   totalAlunos: number;
   turmas: SerieTurma[];
+}
+
+export interface DashboardDiretorDTO {
+  desempenho: DesempenhoDTO;
+  alunos: AlunoRiscoDTO[];
+  professores: ProfessorMonitorDTO[];
+  cadastrosPendentes: number;
 }
 
 export interface ProfessorMonitorDTO {

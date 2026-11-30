@@ -1,5 +1,7 @@
 package com.nexo.web;
 
+import com.nexo.api.ApiException;
+import com.nexo.security.JanelaDeTentativas;
 import com.nexo.security.UsuarioAutenticado;
 import com.nexo.security.WsTicketService;
 import com.nexo.service.ChatService;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -35,6 +38,9 @@ public class ChatController {
             "image/png", "image/jpeg", "image/gif", "image/webp",
             "audio/webm", "audio/ogg", "audio/mpeg", "audio/mp4", "audio/wav", "audio/x-wav", "audio/aac",
             "application/pdf");
+
+    /** Limita gravações multipart, que armazenam bytes no banco. */
+    private final JanelaDeTentativas enviosMultipart = new JanelaDeTentativas(20, Duration.ofMinutes(1));
 
     private final ChatService chat;
     private final WsTicketService wsTickets;
@@ -64,6 +70,13 @@ public class ChatController {
                                                        @RequestParam(value = "texto", required = false) String texto,
                                                        @RequestPart(value = "arquivos", required = false)
                                                        List<MultipartFile> arquivos) {
+        String chave = String.valueOf(principal.id());
+        long espera = enviosMultipart.segundosDeBloqueio(chave);
+        if (espera > 0) {
+            throw ApiException.tooManyRequests("CHAT_LIMITE_UPLOAD",
+                    "Muitos envios com anexos. Aguarde antes de tentar novamente.", espera);
+        }
+        enviosMultipart.registrarFalha(chave);
         ChatService.ChatMensagemDTO salva =
                 chat.salvarComAnexos(principal.id(), principal.nome(), outroId, texto, arquivos);
         ws.distribuir(salva.de(), salva.para(), salva);

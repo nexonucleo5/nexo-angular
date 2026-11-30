@@ -108,7 +108,8 @@ public class ProfessorDashboardService {
                     soma += r.media();
                     comNota++;
                 }
-                if (r.risco() != EvasaoService.Risco.BAIXO) {
+                if (r.risco() != EvasaoService.Risco.BAIXO
+                        && r.risco() != EvasaoService.Risco.SEM_DADOS) {
                     atencao.add(new AlunoAtencaoDTO(a.getNome(), t.getNome(), r.media(),
                             Math.max(0, (int) Math.round(100 - r.percentualFaltas())),
                             r.risco() == EvasaoService.Risco.ALTO ? "critico" : "atencao",

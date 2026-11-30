@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { AuthService } from '../services/auth.service';
 import { ApiErro } from '../core/api.models';
 import { aplicarTema, temaSalvoEscuro } from '../configuracoes/settings-store';
+import { destinoInicial } from '../core/destino-inicial';
 
 @Component({
   selector: 'app-login',
@@ -138,11 +139,14 @@ export class Login {
       next: (resposta) => {
         this.carregando = false;
         // Senha provisória: o primeiro passo é trocá-la, antes de qualquer outra tela.
-        const destino = resposta.usuario.precisaTrocarSenha ? '/trocar-senha' : '/dashboards';
+        const destino = destinoInicial({
+          role: resposta.usuario.role.toLowerCase() as 'aluno' | 'professor' | 'diretor' | 'admin',
+          precisaTrocarSenha: resposta.usuario.precisaTrocarSenha,
+        });
         this.mensagemSucesso = resposta.usuario.precisaTrocarSenha
           ? '✅ Login realizado! Defina uma senha nova para continuar...'
           : '✅ Login realizado com sucesso! Redirecionando...';
-        setTimeout(() => this.router.navigate([destino]), 120);
+        this.router.navigate([destino]);
       },
       error: (erro: ApiErro) => {
         this.carregando = false;

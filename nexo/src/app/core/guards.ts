@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService, RoleCliente } from '../services/auth.service';
+import { destinoInicial } from './destino-inicial';
 
 /** Única tela liberada enquanto a senha provisória não for trocada. */
 export const ROTA_TROCAR_SENHA = '/trocar-senha';
@@ -37,7 +38,7 @@ export const visitanteGuard: CanActivateFn = () => {
   const router = inject(Router);
   const usuario = auth.usuarioLogado();
   if (!usuario) return true;
-  return router.createUrlTree([usuario.precisaTrocarSenha ? ROTA_TROCAR_SENHA : '/dashboards']);
+  return router.createUrlTree([destinoInicial(usuario)]);
 };
 
 /**
@@ -50,6 +51,6 @@ export const roleGuard = (...roles: RoleCliente[]): CanActivateFn => {
     const router = inject(Router);
     const usuario = auth.usuarioLogado();
     if (!usuario) return router.createUrlTree(['/login']);
-    return roles.includes(usuario.role) ? true : router.createUrlTree(['/dashboards']);
+    return roles.includes(usuario.role) ? true : router.createUrlTree([destinoInicial(usuario)]);
   };
 };

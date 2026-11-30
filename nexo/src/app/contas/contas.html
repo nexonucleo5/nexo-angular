@@ -133,6 +133,7 @@
             </span>
           </div>
 
+          @if (podeAdministrar(c)) {
           <div class="d-flex gap-2 acoes-conta">
             <button class="btn btn-dark-custom btn-sm"
                     [disabled]="acaoEmCurso() !== null"
@@ -151,6 +152,9 @@
               {{ c.ativo ? 'Desativar' : 'Ativar' }}
             </button>
           </div>
+          } @else {
+            <small class="text-soft">Somente administradores podem alterar esta conta.</small>
+          }
         </div>
       }
     </div>

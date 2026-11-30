@@ -56,8 +56,18 @@ class PrivacidadeAlunoTest extends TesteApiBase {
                             .header(HttpHeaders.AUTHORIZATION, diretor))
                     .andExpect(status().isCreated())
                     .andReturn().getResponse().getContentAsString());
-            observador = "Bearer " + autenticar(criado.get("emailInstitucional").asText(),
-                    criado.get("senhaProvisoria").asText()).get("token").asText();
+            String login = criado.get("emailInstitucional").asText();
+            String provisoria = criado.get("senhaProvisoria").asText();
+            JsonNode sessaoProvisoria = autenticar(login, provisoria);
+            String tokenProvisorio = "Bearer " + sessaoProvisoria.get("token").asText();
+            String senhaDefinitiva = "Horizonte#Verde2026";
+            mvc.perform(post("/api/usuarios/me/senha")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"senhaAtual\":\"" + provisoria
+                                    + "\",\"novaSenha\":\"" + senhaDefinitiva + "\"}")
+                            .header(HttpHeaders.AUTHORIZATION, tokenProvisorio))
+                    .andExpect(status().isNoContent());
+            observador = "Bearer " + autenticar(login, senhaDefinitiva).get("token").asText();
         }
         privacidade(true, true);
     }

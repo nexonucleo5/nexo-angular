@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   AlunoRiscoDTO,
+  DashboardDiretorDTO,
   DesempenhoDTO,
   ProfessorMonitorDTO,
   RiscoEvasao,
@@ -15,12 +16,22 @@ export class GestaoDiretorService {
   private http = inject(HttpClient);
   private api = environment.apiUrl;
 
+  dashboard(): Observable<DashboardDiretorDTO> {
+    return this.http.get<DashboardDiretorDTO>(`${this.api}/diretor/dashboard`);
+  }
+
   riscoEvasao(filtro: { risco?: RiscoEvasao; turma?: number; busca?: string } = {}): Observable<AlunoRiscoDTO[]> {
     let params = new HttpParams();
     if (filtro.risco) params = params.set('risco', filtro.risco);
     if (filtro.turma != null) params = params.set('turma', filtro.turma);
     if (filtro.busca) params = params.set('busca', filtro.busca);
     return this.http.get<AlunoRiscoDTO[]>(`${this.api}/evasao/risco`, { params });
+  }
+
+  registrarIntervencao(alunoId: number): Observable<{ intervencoes: number; ultimaIntervencaoEm: string }> {
+    return this.http.post<{ intervencoes: number; ultimaIntervencaoEm: string }>(
+      `${this.api}/evasao/alunos/${alunoId}/intervencoes`, {},
+    );
   }
 
   desempenho(periodo?: string): Observable<DesempenhoDTO> {

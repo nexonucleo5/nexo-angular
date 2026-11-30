@@ -65,7 +65,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         // seja a sessão, em vez de seguir aberto pelo resto dos 15 minutos.
         if (revogados.usuarioRevogado(uid, instanteDeEmissao(claims))) return;
 
-        var principal = new UsuarioAutenticado(uid, login, claims.get("nome", String.class), role, jti);
+        var principal = new UsuarioAutenticado(uid, login, claims.get("nome", String.class), role, jti,
+                Boolean.TRUE.equals(claims.get("trocaSenha", Boolean.class)));
         var auth = new UsernamePasswordAuthenticationToken(
                 principal, null, List.of(new SimpleGrantedAuthority("ROLE_" + role)));
         SecurityContextHolder.getContext().setAuthentication(auth);

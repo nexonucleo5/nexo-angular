@@ -55,9 +55,10 @@ backend/data/
 
 # Ignora todos os arquivos Markdown (documentação) em todo o repositório
 *.md
-# Exceção: os READMEs são parte da entrega (como subir o ambiente com Docker)
+# Exceções: READMEs e a documentação acadêmica fazem parte da entrega
 !README.md
 !docker/README.md
+!DOCUMENTACAO-PROJETO-APLICADO.md
 
 # Documentos de trabalho não entram no repo. Dentro de src/assets eles ainda
 # seriam copiados para o build e ficariam baixáveis pela URL do site.

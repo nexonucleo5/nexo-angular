@@ -101,6 +101,28 @@ class RegrasAcademicasTest extends TesteApiBase {
     }
 
     @Test
+    @DisplayName("professor não registra frequência de aluno de outra turma")
+    void frequenciaRecusaAlunoDeOutraTurma() throws Exception {
+        String diretor = bearer("diretor");
+        String professor = bearer("professor");
+        long turmaDoProfessor = -1;
+        long outraTurma = -1;
+        for (JsonNode t : json("/api/turmas", diretor)) {
+            if ("9º Ano A".equals(t.get("nome").asText())) turmaDoProfessor = t.get("id").asLong();
+            if ("9º Ano B".equals(t.get("nome").asText())) outraTurma = t.get("id").asLong();
+        }
+        JsonNode deOutraTurma = json("/api/turmas/" + outraTurma + "/frequencia", diretor);
+        assertThat(deOutraTurma.size()).isGreaterThan(0);
+        long alunoAlheio = deOutraTurma.get(0).get("alunoId").asLong();
+
+        mvc.perform(post("/api/turmas/" + turmaDoProfessor + "/frequencia")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"presencas\":[{\"alunoId\":" + alunoAlheio + ",\"presente\":true}]}")
+                        .header(HttpHeaders.AUTHORIZATION, professor))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     @DisplayName("professor lança nota só da matéria que leciona, mesmo na turma dele")
     void notaSomenteNaPropriaMateria() throws Exception {
         String professor = bearer("professor"); // leciona História
