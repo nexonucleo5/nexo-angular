@@ -582,3 +582,33 @@ export interface ProfessorDashboardDTO {
   alunosAtencao: AlunoAtencaoDTO[];
   atividades: AtividadeProfessorDTO[];
 }
+
+// ── Conteúdo publicado pelo professor ────────────────────────────────────────
+
+export interface MateriaDoProfessorDTO {
+  id: number;
+  nome: string;
+  segmento: 'FUNDAMENTAL' | 'MEDIO' | 'AMBOS';
+}
+
+export interface ConteudoProfessorDTO {
+  id: number;
+  materiaId: number;
+  materia: string;
+  titulo: string;
+  resumo: string | null;
+  texto: string;
+  exemplo: string | null;
+  minutos: number;
+  ordem: number;
+  publicado: boolean;
+}
+
+export interface ConteudoProfessorRequest {
+  materiaId: number;
+  titulo: string;
+  resumo: string;
+  texto: string;
+  exemplo: string;
+  minutos: number | null;
+}

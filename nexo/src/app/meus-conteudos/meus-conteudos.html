@@ -1,0 +1,125 @@
+<section class="page-content">
+
+  <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+    <div>
+      <h1 class="page-title fw-bold">Meus conteúdos</h1>
+      <p class="text-soft m-0">Publique material para os alunos das matérias que você leciona. Vai ao ar assim que você salva.</p>
+    </div>
+    @if (materiaAtual()) {
+      <button type="button" class="gradient-btn px-4 py-2" (click)="novo()">Novo conteúdo</button>
+    }
+  </div>
+
+  @if (carregando()) {
+    <p class="text-soft">Carregando suas matérias…</p>
+  } @else if (erro()) {
+    <div class="d-flex align-items-center gap-3">
+      <p class="text-soft mb-0">Não foi possível carregar suas matérias.</p>
+      <button class="btn btn-dark-custom" (click)="carregarMaterias()">Tentar novamente</button>
+    </div>
+  } @else if (materias().length === 0) {
+    <p class="text-soft">Você ainda não tem matérias atribuídas. Peça ao diretor para vincular suas matérias ao seu cadastro.</p>
+  } @else {
+
+    <div class="row g-3 mb-4 align-items-end">
+      <div class="col-12 col-md-5">
+        <label class="text-soft small mb-1" for="materia">Matéria</label>
+        <select id="materia" class="filter-select" [ngModel]="materiaId()" (ngModelChange)="escolherMateria($event)">
+          @for (m of materias(); track m.id) {
+            <option [ngValue]="m.id">{{ m.nome }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-12 col-md-7">
+        <span class="text-soft small">{{ totalNoAr() }} de {{ conteudos().length }} no ar</span>
+      </div>
+    </div>
+
+    @if (mensagemErro(); as msg) {
+      <p class="text-danger small" role="alert">{{ msg }}</p>
+    }
+    @if (mensagemSucesso(); as msg) {
+      <p class="text-success small" role="status">{{ msg }}</p>
+    }
+
+    @if (formularioAberto()) {
+      <form class="form-conteudo p-4 mb-4" (ngSubmit)="salvar()" novalidate>
+        <h2 class="h5 text-main fw-bold mb-3">
+          {{ editandoId() === null ? 'Novo conteúdo' : 'Editar conteúdo' }} · {{ materiaAtual()?.nome }}
+        </h2>
+
+        <div class="mb-3">
+          <label class="text-soft small mb-1" for="titulo">Título</label>
+          <input id="titulo" name="titulo" type="text" class="form-control" [(ngModel)]="form.titulo"
+                 [maxlength]="limites.titulo" placeholder="Ex.: Revolução Industrial">
+          @if (errosCampo()['titulo']; as e) { <small class="text-danger">{{ e }}</small> }
+        </div>
+
+        <div class="mb-3">
+          <label class="text-soft small mb-1" for="resumo">Resumo <span class="text-soft">(aparece no card, opcional)</span></label>
+          <input id="resumo" name="resumo" type="text" class="form-control" [(ngModel)]="form.resumo"
+                 [maxlength]="limites.resumo" placeholder="Uma frase sobre o tópico">
+          @if (errosCampo()['resumo']; as e) { <small class="text-danger">{{ e }}</small> }
+        </div>
+
+        <div class="mb-3">
+          <label class="text-soft small mb-1" for="texto">Conteúdo</label>
+          <textarea id="texto" name="texto" rows="9" class="form-control" [(ngModel)]="form.texto"
+                    [maxlength]="limites.texto" placeholder="Separe os parágrafos com uma linha em branco."></textarea>
+          <div class="d-flex justify-content-between">
+            @if (errosCampo()['texto']; as e) { <small class="text-danger">{{ e }}</small> } @else { <span></span> }
+            <small class="text-soft">{{ form.texto.length }}/{{ limites.texto }}</small>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="text-soft small mb-1" for="exemplo">Na prática <span class="text-soft">(exemplo ou macete, opcional)</span></label>
+          <textarea id="exemplo" name="exemplo" rows="3" class="form-control" [(ngModel)]="form.exemplo"
+                    [maxlength]="limites.exemplo"></textarea>
+          @if (errosCampo()['exemplo']; as e) { <small class="text-danger">{{ e }}</small> }
+        </div>
+
+        <div class="mb-4 campo-minutos">
+          <label class="text-soft small mb-1" for="minutos">Tempo de leitura em minutos <span class="text-soft">(vazio = calculado)</span></label>
+          <input id="minutos" name="minutos" type="number" min="1" max="180" class="form-control"
+                 [(ngModel)]="form.minutos">
+          @if (errosCampo()['minutos']; as e) { <small class="text-danger">{{ e }}</small> }
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="submit" class="gradient-btn px-4 py-2" [disabled]="salvando()">
+            {{ salvando() ? 'Salvando…' : (editandoId() === null ? 'Publicar agora' : 'Salvar alterações') }}
+          </button>
+          <button type="button" class="btn btn-dark-custom" (click)="fecharFormulario()" [disabled]="salvando()">Cancelar</button>
+        </div>
+      </form>
+    }
+
+    @if (carregandoLista()) {
+      <p class="text-soft">Carregando conteúdos…</p>
+    } @else if (conteudos().length === 0) {
+      <p class="text-soft">Esta matéria ainda não tem conteúdo. Use “Novo conteúdo” para publicar o primeiro.</p>
+    } @else {
+      <div class="d-flex flex-column gap-2">
+        @for (c of conteudos(); track c.id) {
+          <div class="student-row-card p-3 d-flex align-items-center gap-3 flex-wrap" [class.fora-do-ar]="!c.publicado">
+            <div class="flex-grow-1">
+              <h6 class="text-main fw-bold mb-1">{{ c.ordem }}. {{ c.titulo }}</h6>
+              <small class="text-soft">{{ c.resumo || 'Sem resumo' }} • {{ c.minutos }} min</small>
+            </div>
+            <span class="badge-compliance" [ngClass]="c.publicado ? 'status-ok' : 'status-danger'">
+              {{ c.publicado ? 'No ar' : 'Fora do ar' }}
+            </span>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-dark-custom btn-sm" (click)="editar(c)">Editar</button>
+              <button type="button" class="btn btn-dark-custom btn-sm" [disabled]="agindoEm() !== null"
+                      (click)="alternarPublicacao(c)">
+                {{ c.publicado ? 'Tirar do ar' : 'Colocar no ar' }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</section>

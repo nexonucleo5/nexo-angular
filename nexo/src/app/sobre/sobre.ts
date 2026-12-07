@@ -49,6 +49,7 @@ export class Sobre {
       faz: [
         'Atua somente nas turmas que leciona',
         'Lança notas e avaliações apenas das próprias matérias',
+        'Publica conteúdo das próprias matérias, que vai ao ar sem aprovação',
         'Registra frequência e conteúdo no diário de classe',
         'Responde dúvidas e envia avisos',
       ],

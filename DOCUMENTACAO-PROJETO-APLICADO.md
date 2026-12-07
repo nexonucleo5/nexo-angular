@@ -22,7 +22,7 @@ O controle de acesso é aplicado no Angular e novamente no Spring Boot. O backen
 | Perfil | Escopo principal |
 |---|---|
 | Aluno | Matérias da própria etapa, desafios, notas, progresso, ranking e mensagens |
-| Professor | Turmas atribuídas, diário, avaliações, notas, comunicação e mensagens |
+| Professor | Turmas atribuídas, diário, avaliações, notas, publicação de conteúdo das próprias matérias, comunicação e mensagens |
 | Diretor | Dashboard institucional, evasão, monitoramento docente, relatórios, inscrições, cadastros, catálogo e contas pedagógicas |
 | Administrador | Contas, papéis privilegiados, catálogo e auditoria completa |
 
@@ -168,6 +168,7 @@ A primeira conta é criada apenas se o banco estiver vazio e precisa trocar a se
 - **RF27:** o diretor deve registrar intervenções pedagógicas na gestão de evasão.
 - **RF28:** o diretor deve administrar somente contas de alunos e professores.
 - **RF29:** o administrador inicial deve ser criado por credenciais fornecidas no ambiente e trocar a senha no primeiro acesso.
+- **RF30:** o professor deve criar, editar e tirar do ar conteúdo das matérias que leciona, e o conteúdo criado entra no ar imediatamente, sem aprovação de outro perfil.
 
 ### Requisitos não funcionais
 
@@ -230,3 +231,12 @@ A revisão da f29 não permite afirmar risco zero. Os itens abaixo exigem uma et
 - atraso artificial do login removido;
 - navegação direta ao painel do papel;
 - documentação versionada criada e README de implantação atualizado.
+
+### f30 — publicação de conteúdo pelo professor sem aprovação
+
+- Antes: só ADMIN e DIRETOR mexiam no catálogo, e o professor não tinha como criar conteúdo.
+- Agora: o professor cria, edita e tira do ar o conteúdo das matérias que leciona na tela **Meus conteúdos** (`/meus-conteudos`). O conteúdo entra no ar assim que é salvo.
+- API: `/api/professores/me/conteudos` (`GET /materias`, `GET ?materiaId=`, `POST`, `PUT /{id}`, `PATCH /{id}/publicado`), restrita ao perfil PROFESSOR.
+- A matéria é conferida no servidor pelo id: o professor só publica e edita nas matérias do seu cadastro. Não há exclusão, porque o progresso do aluno fica preso ao conteúdo.
+- Cada criação, edição e mudança de publicação entra na trilha de auditoria.
+- ADMIN e DIRETOR mantêm a possibilidade de despublicar pelo catálogo, como moderação posterior. Não existe etapa de aprovação prévia.

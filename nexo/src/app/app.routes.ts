@@ -201,5 +201,11 @@ export const routes: Routes = [
     loadComponent: () => import('./comunicacao/comunicacao').then((m) => m.Comunicacao),
   },
 
+  {
+    // Professor publica conteúdo das próprias matérias, sem aprovação.
+    path: 'meus-conteudos',
+    canActivate: [authGuard, roleGuard('professor')],
+    loadComponent: () => import('./meus-conteudos/meus-conteudos').then((m) => m.MeusConteudos),
+  },
   { path: '**', redirectTo: '/login' },
 ];

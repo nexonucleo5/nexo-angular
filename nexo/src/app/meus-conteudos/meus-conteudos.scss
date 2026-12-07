@@ -1,0 +1,13 @@
+/* O visual de cards, botões e badges é global (styles.scss). Aqui só o que é desta página. */
+.form-conteudo {
+  background: var(--bg-card);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  border-radius: var(--nx-radius-card, 14px);
+}
+
+.campo-minutos { max-width: 260px; }
+
+/* Conteúdo fora do ar fica apagado na lista, como as contas inativas. */
+.fora-do-ar { opacity: 0.65; }
+
+textarea.form-control { resize: vertical; }
