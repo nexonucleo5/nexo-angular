@@ -275,3 +275,22 @@ A revisão da f29 não permite afirmar risco zero. Os itens abaixo exigem uma et
   - O Chrome sem interface não aplica `:hover` a partir de eventos de mouse do CDP numa aba sem foco. O verificador força a pseudo-classe com `CSS.forcePseudoState`, que aplica a mesma regra do CSS.
   - O `.btn-hamburguer:hover` em `styles.scss` usa roxo fixo para todos os papéis. Fica fora desta spec.
 - **Pendência humana:** conferência visual final dos prints em `C:\Users\olafe\Documents\nexo-31-evidencias\`.
+
+## Desempenho mobile
+Medição "antes" da spec `nexo-mobile-desempenho` (SPEC-20), tarefa 1. Medida no HEAD da branch `31` (`6aa71f2`), que é o `7be90bd` mais um commit de CSS do menu do diretor, sem efeito relevante em peso ou desempenho. Dados brutos, capturas e scripts em `C:\Users\olafe\Documents\nexo-31-evidencias\mobile-antes\` e `...\scripts\`.
+
+**Método.** Build de produção servido em 127.0.0.1 com proxy para o backend local. Chrome sem interface por CDP: 390x844, DPR 2, CPU 4x, rede 1,6 Mbps com 150 ms, service worker ignorado e cache desligado, recarga fria da tela inicial de cada perfil, três execuções (mediana). Lighthouse 12 (`npx` temporário, desempenho, preset mobile, simulado) em três execuções por perfil.
+
+| Perfil | Métrica | Meta | Antes (HEAD 6aa71f2) | Depois |
+|---|---|---|---|---|
+| Aluno | LCP (CDP) / CLS / Lighthouse Performance | menor que 2,5 s / menor que 0,1 / maior que 90 | 2,34 s / 0 / 90 | a medir |
+| Professor | idem | idem | 2,52 s / 0 / 89 | a medir |
+| Diretor | idem | idem | 2,21 s / 0 / 92 | a medir |
+| Administrador | idem | idem | 2,30 s / 0 / 89 | a medir |
+| Global | Bytes da primeira carga (aluno / professor / diretor / admin) | registrar | 396 / 300 / 302 / 295 KiB | a medir |
+| Global | Peso de `public/` e `src/assets/` | registrar | 87.801 e 1.723.774 bytes (reconferido) | a medir |
+| Global | Bundle inicial | registrar | 694,73 kB brutos, 134,71 kB estimados transferidos (css 342,77 kB bruto) | a medir |
+
+Observações: a duração de interação simulada (16 a 22 ms) é indicador auxiliar de INP e continua pendente de medição humana. O LCP do Lighthouse (2,78 a 3,42 s) usa a simulação dele e fica acima da meta no professor, no aluno e no administrador.
+
+**Pendências humanas.** Repetir em Android real; instalar o PWA e abrir offline; rodar Lighthouse remoto por `chrome://inspect`; medir INP no painel de desempenho; publicar deploy de teste e conferir o aviso de nova versão.
