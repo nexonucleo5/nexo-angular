@@ -263,3 +263,59 @@ html[data-theme='dark'] #{$nx-escopo} .btn-hamburguer span { background: var(--n
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   Mobile (até 768 px): sem animação de entrada e sombras suaves
+   ==========================================================================
+   Entradas (subir, aparecer, preencher barras) custam quadros num celular de
+   entrada e não informam nada: o elemento já nasce no estado final. Vale para
+   todos os perfis, inclusive o diretor (fora do escopo do redesign). Spinners,
+   pulsos de gravação e conexão e o esqueleto de carregamento continuam, pois
+   comunicam estado; o esqueleto já fica estático com `.sem-animacoes` e com
+   prefers-reduced-motion (styles.scss). Acima de 768 px nada muda, e o
+   `.sem-animacoes` e o movimento reduzido seguem desligando as mesmas
+   animações pelos blocos acima e pelos de cada tela. */
+:root { --nx-shadow-mobile: 0 2px 6px var(--nx-shadow-soft, rgba(26, 16, 48, 0.08)); }
+@media (max-width: 767.98px) {
+  :is(
+    .main-content .row > [class*='col'], .icon-square, .icon-box, .progress-bar,
+    .ocupacao-barra span, .subject-line-fill, .summary-progress-fill,
+    .login-form, .alert, .borda, .box-icone, .bloco.cheio
+  ) {
+    animation: none !important;
+  }
+  /* Uma sombra só, com blur de 6 px, no lugar das de 20 a 50 px. */
+  :is(
+    .card-custom, .content-card, .main-card, .metric-card, .stat-card, .quick-card, .student-row-card,
+    .apagar-janela, .dashboard-welcome-card, .login-form, .dropdown-menu-custom, .dropdown-panel,
+    .sidebar-link.active, .borda, .profile-main-card, .detalhe-modal, .profile-main-image
+  ):not(:focus-visible) {
+    box-shadow: var(--nx-shadow-mobile) !important;
+  }
+  :is(.metric-card, .stat-card, .quick-card, .student-row-card, .borda):hover { transform: none !important; }
+}
+
+/* ==========================================================================
+   Mobile (até 768 px): alvo de toque mínimo de 44 px em todos os perfis
+   ==========================================================================
+   Vale também para o diretor. O bloco `(pointer: coarse)` de styles.scss só
+   alcançava telas de toque; aqui a regra segue a largura, que é o que o
+   critério pede. Controles de desenho pequeno (interruptor, links em texto
+   corrido) ganham área por pseudo-elemento transparente, sem mudar o visual. */
+@media (max-width: 767.98px) {
+  :is(
+    button, .btn, a.btn, a.gradient-btn, select, summary, [role='button'], [role='tab'],
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='hidden']), textarea
+  ):not(.btn-close, .btn-hamburguer, .custom-switch) {
+    min-height: 44px;
+  }
+  :is(.btn-action, .btn-action-icon, .btn-action-view, .seta, .btn-perfil-acao) { min-width: 44px; }
+  label:has(> input[type='checkbox'], > input[type='radio']) { min-height: 44px; }
+  .custom-switch::after { content: ''; position: absolute; inset: -9px -2px; }
+  main a[href]:not(.btn, .gradient-btn, .sidebar-link, .nav-link, .dropdown-item, [class*='btn']) {
+    position: relative;
+  }
+  main a[href]:not(.btn, .gradient-btn, .sidebar-link, .nav-link, .dropdown-item, [class*='btn'])::after {
+    content: ''; position: absolute; left: -4px; right: -4px; top: 50%; height: 44px; transform: translateY(-50%);
+  }
+}
