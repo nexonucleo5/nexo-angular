@@ -42,6 +42,25 @@ export const visitanteGuard: CanActivateFn = () => {
 };
 
 /**
+ * Libera os perfis listados; os demais vão para o destino indicado para o perfil deles.
+ * Sem destino mapeado, o perfil cai no próprio painel ({@link destinoInicial}).
+ * Serve às rotas em que cada perfil tem uma tela diferente (/materias e /inscricoes).
+ */
+export const perfilOuRedireciona = (
+  permitidos: RoleCliente[],
+  destinos: Partial<Record<RoleCliente, string>>,
+): CanActivateFn => {
+  return () => {
+    const auth = inject(AuthService);
+    const router = inject(Router);
+    const usuario = auth.usuarioLogado();
+    if (!usuario) return router.createUrlTree(['/login']);
+    if (permitidos.includes(usuario.role)) return true;
+    return router.parseUrl(destinos[usuario.role] ?? destinoInicial(usuario));
+  };
+};
+
+/**
  * Restringe a rota às roles informadas (vindas do backend no payload de auth).
  * Última barreira client-side — todo endpoint reforça a checagem no servidor.
  */

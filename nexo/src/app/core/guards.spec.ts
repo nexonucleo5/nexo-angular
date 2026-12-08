@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, provideRouter, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
-import { authGuard, roleGuard, visitanteGuard } from './guards';
+import { authGuard, perfilOuRedireciona, roleGuard, visitanteGuard } from './guards';
+import { routes } from '../app.routes';
 import { AuthService, RoleCliente, Usuario } from '../services/auth.service';
 
 /** Os guards ignoram os dois argumentos; passar stubs vazios basta. */
@@ -133,6 +134,76 @@ describe('guards de rota', () => {
     expect(rodar(guard)).toBe(true);
   });
 
+  describe('perfilOuRedireciona', () => {
+    const materias = () => perfilOuRedireciona(['aluno'], { diretor: '/inscricoes', admin: '/inscricoes', professor: '/professor-dashboard' });
+    const inscricoes = () => perfilOuRedireciona(['diretor', 'admin'], { aluno: '/materias', professor: '/professor-dashboard' });
+
+    it('sem sessão vai para o login', () => {
+      expect(destinoDe(rodar(materias()))).toBe('/login');
+      expect(destinoDe(rodar(inscricoes()))).toBe('/login');
+    });
+
+    it('/materias: aluno passa; os demais vão para a tela do perfil', () => {
+      sessao.set(usuarioCom('aluno'));
+      expect(rodar(materias())).toBe(true);
+      sessao.set(usuarioCom('diretor'));
+      expect(destinoDe(rodar(materias()))).toBe('/inscricoes');
+      sessao.set(usuarioCom('admin'));
+      expect(destinoDe(rodar(materias()))).toBe('/inscricoes');
+      sessao.set(usuarioCom('professor'));
+      expect(destinoDe(rodar(materias()))).toBe('/professor-dashboard');
+    });
+
+    it('/inscricoes: diretor e admin passam; aluno e professor vão para a tela do perfil', () => {
+      sessao.set(usuarioCom('diretor'));
+      expect(rodar(inscricoes())).toBe(true);
+      sessao.set(usuarioCom('admin'));
+      expect(rodar(inscricoes())).toBe(true);
+      sessao.set(usuarioCom('aluno'));
+      expect(destinoDe(rodar(inscricoes()))).toBe('/materias');
+      sessao.set(usuarioCom('professor'));
+      expect(destinoDe(rodar(inscricoes()))).toBe('/professor-dashboard');
+    });
+
+    it('perfil sem destino mapeado cai no painel dele', () => {
+      sessao.set(usuarioCom('admin'));
+      expect(destinoDe(rodar(perfilOuRedireciona(['aluno'], {})))).toBe('/admin-dashboard');
+    });
+  });
+
+  describe('rotas da divisão de telas', () => {
+    const TODOS: RoleCliente[] = ['aluno', 'professor', 'diretor', 'admin'];
+    const esperadas: Record<string, RoleCliente[]> = {
+      'catalogo/desafios': ['admin', 'diretor'],
+      alertas: ['diretor'],
+      'correcoes-pendentes': ['professor'],
+      'diario-classe/frequencia': ['professor'],
+      'diario-classe/conteudo': ['professor'],
+      'meu-progresso': ['aluno'],
+      materias: ['aluno'],
+      inscricoes: ['diretor', 'admin'],
+    };
+
+    for (const [caminho, perfis] of Object.entries(esperadas)) {
+      it(`/${caminho} só abre para ${perfis.join(' e ')}`, () => {
+        const rota = routes.find((r) => r.path === caminho)!;
+        for (const role of TODOS) {
+          sessao.set(usuarioCom(role));
+          const liberou = (rota.canActivate ?? []).every(
+            (g) => TestBed.runInInjectionContext(() => (g as typeof authGuard)(ROTA, ESTADO)) === true,
+          );
+          expect(liberou, `${role} em /${caminho}`).toBe(perfis.includes(role));
+        }
+      });
+    }
+
+    it('rotas antigas continuam respondendo por redirect', () => {
+      const alvo = (p: string) => routes.find((r) => r.path === p)?.redirectTo;
+      expect(alvo('matriculas')).toBe('/inscricoes');
+      expect(alvo('diario-classe-professor')).toBe('/diario-classe/frequencia');
+      expect(alvo('auditoria')).toBe('/logs');
+    });
+  });
   it('o Router de verdade resolve os destinos usados pelos guards', () => {
     const router = TestBed.inject(Router);
 

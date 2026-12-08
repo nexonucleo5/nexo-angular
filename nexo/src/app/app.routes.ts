@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, roleGuard, visitanteGuard } from './core/guards';
+import { authGuard, perfilOuRedireciona, roleGuard, visitanteGuard } from './core/guards';
 
 /**
  * Rotas com lazy loading (loadComponent) por perfil + guards usando a role
@@ -75,8 +75,12 @@ export const routes: Routes = [
   // ── Aluno ────────────────────────────────────────────────────────────────────
   {
     path: 'materias',
-    canActivate: [authGuard, roleGuard('aluno')],
-    loadComponent: () => import('./inscricoes-wrapper/inscricoes-wrapper').then((m) => m.InscricoesWrapper),
+    // Gestão e professor não têm matérias: vão para a tela do perfil deles.
+    canActivate: [
+      authGuard,
+      perfilOuRedireciona(['aluno'], { diretor: '/inscricoes', admin: '/inscricoes', professor: '/professor-dashboard' }),
+    ],
+    loadComponent: () => import('./materias/materias').then((m) => m.Materias),
   },
   {
     path: 'meu-progresso',
@@ -162,10 +166,13 @@ export const routes: Routes = [
     loadComponent: () => import('./diretor-dashboard/diretor-dashboard').then((m) => m.DashboardDiretor),
   },
   {
-    // wrapper redireciona por role (aluno vê matérias, gestão vê inscrições)
+    // Aluno vai para as matérias e professor para o painel dele; gestão vê as inscrições.
     path: 'inscricoes',
-    canActivate: [authGuard],
-    loadComponent: () => import('./inscricoes-wrapper/inscricoes-wrapper').then((m) => m.InscricoesWrapper),
+    canActivate: [
+      authGuard,
+      perfilOuRedireciona(['diretor', 'admin'], { aluno: '/materias', professor: '/professor-dashboard' }),
+    ],
+    loadComponent: () => import('./inscricoes/inscricoes').then((m) => m.Inscricoes),
   },
   // Path antigo, pelo mesmo motivo do /secretaria-dashboard acima.
   { path: 'matriculas', redirectTo: '/inscricoes', pathMatch: 'full' },
