@@ -1,14 +1,12 @@
-@switch (authService.usuarioLogado()?.role) {
-  @case ('professor') {
-    <app-configuracao-professor></app-configuracao-professor>
-  }
-  @case ('diretor') {
-    <app-configuracao-diretor></app-configuracao-diretor>
-  }
-  @case ('admin') {
-    <app-configuracao-admin></app-configuracao-admin>
-  }
-  @default {
-    <app-configuracao-aluno></app-configuracao-aluno>
-  }
-}
+<section class="page-content">
+  <div class="settings-header">
+    <h1 class="settings-page-title">Configurações</h1>
+    <p class="settings-page-subtitle">{{ subtitulo() }}</p>
+  </div>
+
+  <div class="settings-wrapper">
+    @for (secao of secoes(); track secao.id) {
+      <ng-container *ngComponentOutlet="secao.componente" />
+    }
+  </div>
+</section>

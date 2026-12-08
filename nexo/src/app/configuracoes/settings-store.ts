@@ -45,6 +45,16 @@ export function temaSalvoEscuro(): boolean {
     }
 }
 
+/**
+ * Contrato comum aos services de configuração dos quatro perfis: o que o App e as
+ * seções comuns (Aparência) precisam sem saber de qual perfil é o service.
+ */
+export interface PerfilSettings {
+    readonly settings: Signal<{ aparencia: AparenciaConfig }>;
+    readonly isDarkMode: Signal<boolean>;
+    alternarTema(): void;
+    updateSection(section: 'aparencia', patch: Partial<AparenciaConfig>): void;
+}
 export interface SettingsStoreOpts<T> {
     http: HttpClient;
     auth: AuthService;

@@ -1,23 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, Injector, Signal, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, Injector, computed, effect, inject, signal, untracked } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { Menu } from './menu/menu';
 import { MenuUsuario } from './menu-usuario/menu-usuario';
 import { LogoNexo } from './logo-nexo/logo-nexo';
-import { AuthService, RoleCliente } from './services/auth.service';
-import { aplicarTema, temaSalvoEscuro } from './configuracoes/settings-store';
+import { AuthService } from './services/auth.service';
+import { PerfilSettings, aplicarTema, temaSalvoEscuro } from './configuracoes/settings-store';
 import { ConfiguracaoAlunoService } from './configuracao-aluno/configuracao-aluno.service';
-// (mantido junto dos demais services de perfil abaixo)
-import { ConfiguracaoProfessorService } from './configuracao-professor/configuracao-professor.service';
-import { ConfiguracaoDiretorService } from './configuracao-diretor/configuracao-diretor.service';
-import { ConfiguracaoAdminService } from './configuracao-admin/configuracao-admin.service';
-
-/** Contrato mínimo comum aos três services de configuração por perfil. */
-interface PerfilSettings {
-  isDarkMode: Signal<boolean>;
-  alternarTema(): void;
-}
+import { servicoDoPerfil } from './configuracoes/servico-perfil';
 
 @Component({
   selector: 'app-root',
@@ -107,7 +98,7 @@ export class App {
     // visitar a tela de configurações.
     effect(() => {
       const role = this.authService.usuarioLogado()?.role ?? null;
-      this.settingsAtivo.set(role ? untracked(() => this.servicoPara(role)) : null);
+      this.settingsAtivo.set(role ? untracked(() => servicoDoPerfil(this.injector, role)) : null);
 
       // O modo foco é uma configuração do aluno, mas a classe mora no <body> e
       // sobrevive à troca de sessão. Sem limpar aqui, um aluno com o modo ligado
@@ -176,18 +167,5 @@ export class App {
     }
     this.temaLocal.update((escuro) => !escuro);
     aplicarTema(this.temaLocal());
-  }
-
-  private servicoPara(role: RoleCliente): PerfilSettings {
-    switch (role) {
-      case 'professor':
-        return this.injector.get(ConfiguracaoProfessorService);
-      case 'diretor':
-        return this.injector.get(ConfiguracaoDiretorService);
-      case 'admin':
-        return this.injector.get(ConfiguracaoAdminService);
-      default:
-        return this.injector.get(ConfiguracaoAlunoService);
-    }
   }
 }
