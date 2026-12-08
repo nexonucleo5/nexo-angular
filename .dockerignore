@@ -30,3 +30,5 @@ backend/data
 
 # logs
 *.log
+# Pacotes zip fora do contexto de build
+*.zip

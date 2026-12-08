@@ -15,6 +15,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Bloquear arquivos .zip rastreados
+        run: |
+          zips=$(git ls-files '*.zip')
+          if [ -n "$zips" ]; then
+            echo "::error::Arquivo .zip rastreado no repositorio: $zips"
+            exit 1
+          fi
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:

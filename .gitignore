@@ -71,3 +71,8 @@ data/*.lock.db
 data/*.mv.db
 # logs de execução
 *.log
+# Pacotes zip e saida de build nunca entram no repositorio (CI falha se entrarem)
+dist.zip
+/nexo/dist.zip
+/nexo/dist
+*.zip
