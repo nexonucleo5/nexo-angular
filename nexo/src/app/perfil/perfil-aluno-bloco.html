@@ -1,0 +1,64 @@
+<!-- Corpo do perfil do aluno. O cabeçalho vem de perfil.html. -->
+<section class="profile-summary-section">
+  <div class="row g-4">
+    <div class="col-md-6 col-xl-4">
+      <div class="summary-card">
+        <div class="summary-card-top">
+          <div class="summary-icon purple-summary">
+            <svg class="ic ic-rot-315" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-arrowr"></use></svg>
+          </div>
+          <div>
+            <p class="summary-title">Progresso Semanal</p>
+            <h3 class="summary-number">{{ progressoGeral() }}%</h3>
+          </div>
+        </div>
+        <div class="summary-progress-track">
+          <div class="summary-progress-fill" [style.width.%]="progressoGeral()"></div>
+        </div>
+        <p class="summary-footer-text">Meta: bater a meta semanal de XP</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="middle-section mt-4">
+  <div class="row g-4">
+    <div class="col-xl-6">
+      <div class="content-card">
+        <h2 class="section-card-title">
+          <svg class="ic ic-rot-315 title-icon green-text" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-arrowr"></use></svg> Progresso por Matéria
+        </h2>
+        <div class="subject-progress-list">
+          @for (materia of materiasProgresso; track materia.nome) {
+            <div class="subject-progress-item">
+              <div class="subject-progress-header">
+                <span>{{ materia.nome }}</span>
+                <span>{{ materia.porcentagem }}%</span>
+              </div>
+              <div class="subject-line-track">
+                <div class="subject-line-fill" [class]="materia.classeCor" [style.width.%]="materia.porcentagem"></div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-6">
+      <div class="content-card h-100">
+        <h2 class="section-card-title">
+          <svg class="ic title-icon purple-text" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-bars"></use></svg> Estatísticas
+        </h2>
+        <div class="row text-center g-4 mt-1">
+          @for (stat of estatisticas(); track stat.label) {
+            <div class="col-6">
+              <div class="stat-box">
+                <h3 class="stat-number" [class]="stat.classeCor">{{ stat.valor }}</h3>
+                <p class="stat-label">{{ stat.label }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,40 +1,27 @@
-import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { CommonModule, NgComponentOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { UsuariosService } from '../api/usuarios.service';
-import { AlunoDashboardService } from '../api/aluno-dashboard.service';
-import { PerfilProfessor } from '../perfil-professor/perfil-professor';
-import { PerfilDiretor } from '../perfil-diretor/perfil-diretor';
+import { BLOCOS_POR_PERFIL } from './perfil-blocos';
 import { FotoPerfil } from '../foto-perfil/foto-perfil';
-
-export interface MateriaProgresso {
-  nome: string;
-  porcentagem: number;
-  classeCor: string;
-}
-
-export interface Estatistica {
-  valor: string;
-  label: string;
-  classeCor: string;
-}
 
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [CommonModule, FormsModule, PerfilProfessor, PerfilDiretor, FotoPerfil],
+  imports: [CommonModule, NgComponentOutlet, FormsModule, FotoPerfil],
   templateUrl: './perfil.html',
   styleUrl: './perfil.scss',
 })
 export class Perfil {
   private authService = inject(AuthService);
   private usuarios = inject(UsuariosService);
-  private alunoDashboard = inject(AlunoDashboardService);
   private router = inject(Router);
 
   public usuarioLogado = this.authService.usuarioLogado;
+  /** Blocos do perfil logado, abaixo do cabeçalho. */
+  readonly blocos = computed(() => BLOCOS_POR_PERFIL[this.usuarioLogado()?.role ?? 'aluno']);
 
   // ── Edição de perfil ───────────────────────────────────────────────
   readonly editando = signal(false);
@@ -42,42 +29,7 @@ export class Perfil {
   readonly mensagem = signal('');
   formNome = '';
 
-  // ── Estatísticas do aluno (gamificação real quando disponível) ──────
-  readonly estatisticas = signal<Estatistica[]>([
-    { valor: '—', label: 'XP Total', classeCor: 'purple-text' },
-    { valor: '—', label: 'Ofensiva (dias)', classeCor: 'green-text' },
-    { valor: '—', label: 'Tarefas Hoje', classeCor: 'blue-text' },
-    { valor: '—', label: 'Ranking da Turma', classeCor: 'gold-text' },
-  ]);
-
-  readonly progressoGeral = signal(0);
-
-  materiasProgresso: MateriaProgresso[] = [
-    { nome: 'Biologia', porcentagem: 75, classeCor: 'green-fill' },
-    { nome: 'Matemática', porcentagem: 60, classeCor: 'blue-fill' },
-    { nome: 'História', porcentagem: 85, classeCor: 'orange-fill' },
-    { nome: 'Inglês', porcentagem: 70, classeCor: 'pink-fill' },
-  ];
-
   alunoConfig = { escola: 'Colégio Nexo' };
-
-  constructor() {
-    if (this.usuarioLogado()?.role === 'aluno') {
-      this.alunoDashboard.dashboard().subscribe({
-        next: (d) => {
-          this.estatisticas.set([
-            { valor: `${d.xpSemana}`, label: 'XP na Semana', classeCor: 'purple-text' },
-            { valor: `${d.ofensivaDias}`, label: 'Ofensiva (dias)', classeCor: 'green-text' },
-            { valor: `${d.tarefasFeitasHoje}/${d.tarefasHoje}`, label: 'Tarefas Hoje', classeCor: 'blue-text' },
-            { valor: `#${d.posicao}`, label: 'Ranking da Turma', classeCor: 'gold-text' },
-          ]);
-          const meta = d.metaSemanalXp || 1000;
-          this.progressoGeral.set(Math.min(100, Math.round((d.xpSemana / meta) * 100)));
-        },
-        error: () => {},
-      });
-    }
-  }
 
   gerarEmail(nome: string): string {
     const partes = nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(' ');

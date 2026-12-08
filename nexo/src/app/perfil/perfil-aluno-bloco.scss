@@ -1,0 +1,13 @@
+/* Estilos do bloco do aluno. Cards, estatísticas, cores e preenchimentos vêm de perfil-base. */
+@use './perfil-base';
+
+.summary-progress-track {
+  height: 10px; background: var(--border-color); border-radius: 10px; margin-bottom: 15px; overflow: hidden;
+}
+.summary-progress-fill { height: 100%; background: #2E73F6 !important; border-radius: 10px; }
+.summary-footer-text { font-size: 14px; color: var(--text-muted); margin-top: 8px; }
+
+.subject-progress-item  { margin-bottom: 20px; }
+.subject-progress-header { display: flex; justify-content: space-between; color: var(--text-main) !important; font-weight: 600; margin-bottom: 8px; }
+.subject-line-track { height: 8px; background: var(--border-color); border-radius: 10px; overflow: hidden; }
+.subject-line-fill  { height: 100%; border-radius: 10px; }
