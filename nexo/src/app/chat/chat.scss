@@ -17,6 +17,15 @@
   &.on { background: #06d25e; box-shadow: 0 0 0 3px rgba(6, 210, 94, 0.2); }
 }
 
+/* Altura fixa: o viewport virtual calcula posições por itemSize (84 = 76 do cartão + 8 de espaço). */
+.lista-contatos {
+  height: min(var(--lista-h, 84px), 520px);
+  max-height: calc(100dvh - 220px);
+  min-height: 84px;
+}
+.contato-linha { height: 84px; padding-bottom: 8px; box-sizing: border-box; }
+.contato-linha .contato-item { height: 100%; box-sizing: border-box; overflow: hidden; }
+.contato-item:focus-visible { outline: 2px solid var(--nx-brand, #6D28D9); outline-offset: 2px; }
 .contato-item {
   border: 1px solid var(--border-color);
   border-radius: 14px; cursor: pointer;

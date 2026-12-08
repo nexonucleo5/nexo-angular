@@ -29,7 +29,7 @@ describe('Chat em telas separadas', () => {
 
   afterEach(() => delete (window as { matchMedia?: unknown }).matchMedia);
 
-  function montar(estreito: boolean, com: string | null = null) {
+  function montar(estreito: boolean, com: string | null = null, lista: ChatContato[] = contatos) {
     ouvinte = null;
     Object.defineProperty(window, 'matchMedia', {
       configurable: true,
@@ -43,7 +43,7 @@ describe('Chat em telas separadas', () => {
     TestBed.configureTestingModule({
       imports: [Chat],
       providers: [
-        { provide: ChatService, useValue: { contatos: () => of(contatos), historico: () => of([]) } },
+        { provide: ChatService, useValue: { contatos: () => of(lista), historico: () => of([]) } },
         {
           provide: ChatSocketService,
           useValue: {
@@ -98,6 +98,28 @@ describe('Chat em telas separadas', () => {
     const f = montar(true, '99');
     expect(f.componentInstance.contatoSelecionado()).toBeNull();
     expect(colunas(f)).toEqual([true, false]);
+  });
+
+  it('com 500 contatos mantém no máximo 40 linhas no DOM', async () => {
+    const muitos = Array.from({ length: 500 }, (_, i) => ({ id: i + 10, nome: 'C' + i, papel: 'ALUNO', foto: null })) as unknown as ChatContato[];
+    const f = montar(false, null, muitos);
+    await f.whenStable();
+    f.detectChanges();
+    const linhas = f.nativeElement.querySelectorAll('.contato-item').length;
+    expect(linhas).toBeGreaterThan(0);
+    expect(linhas).toBeLessThanOrEqual(40);
+  });
+
+  it('linha de contato é operável pelo teclado', async () => {
+    const f = montar(true);
+    await f.whenStable();
+    await new Promise((r) => setTimeout(r, 50));
+    f.detectChanges();
+    const item = f.nativeElement.querySelector('.contato-item') as HTMLElement;
+    expect(item.getAttribute('tabindex')).toBe('0');
+    item.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    f.detectChanges();
+    expect(f.componentInstance.contatoSelecionado()?.id).toBe(2);
   });
 
   it('acompanha a mudança de largura e remove o ouvinte ao destruir', () => {

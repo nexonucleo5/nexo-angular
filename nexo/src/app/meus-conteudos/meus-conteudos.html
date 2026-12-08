@@ -112,7 +112,7 @@
       <p class="text-soft">Esta matéria ainda não tem conteúdo. Use “Novo conteúdo” para publicar o primeiro.</p>
     } @else {
       <div class="d-flex flex-column gap-2">
-        @for (c of conteudos(); track c.id; let i = $index) {
+        @for (c of pagina().visiveis; track c.id; let i = $index) {
           <div class="student-row-card p-3 d-flex align-items-center gap-3 flex-wrap" [class.fora-do-ar]="!c.publicado">
             <span class="posicao" [title]="'Posição ' + (i + 1) + ' na ordem de estudo do aluno'">{{ i + 1 }}</span>
             <div class="flex-grow-1 min-w-0">
@@ -134,6 +134,13 @@
           </div>
         }
       </div>
+      @if (pagina().temMais) {
+        <div class="text-center mt-3">
+          <button type="button" class="btn btn-dark-custom" (click)="carregarMais()">
+            Carregar mais ({{ pagina().visiveis.length }} de {{ conteudos().length }})
+          </button>
+        </div>
+      }
     }
   }
 </section>

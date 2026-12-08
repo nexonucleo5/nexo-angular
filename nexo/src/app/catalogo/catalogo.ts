@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminService } from '../api/admin.service';
 import { ConteudoAdminDTO, MateriaCatalogoDTO } from '../core/api.models';
+import { TAMANHO_LOTE, fatiar } from '../core/paginacao-incremental';
 
 /**
  * Catálogo de conteúdo: o que está no ar para o aluno, e em que ordem.
@@ -37,6 +38,9 @@ export class Catalogo {
   );
 
   readonly conteudos = signal<ConteudoAdminDTO[]>([]);
+  /** Cards de altura variável: paginação incremental (lote de 20) em vez de rolagem virtual. */
+  readonly lotes = signal(1);
+  readonly pagina = computed(() => fatiar(this.conteudos(), this.lotes()));
   readonly carregandoConteudos = signal(false);
 
 
@@ -86,6 +90,7 @@ export class Catalogo {
       this.limparFeedback();
       return;
     }
+    if (this.materiaSelecionadaId() !== id) this.lotes.set(1);
     this.materiaSelecionadaId.set(id);
     this.limparFeedback();
     this.carregandoConteudos.set(true);
@@ -148,6 +153,8 @@ export class Catalogo {
     // Aplica na tela antes da resposta: a seta precisa parecer instantânea, e um
     // erro devolve a ordem do servidor logo abaixo.
     const movido = lista[destino];
+    // Mantém o item movido visível mesmo que ele tenha descido para além do lote exibido.
+    this.lotes.update((n) => Math.max(n, Math.floor(destino / TAMANHO_LOTE) + 1));
     this.conteudos.set(lista);
     this.limparFeedback();
     this.reordenando.set(true);
@@ -165,6 +172,10 @@ export class Catalogo {
         this.selecionarMateria(materiaId, true); // recarrega a ordem que o servidor tem
       },
     });
+  }
+
+  carregarMais(): void {
+    this.lotes.update((n) => n + 1);
   }
 
   private limparFeedback(): void {

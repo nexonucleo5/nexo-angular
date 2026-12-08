@@ -19,17 +19,29 @@
         <p class="text-soft small">Nenhum contato disponível.</p>
       }
 
-      <div class="contato-item p-3 mb-2" *ngFor="let c of contatos()"
-           [class.active]="contatoSelecionado()?.id === c.id"
-           (click)="selecionar(c)">
-        <div class="d-flex align-items-center gap-3">
-          <img loading="lazy" decoding="async" [src]="fotoDe(c)" class="avatar-img" alt="Avatar">
-          <div>
-            <h4 class="small fw-bold text-main mb-0">{{ c.nome }}</h4>
-            <span class="text-soft extra-small">{{ papelLabel(c.papel) }}</span>
+      @if (contatos().length > 0) {
+        <!-- Rolagem virtual: só as linhas visíveis ficam no DOM. A altura da linha é fixa (alturaLinha). -->
+        <cdk-virtual-scroll-viewport class="lista-contatos" [itemSize]="alturaLinha"
+                                     [style.--lista-h]="contatos().length * alturaLinha + 'px'"
+                                     aria-label="Contatos">
+          <div class="contato-linha" *cdkVirtualFor="let c of contatos(); trackBy: trackContato">
+            <div class="contato-item p-3" role="button" tabindex="0"
+                 [class.active]="contatoSelecionado()?.id === c.id"
+                 [attr.aria-current]="contatoSelecionado()?.id === c.id ? 'true' : null"
+                 (click)="selecionar(c)"
+                 (keydown.enter)="selecionar(c)"
+                 (keydown.space)="$event.preventDefault(); selecionar(c)">
+              <div class="d-flex align-items-center gap-3">
+                <img loading="lazy" decoding="async" width="42" height="42" [src]="fotoDe(c)" class="avatar-img" alt="Avatar">
+                <div>
+                  <h4 class="small fw-bold text-main mb-0">{{ c.nome }}</h4>
+                  <span class="text-soft extra-small">{{ papelLabel(c.papel) }}</span>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </cdk-virtual-scroll-viewport>
+      }
     </div>
   </div>
 

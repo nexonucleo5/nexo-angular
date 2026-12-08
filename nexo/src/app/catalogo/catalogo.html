@@ -74,7 +74,7 @@
           </div>
         } @else {
           <div class="d-flex flex-column gap-2">
-            @for (c of conteudos(); track c.id; let i = $index) {
+            @for (c of pagina().visiveis; track c.id; let i = $index) {
               <div class="conteudo-row p-3 d-flex align-items-center gap-3 flex-wrap"
                    [class.fora-do-ar]="!c.publicado">
 
@@ -121,6 +121,13 @@
               </div>
             }
           </div>
+          @if (pagina().temMais) {
+            <div class="text-center mt-3">
+              <button type="button" class="btn btn-dark-custom" (click)="carregarMais()">
+                Carregar mais ({{ pagina().visiveis.length }} de {{ conteudos().length }})
+              </button>
+            </div>
+          }
         }
       } @else {
         <p class="text-soft">Escolha uma matéria à esquerda.</p>

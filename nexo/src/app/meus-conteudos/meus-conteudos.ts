@@ -8,6 +8,7 @@ import {
   ConteudoProfessorRequest,
   MateriaDoProfessorDTO,
 } from '../core/api.models';
+import { fatiar } from '../core/paginacao-incremental';
 
 interface FormularioConteudo {
   titulo: string;
@@ -40,6 +41,9 @@ export class MeusConteudos {
   readonly materias = signal<MateriaDoProfessorDTO[]>([]);
   readonly materiaId = signal<number | null>(null);
   readonly conteudos = signal<ConteudoProfessorDTO[]>([]);
+  /** Cards de altura variável: paginação incremental (lote de 20) em vez de rolagem virtual. */
+  readonly lotes = signal(1);
+  readonly pagina = computed(() => fatiar(this.conteudos(), this.lotes()));
   readonly carregandoLista = signal(false);
 
   /** Id em edição; {@code null} com o formulário aberto significa conteúdo novo. */
@@ -77,6 +81,7 @@ export class MeusConteudos {
   }
 
   escolherMateria(id: number | string): void {
+    if (this.materiaId() !== Number(id)) this.lotes.set(1);
     this.materiaId.set(Number(id));
     this.fecharFormulario();
     this.limparMensagens();
@@ -97,6 +102,10 @@ export class MeusConteudos {
         this.mensagemErro.set('Não foi possível carregar os conteúdos desta matéria.');
       },
     });
+  }
+
+  carregarMais(): void {
+    this.lotes.update((n) => n + 1);
   }
 
   novo(): void {

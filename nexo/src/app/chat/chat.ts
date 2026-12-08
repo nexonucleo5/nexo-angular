@@ -1,6 +1,7 @@
 import { Component, ElementRef, OnDestroy, OnInit, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import {
@@ -39,7 +40,7 @@ export function statusDaConexao(conectado: boolean, conectando: boolean): Status
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule, ChatAudio],
+  imports: [CommonModule, FormsModule, ScrollingModule, ChatAudio],
   templateUrl: './chat.html',
   styleUrl: './chat.scss',
   host: { '(document:keydown.escape)': 'fecharApagar()' },
@@ -54,6 +55,9 @@ export class Chat implements OnInit, OnDestroy {
   readonly maxAnexos = CHAT_MAX_ANEXOS;
 
   readonly contatos = signal<ChatContato[]>([]);
+  /** Altura fixa da linha de contato em px (cartão de 76 + 8 de espaço); precisa bater com .contato-linha no SCSS. */
+  readonly alturaLinha = 84;
+  readonly trackContato = (_: number, c: ChatContato) => c.id;
   readonly contatoSelecionado = signal<ChatContato | null>(null);
   readonly mensagens = signal<ChatMensagem[]>([]);
   readonly conectado = this.socket.conectado;
