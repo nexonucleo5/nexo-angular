@@ -1,8 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
-import { ChartConfiguration, ChartOptions, ChartType } from 'chart.js';
+import { Grafico } from '../grafico/grafico';
+import type { DadosGrafico, OpcoesGrafico } from '../grafico/grafico-tipos';
 import { GestaoDiretorService } from '../api/gestao-diretor.service';
 import { ConfiguracaoDiretorService } from '../configuracao-diretor/configuracao-diretor.service';
 import { AlunoRiscoDTO, DesempenhoDTO, ProfessorMonitorDTO } from '../core/api.models';
@@ -36,8 +36,7 @@ interface AlertaView {
 @Component({
   selector: 'app-dashboard-diretor',
   standalone: true,
-  imports: [CommonModule, RouterLink, BaseChartDirective, Icone],
-  providers: [provideCharts(withDefaultRegisterables())],
+  imports: [CommonModule, RouterLink, Grafico, Icone],
   templateUrl: './diretor-dashboard.html',
   styleUrl: './diretor-dashboard.scss',
 })
@@ -160,12 +159,10 @@ export class DashboardDiretor {
   }
 
   // ── Gráfico: desempenho por turma (média x10 e frequência) vindo do backend ──
-  public lineChartType: ChartType = 'bar';
-
-  public lineChartData: ChartConfiguration['data'] = { labels: [], datasets: [] };
+  readonly graficoDados = signal<DadosGrafico>({ labels: [], datasets: [] });
 
   private atualizarGrafico(d: DesempenhoDTO): void {
-    this.lineChartData = {
+    this.graficoDados.set({
       labels: d.turmas.map((t) => t.turma),
       datasets: [
         {
@@ -181,10 +178,10 @@ export class DashboardDiretor {
           borderRadius: 6,
         },
       ],
-    };
+    });
   }
 
-  public lineChartOptions: ChartOptions = {
+  readonly graficoOpcoes: OpcoesGrafico = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {

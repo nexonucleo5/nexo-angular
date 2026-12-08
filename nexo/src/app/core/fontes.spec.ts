@@ -44,3 +44,18 @@ describe('fontes: ícones só pelo Sprite', () => {
     expect(citam).toEqual([]);
   });
 });
+describe('fontes: gráficos sob demanda', () => {
+  it('Chart.js e ng2-charts só são importados em grafico/', () => {
+    expect(quemCita(/from ['"](chart\.js|ng2-charts)['"]/).sort()).toEqual(['grafico/grafico-tipos.ts', 'grafico/grafico.ts']);
+  });
+  it('as telas usam <app-grafico> só dentro de @defer', () => {
+    const fora = arquivos(RAIZ)
+      .filter((f) => f.endsWith('.html'))
+      .filter((f) => {
+        const h = readFileSync(f, 'utf8');
+        return h.includes('<app-grafico') && (h.match(/<app-grafico/g) ?? []).length !== (h.match(/@defer[^{]*\{\s*<app-grafico/g) ?? []).length;
+      })
+      .map((f) => relative(RAIZ, f).replaceAll('\\', '/'));
+    expect(fora).toEqual([]);
+  });
+});

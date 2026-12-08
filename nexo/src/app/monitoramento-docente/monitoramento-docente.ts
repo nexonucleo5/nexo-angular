@@ -1,8 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
-import { ChartConfiguration, ChartOptions } from 'chart.js';
+import { Grafico } from '../grafico/grafico';
+import type { DadosGrafico, OpcoesGrafico } from '../grafico/grafico-tipos';
 import { GestaoDiretorService } from '../api/gestao-diretor.service';
 import { ProfessorMonitorDTO } from '../core/api.models';
 import { resolverFoto } from '../core/avatar';
@@ -43,8 +43,7 @@ const STATUS_CLASSE: Record<string, string> = {
 @Component({
   selector: 'app-monitoramento-docente',
   standalone: true,
-  imports: [CommonModule, BaseChartDirective],
-  providers: [provideCharts(withDefaultRegisterables())],
+  imports: [CommonModule, Grafico],
   templateUrl: './monitoramento-docente.html',
   styleUrl: './monitoramento-docente.scss',
 })
@@ -81,9 +80,8 @@ export class MonitoramentoDocente {
   readonly interacoesSemanais = computed(() => this.professores().reduce((s, p) => s + p.interacoes, 0));
 
   // Gráfico de produtividade por docente (Chart.js — substitui o mock estático)
-  readonly barChartType = 'bar' as const;
 
-  readonly chartData = computed<ChartConfiguration<'bar'>['data']>(() => {
+  readonly chartData = computed<DadosGrafico>(() => {
     const lista = this.professores();
     const nomes = lista.map((p) => p.nome.replace(/^Prof[a]?\.\s*/, ''));
     return {
@@ -96,7 +94,7 @@ export class MonitoramentoDocente {
     };
   });
 
-  readonly chartOptions: ChartOptions<'bar'> = {
+  readonly graficoOpcoes: OpcoesGrafico = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: { legend: { position: 'bottom', labels: { color: '#8a99ad', usePointStyle: true } } },

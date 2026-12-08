@@ -1,8 +1,8 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
-import { ChartConfiguration, ChartOptions } from 'chart.js';
+import { Grafico } from '../grafico/grafico';
+import type { DadosGrafico, OpcoesGrafico } from '../grafico/grafico-tipos';
 import { forkJoin } from 'rxjs';
 import { TurmasService } from '../api/turmas.service';
 import { AlunosService } from '../api/alunos.service';
@@ -34,8 +34,7 @@ interface BarraDistribuicao {
 @Component({
   selector: 'app-notas-engajamento',
   standalone: true,
-  imports: [CommonModule, FormsModule, BaseChartDirective, Icone],
-  providers: [provideCharts(withDefaultRegisterables())],
+  imports: [CommonModule, FormsModule, Grafico, Icone],
   templateUrl: './notas-engajamento.html',
   styleUrl: './notas-engajamento.scss',
 })
@@ -185,9 +184,7 @@ export class NotasEngajamento implements OnInit {
   }
 
   // Distribuição de notas como Chart.js (ng2-charts) — padroniza os gráficos "à mão"
-  readonly barChartType = 'bar' as const;
-
-  get distChartData(): ChartConfiguration<'bar'>['data'] {
+  readonly distChartData = computed<DadosGrafico>(() => {
     const medias = this.alunos().map((a) => this.media(a));
     const faixas: [string, (m: number) => boolean, string][] = [
       ['0-4', (m) => m < 4, '#ef4444'],
@@ -206,9 +203,9 @@ export class NotasEngajamento implements OnInit {
         },
       ],
     };
-  }
+  });
 
-  readonly distChartOptions: ChartOptions<'bar'> = {
+  readonly distChartOptions: OpcoesGrafico = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: { legend: { display: false } },

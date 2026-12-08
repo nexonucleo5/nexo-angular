@@ -83,7 +83,13 @@
         </div>
 
         <div style="height: 260px;">
-          <canvas baseChart [data]="distChartData" [options]="distChartOptions" [type]="barChartType"></canvas>
+          @defer (on idle) {
+            <app-grafico [dados]="distChartData()" [opcoes]="distChartOptions" />
+          } @placeholder {
+            <p class="text-soft small mb-0">Carregando gráfico…</p>
+          } @error {
+            <p class="text-soft small mb-0" role="alert">Não foi possível carregar o gráfico.</p>
+          }
         </div>
       </div>
     </div>

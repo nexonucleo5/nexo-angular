@@ -69,7 +69,13 @@
           Desempenho por Disciplina (Média Geral)
         </h5>
         <div style="height: 300px;">
-          <canvas baseChart [data]="chartData()" [options]="chartOptions" [type]="barChartType"></canvas>
+          @defer (on idle) {
+            <app-grafico [dados]="chartData()" [opcoes]="graficoOpcoes" />
+          } @placeholder {
+            <p class="text-soft small mb-0">Carregando gráfico…</p>
+          } @error {
+            <p class="text-soft small mb-0" role="alert">Não foi possível carregar o gráfico.</p>
+          }
         </div>
       </div>
     </div>

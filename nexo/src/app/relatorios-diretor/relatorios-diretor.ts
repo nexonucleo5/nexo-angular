@@ -1,8 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
-import { ChartConfiguration, ChartOptions } from 'chart.js';
+import { Grafico } from '../grafico/grafico';
+import type { DadosGrafico, OpcoesGrafico } from '../grafico/grafico-tipos';
 import { GestaoDiretorService } from '../api/gestao-diretor.service';
 import { DesempenhoDTO } from '../core/api.models';
 import { Icone } from '../icone/icone';
@@ -30,8 +30,7 @@ interface Gargalo {
 @Component({
   selector: 'app-relatorios-diretor',
   standalone: true,
-  imports: [CommonModule, FormsModule, BaseChartDirective, Icone],
-  providers: [provideCharts(withDefaultRegisterables())],
+  imports: [CommonModule, FormsModule, Grafico, Icone],
   templateUrl: './relatorios-diretor.html',
   styleUrl: './relatorios-diretor.scss',
 })
@@ -84,9 +83,8 @@ export class RelatoriosDiretor {
   readonly totalAlunos = computed(() => this.desempenho()?.totalAlunos ?? 0);
 
   // Gráfico de desempenho por turma (Chart.js — padroniza o gráfico "à mão")
-  readonly barChartType = 'bar' as const;
 
-  readonly chartData = computed<ChartConfiguration<'bar'>['data']>(() => {
+  readonly chartData = computed<DadosGrafico>(() => {
     const turmas = this.desempenho()?.turmas ?? [];
     return {
       labels: turmas.map((t) => t.turma),
@@ -107,7 +105,7 @@ export class RelatoriosDiretor {
     };
   });
 
-  readonly chartOptions: ChartOptions<'bar'> = {
+  readonly graficoOpcoes: OpcoesGrafico = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: { legend: { position: 'bottom', labels: { color: '#8a99ad', usePointStyle: true } } },
