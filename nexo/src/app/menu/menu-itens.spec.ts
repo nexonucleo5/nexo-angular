@@ -12,6 +12,11 @@ describe('ITENS_DO_MENU', () => {
     expect(ITENS_DO_MENU[perfil].length).toBeGreaterThan(0);
   });
 
+  it('professor tem Chat logo depois de Comunicação', () => {
+    const rotas = ITENS_DO_MENU.professor.map((i) => i.rota);
+    expect(rotas[rotas.indexOf('/comunicacao') + 1]).toBe('/mensagens');
+  });
+
   it.each(PERFIS)('%s não repete rota', (perfil) => {
     const rotas = ITENS_DO_MENU[perfil].map((i) => i.rota);
     expect(new Set(rotas).size).toBe(rotas.length);

@@ -2,21 +2,12 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { AvisoDTO, ConversaDTO, DuvidaDTO, MensagemDTO } from '../core/api.models';
+import { AvisoDTO, DuvidaDTO } from '../core/api.models';
 
 @Injectable({ providedIn: 'root' })
 export class ComunicacaoService {
   private http = inject(HttpClient);
   private api = environment.apiUrl;
-
-  listarConversas(caixa: 'entrada' | 'enviada' = 'entrada'): Observable<ConversaDTO[]> {
-    const params = new HttpParams().set('caixa', caixa);
-    return this.http.get<ConversaDTO[]>(`${this.api}/mensagens`, { params });
-  }
-
-  responder(conversaId: number, texto: string): Observable<MensagemDTO> {
-    return this.http.post<MensagemDTO>(`${this.api}/mensagens/${conversaId}/responder`, { texto });
-  }
 
   listarAvisos(): Observable<AvisoDTO[]> {
     return this.http.get<AvisoDTO[]>(`${this.api}/avisos`);

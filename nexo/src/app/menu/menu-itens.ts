@@ -25,6 +25,7 @@ export const ITENS_DO_MENU: Record<RoleCliente, readonly ItemMenu[]> = {
     { rota: '/avaliacao', rotulo: 'Avaliação', icone: 'file' },
     { rota: '/notas-engajamento', rotulo: 'Notas e Engajamento', icone: 'trend' },
     { rota: '/comunicacao', rotulo: 'Comunicação', icone: 'chat' },
+    { rota: '/mensagens', rotulo: 'Chat', icone: 'chat' },
     { rota: '/meus-conteudos', rotulo: 'Meus Conteúdos', icone: 'book' },
   ],
   diretor: [

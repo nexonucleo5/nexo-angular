@@ -4,7 +4,7 @@
       <h1 class="page-title fw-bold">Central de Comunicação e Histórico</h1>
       <p class="text-soft m-0">Hub de relacionamento acadêmico e acompanhamento individual</p>
     </div>
-    <button class="btn btn-gradient px-4 py-2" *ngIf="abaAtiva === 'avisos'" (click)="mostrarFormAviso = !mostrarFormAviso">
+    <button class="btn btn-gradient px-4 py-2" *ngIf="abaAtiva === 'avisos'" (click)="mostrarFormAviso.set(!mostrarFormAviso())">
       <svg class="ic me-2" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-megaphone"></use></svg> Publicar Novo Aviso
     </button>
   </header>
@@ -19,7 +19,6 @@
           </div>
           <div class="icon-square" [ngClass]="stat.color">
             @switch (stat.icon) {
-              @case ('bi-chat-left-dots') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-chat"></use></svg> }
               @case ('bi-check-circle') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-check"></use></svg> }
               @case ('bi-megaphone') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-megaphone"></use></svg> }
               @case ('bi-question-circle') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-help"></use></svg> }
@@ -32,25 +31,21 @@
   </div>
 
   <div class="tabs-container mb-4">
-    <button class="tab-link" [class.active]="abaAtiva === 'mensagens'" (click)="mudarAba('mensagens')">Chat</button>
     <button class="tab-link" [class.active]="abaAtiva === 'avisos'" (click)="mudarAba('avisos')">Avisos</button>
     <button class="tab-link" [class.active]="abaAtiva === 'duvidas'" (click)="mudarAba('duvidas')">Fila de Dúvidas</button>
     <button class="tab-link" [class.active]="abaAtiva === 'perfil'" (click)="mudarAba('perfil')">Perfil do Aluno</button>
   </div>
 
-  <div *ngIf="abaAtiva === 'mensagens'">
-    <app-chat></app-chat>
-  </div>
 
   <div class="main-card p-4" *ngIf="abaAtiva === 'avisos'">
     <h3 class="h5 text-main fw-bold mb-4">Avisos Publicados</h3>
 
-    <div class="notice-card p-4 border-custom mb-3" *ngIf="mostrarFormAviso">
+    <div class="notice-card p-4 border-custom mb-3" *ngIf="mostrarFormAviso()">
       <h4 class="h6 text-main fw-bold mb-3">Novo Aviso</h4>
       <input type="text" class="form-control-custom mb-2 w-100 p-2" [(ngModel)]="novoAvisoTitulo" placeholder="Título do aviso">
       <textarea class="form-control-custom w-100 p-2 mb-2 bg-body-custom" rows="3" [(ngModel)]="novoAvisoConteudo" placeholder="Conteúdo do aviso..."></textarea>
       <div class="d-flex justify-content-end gap-2">
-        <button class="btn btn-outline-main px-3" (click)="mostrarFormAviso = false">Cancelar</button>
+        <button class="btn btn-outline-main px-3" (click)="mostrarFormAviso.set(false)">Cancelar</button>
         <button class="btn btn-gradient px-4" (click)="publicarAviso()">Publicar</button>
       </div>
     </div>

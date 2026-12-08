@@ -1,28 +1,12 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Chat } from '../chat/chat';
 import { ComunicacaoService } from '../api/comunicacao.service';
 import { TurmasService } from '../api/turmas.service';
 import { AlunosService } from '../api/alunos.service';
-import { AvisoDTO, ConversaDTO, DuvidaDTO, NotaDTO } from '../core/api.models';
+import { AvisoDTO, DuvidaDTO, NotaDTO } from '../core/api.models';
 import { AVATAR_PADRAO } from '../core/avatar';
-
-interface ChatMessage {
-  remetente: 'aluno' | 'professor';
-  texto: string;
-  data: string;
-}
-
-interface MensagemView {
-  id: number;
-  aluno: string;
-  assunto: string;
-  horario: string;
-  prioridade: string;
-  avatar: string;
-  historico: ChatMessage[];
-}
 
 interface AvisoView {
   titulo: string;
@@ -64,7 +48,7 @@ interface ObservacaoView {
 @Component({
   selector: 'app-comunicacao',
   standalone: true,
-  imports: [CommonModule, FormsModule, Chat],
+  imports: [CommonModule, FormsModule],
   templateUrl: './comunicacao.html',
   styleUrl: './comunicacao.scss',
 })
@@ -72,22 +56,21 @@ export class Comunicacao implements OnInit {
   private readonly comunicacao = inject(ComunicacaoService);
   private readonly turmasApi = inject(TurmasService);
   private readonly alunosApi = inject(AlunosService);
+  private readonly router = inject(Router);
+  private readonly rota = inject(ActivatedRoute);
 
   /** Avatar padrão para os templates (a lista de alunos ainda não traz foto). */
   readonly avatarPadrao = AVATAR_PADRAO;
 
-  abaAtiva = 'mensagens';
-  buscaMensagem = '';
+  abaAtiva = 'avisos';
   buscaAluno = '';
-  textoResposta = '';
   novaObservacao = '';
 
-  // publicar aviso
-  novoAvisoTitulo = '';
-  novoAvisoConteudo = '';
-  mostrarFormAviso = false;
+  // publicar aviso: muda depois da resposta HTTP (sem zone.js só signal redesenha a tela)
+  readonly novoAvisoTitulo = signal('');
+  readonly novoAvisoConteudo = signal('');
+  readonly mostrarFormAviso = signal(false);
 
-  readonly mensagens = signal<MensagemView[]>([]);
   readonly avisos = signal<AvisoView[]>([]);
   readonly duvidas = signal<DuvidaView[]>([]);
   readonly alunos = signal<AlunoLista[]>([]);
@@ -98,19 +81,18 @@ export class Comunicacao implements OnInit {
    */
   readonly erroAlunos = signal(false);
 
-  mensagemSelecionada: MensagemView | null = null;
   alunoSelecionado: AlunoLista | null = null;
   readonly notasAluno = signal<NotaView[]>([]);
   readonly observacoesAluno = signal<ObservacaoView[]>([]);
 
-  turmaSelecionada = '';
+  /** Definida quando a lista de alunos chega por HTTP, por isso é signal. */
+  readonly turmaSelecionada = signal('');
 
   readonly turmasDisponiveis = computed(() =>
     Array.from(new Set(this.alunos().map((a) => a.turma))).sort(),
   );
 
   readonly stats = computed(() => [
-    { label: 'Conversas', value: `${this.mensagens().length}`, icon: 'bi-chat-left-dots', color: 'orange' },
     { label: 'Dúvidas Não Respondidas', value: `${this.duvidas().filter((d) => d.status === 'Pendente').length}`, icon: 'bi-question-circle', color: 'red' },
     { label: 'Avisos Publicados', value: `${this.avisos().length}`, icon: 'bi-megaphone', color: 'green' },
     { label: 'Dúvidas Respondidas', value: `${this.duvidas().filter((d) => d.status === 'Respondida').length}`, icon: 'bi-check-circle', color: 'green' },
@@ -123,9 +105,11 @@ export class Comunicacao implements OnInit {
   });
 
   ngOnInit(): void {
-    this.comunicacao.listarConversas().subscribe({
-      next: (conversas) => this.mensagens.set(conversas.map((c) => this.conversaView(c))),
-    });
+    // O chat mora só em /mensagens; links antigos da aba continuam funcionando.
+    if (this.rota.snapshot.queryParamMap.get('aba') === 'mensagens') {
+      void this.router.navigate(['/mensagens'], { replaceUrl: true });
+      return;
+    }
     this.comunicacao.listarAvisos().subscribe({
       next: (avisos) => this.avisos.set(avisos.map((a) => this.avisoView(a))),
     });
@@ -146,53 +130,9 @@ export class Comunicacao implements OnInit {
           })),
         );
         const turmas = this.turmasDisponiveis();
-        if (turmas.length) this.turmaSelecionada = turmas[0];
+        if (turmas.length) this.turmaSelecionada.set(turmas[0]);
       },
       error: () => this.erroAlunos.set(true),
-    });
-  }
-
-  // ── Mensagens ─────────────────────────────────────────────────────────
-  private conversaView(c: ConversaDTO): MensagemView {
-    return {
-      id: c.id,
-      aluno: c.participante,
-      assunto: c.assunto,
-      horario: this.formatarRelativo(c.atualizadaEm),
-      prioridade: 'medio',
-      avatar: AVATAR_PADRAO,
-      historico: c.mensagens.map((m) => ({
-        remetente: m.minha ? 'professor' : 'aluno',
-        texto: m.texto,
-        data: this.formatarRelativo(m.criadaEm),
-      })),
-    };
-  }
-
-  filtrarMensagens(): MensagemView[] {
-    const termo = this.buscaMensagem.toLowerCase();
-    return this.mensagens().filter(
-      (m) => m.aluno.toLowerCase().includes(termo) || m.assunto.toLowerCase().includes(termo),
-    );
-  }
-
-  selecionarMensagem(msg: MensagemView): void {
-    this.mensagemSelecionada = msg;
-  }
-
-  enviarResposta(): void {
-    if (!this.textoResposta.trim() || !this.mensagemSelecionada) return;
-    const texto = this.textoResposta.trim();
-    const conversaId = this.mensagemSelecionada.id;
-    this.textoResposta = '';
-    this.comunicacao.responder(conversaId, texto).subscribe({
-      next: (msg) => {
-        this.mensagemSelecionada?.historico.push({
-          remetente: 'professor',
-          texto: msg.texto,
-          data: this.formatarRelativo(msg.criadaEm),
-        });
-      },
     });
   }
 
@@ -207,15 +147,15 @@ export class Comunicacao implements OnInit {
   }
 
   publicarAviso(): void {
-    if (!this.novoAvisoTitulo.trim() || !this.novoAvisoConteudo.trim()) return;
+    if (!this.novoAvisoTitulo().trim() || !this.novoAvisoConteudo().trim()) return;
     this.comunicacao
-      .publicarAviso({ titulo: this.novoAvisoTitulo.trim(), conteudo: this.novoAvisoConteudo.trim() })
+      .publicarAviso({ titulo: this.novoAvisoTitulo().trim(), conteudo: this.novoAvisoConteudo().trim() })
       .subscribe({
         next: (a) => {
           this.avisos.update((lista) => [this.avisoView(a), ...lista]);
-          this.novoAvisoTitulo = '';
-          this.novoAvisoConteudo = '';
-          this.mostrarFormAviso = false;
+          this.novoAvisoTitulo.set('');
+          this.novoAvisoConteudo.set('');
+          this.mostrarFormAviso.set(false);
         },
       });
   }
@@ -250,7 +190,7 @@ export class Comunicacao implements OnInit {
     const termo = this.buscaAluno.toLowerCase();
     return this.alunos().filter(
       (a) =>
-        a.turma === this.turmaSelecionada &&
+        a.turma === this.turmaSelecionada() &&
         a.nome.toLowerCase().includes(termo),
     );
   }

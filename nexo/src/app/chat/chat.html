@@ -5,9 +5,9 @@
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h3 class="h6 text-main fw-bold mb-0">Contatos</h3>
         <span class="conn-status" role="status"
-              [class.on]="conectado()" [class.conectando]="!conectado() && conectando()">
+              [class.on]="statusConexao() === 'Conectado'" [class.conectando]="statusConexao() === 'Conectando'">
           <span class="conn-dot" aria-hidden="true"></span>
-          {{ conectado() ? 'Conectado' : (conectando() ? 'Conectando…' : 'Desconectado') }}
+          {{ statusConexao() }}{{ statusConexao() === 'Conectando' ? '…' : '' }}
         </span>
       </div>
 

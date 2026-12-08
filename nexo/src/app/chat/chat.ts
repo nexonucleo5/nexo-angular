@@ -28,6 +28,14 @@ interface AnexoPendente {
 /** Duração máxima de um áudio — a 5 MB por anexo sobra folga com Opus. */
 const MAX_SEGUNDOS_AUDIO = 5 * 60;
 
+export type StatusConexao = 'Conectando' | 'Conectado' | 'Desconectado';
+
+/** Texto do indicador do chat: conectado vence; senão, tentando conectar; senão, desconectado. */
+export function statusDaConexao(conectado: boolean, conectando: boolean): StatusConexao {
+  if (conectado) return 'Conectado';
+  return conectando ? 'Conectando' : 'Desconectado';
+}
+
 @Component({
   selector: 'app-chat',
   standalone: true,
@@ -50,6 +58,7 @@ export class Chat implements OnInit, OnDestroy {
   readonly mensagens = signal<ChatMensagem[]>([]);
   readonly conectado = this.socket.conectado;
   readonly conectando = this.socket.conectando;
+  readonly statusConexao = computed(() => statusDaConexao(this.conectado(), this.conectando()));
   /** Enquanto a lista não chega, \Nenhum contato disponível\ seria um aviso falso. */
   readonly carregandoContatos = signal(true);
   novoTexto = '';
