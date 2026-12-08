@@ -260,3 +260,8 @@ A revisão da f29 não permite afirmar risco zero. Os itens abaixo exigem uma et
 - **Reordenação sem confirmação no Catálogo:** a mensagem estava prevista, mas não tinha entrado no código. Agora "Descer"/"Subir" confirmam a nova posição.
 - **"Olá, !" no painel do aluno:** a saudação era desenhada antes de o painel chegar. Ela passa a usar o nome da sessão enquanto carrega.
 - **Atenção para testes e implantação:** o sistema é um PWA com service worker. Quem já abriu uma versão pode continuar recebendo a anterior depois de uma atualização, até o service worker baixar a nova. Para testar uma versão nova: recarregar a página duas vezes ou usar uma janela anônima.
+
+#### f30 — aprovação e merge
+
+- Rodada 3 de testes (Muse) concluída sem falhas: login com senha errada, confirmação ao reordenar, saudação do aluno, mensagens das telas do professor e regressão das rodadas anteriores.
+- A f30 foi mesclada na develop depois dessa aprovação.
