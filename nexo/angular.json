@@ -29,7 +29,7 @@
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
-              "src/assets",
+              { "glob": "**/*", "input": "src/assets", "output": "/assets", "ignore": ["imagensProjeto/biologia.png", "imagensProjeto/gabrielZapelini.png", "imagensProjeto/grafico1.png", "imagensProjeto/historia.png", "imagensProjeto/logo-nexo-dark-metade.png", "imagensProjeto/logo-nexo-dark.png", "imagensProjeto/logo-nexo-light-metade.png", "imagensProjeto/logo-nexo-light.png", "imagensProjeto/logo-nexo-v2-dark.png", "imagensProjeto/logo-nexo-v2-light.png", "imagensProjeto/logo-nexo-v2-mark-512.png", "imagensProjeto/logo-nexo-v2-mark.svg", "imagensProjeto/matematica.jpg", "imagensProjeto/meda.avif", "imagensProjeto/medalhinha.png", "imagensProjeto/portugues.png"] },
               {
                 "glob": "**/*",
                 "input": "public"
@@ -38,8 +38,7 @@
             "styles": [
               "src/styles/bootstrap-enxuto.scss",
               "src/styles.scss",
-              "node_modules/@fontsource-variable/bricolage-grotesque/index.css",
-              "node_modules/@fontsource-variable/figtree/index.css",
+              "src/styles/fontes.css",
               "src/styles/nexo-tokens.scss"
             ],
             "stylePreprocessorOptions": {

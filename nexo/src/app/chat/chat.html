@@ -78,7 +78,7 @@
                   @for (a of m.anexos ?? []; track a.id) {
                     @if (ehImagem(a)) {
                       @if (urlsAnexo()[a.id]; as url) {
-                        <img [src]="url" class="anexo-img" [alt]="a.nome" (click)="baixar(a)" title="Baixar imagem">
+                        <img loading="lazy" decoding="async" [src]="url" class="anexo-img" [alt]="a.nome" (click)="baixar(a)" title="Baixar imagem">
                       } @else {
                         <div class="anexo-carregando">Carregando imagem…</div>
                       }
