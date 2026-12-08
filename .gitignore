@@ -76,3 +76,7 @@ dist.zip
 /nexo/dist.zip
 /nexo/dist
 *.zip
+# Variaveis locais do Docker: tem segredos, nunca entram no repositorio
+.env.docker
+# Specs do Kiro fazem parte do projeto (o *.md acima as ignoraria)
+!.kiro/specs/**/*.md
