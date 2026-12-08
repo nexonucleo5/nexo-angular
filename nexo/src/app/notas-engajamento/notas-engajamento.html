@@ -16,8 +16,8 @@
   </header>
 
   <!-- Feedback -->
-  <div *ngIf="mensagemSucesso" class="alert alert-success py-2 mb-3">
-    {{ mensagemSucesso }}
+  <div *ngIf="mensagemSucesso()" class="alert alert-success py-2 mb-3">
+    {{ mensagemSucesso() }}
   </div>
 
   <!-- ── Filtros ───────────────────────────────────────── -->

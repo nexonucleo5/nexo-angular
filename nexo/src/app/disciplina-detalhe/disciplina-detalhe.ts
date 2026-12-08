@@ -29,6 +29,11 @@ export class DisciplinaDetalhe {
   readonly id = input<string>('');
 
   readonly carregandoConteudo = signal(true);
+  /**
+   * O nome chega numa chamada separada. Sem este estado, enquanto ela não voltava a tela
+   * caía direto em "Disciplina não encontrada" — um aviso falso que piscava em toda abertura.
+   */
+  readonly carregandoNome = signal(true);
   readonly conteudos = signal<ConteudoMateriaDTO[]>([]);
   readonly topicoSelecionado = signal<ConteudoMateriaDTO | null>(null);
 
@@ -77,6 +82,7 @@ export class DisciplinaDetalhe {
 
       if (!materiaId) {
         this.carregandoConteudo.set(false);
+        this.carregandoNome.set(false);
         return;
       }
       untracked(() => this.carregar(materiaId));
@@ -85,13 +91,20 @@ export class DisciplinaDetalhe {
 
   private carregar(materiaId: number): void {
     this.carregandoConteudo.set(true);
+    this.carregandoNome.set(true);
 
     // O nome sai da listagem do aluno, que já é recortada pela etapa dele: pedir
     // uma matéria fora da etapa simplesmente não a encontra aqui, e o servidor
     // recusa o conteúdo de qualquer jeito.
     this.alunoApi.materias().subscribe({
-      next: (lista) => this.nome.set(lista.find((m) => m.id === materiaId)?.nome ?? ''),
-      error: () => this.nome.set(''),
+      next: (lista) => {
+        this.nome.set(lista.find((m) => m.id === materiaId)?.nome ?? '');
+        this.carregandoNome.set(false);
+      },
+      error: () => {
+        this.nome.set('');
+        this.carregandoNome.set(false);
+      },
     });
 
     this.materiasService.listarConteudos(materiaId).subscribe({

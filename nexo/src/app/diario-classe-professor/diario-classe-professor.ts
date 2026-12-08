@@ -42,8 +42,8 @@ export class DiarioClasseProfessor implements OnInit {
   descricaoAula = '';
   observacoesAula = '';
 
-  mensagemSucesso = '';
-  mensagemErro = '';
+  readonly mensagemSucesso = signal('');
+  readonly mensagemErro = signal('');
   readonly salvando = signal(false);
 
   readonly alunos = signal<AlunoFreqView[]>([]);
@@ -72,7 +72,7 @@ export class DiarioClasseProfessor implements OnInit {
           this.atualizarDados();
         }
       },
-      error: () => (this.mensagemErro = 'Não foi possível carregar as turmas.'),
+      error: () => this.mensagemErro.set('Não foi possível carregar as turmas.'),
     });
   }
 
@@ -82,7 +82,7 @@ export class DiarioClasseProfessor implements OnInit {
 
     this.turmasApi.frequenciaDoDia(turmaId, this.dataAula).subscribe({
       next: (presencas) => this.alunos.set(presencas.map((p) => this.paraView(p))),
-      error: () => (this.mensagemErro = 'Não foi possível carregar a frequência.'),
+      error: () => this.mensagemErro.set('Não foi possível carregar a frequência.'),
     });
 
     this.turmasApi.historicoConteudos(turmaId).subscribe({
@@ -132,7 +132,7 @@ export class DiarioClasseProfessor implements OnInit {
       },
       error: () => {
         this.salvando.set(false);
-        this.mensagemErro = 'Falha ao salvar a frequência.';
+        this.mensagemErro.set('Falha ao salvar a frequência.');
       },
     });
   }
@@ -141,11 +141,11 @@ export class DiarioClasseProfessor implements OnInit {
     const turmaId = this.turmaSelecionadaId;
     if (turmaId == null) return;
     if (!this.tituloAula.trim()) {
-      this.mensagemErro = 'O título da aula é obrigatório.';
+      this.mensagemErro.set('O título da aula é obrigatório.');
       return;
     }
     if (!this.descricaoAula.trim()) {
-      this.mensagemErro = 'Descreva o conteúdo ministrado.';
+      this.mensagemErro.set('Descreva o conteúdo ministrado.');
       return;
     }
 
@@ -167,7 +167,7 @@ export class DiarioClasseProfessor implements OnInit {
           this.observacoesAula = '';
           this._exibirSucesso('✅ Conteúdo registrado e adicionado ao histórico!');
         },
-        error: () => (this.mensagemErro = 'Falha ao registrar o conteúdo.'),
+        error: () => this.mensagemErro.set('Falha ao registrar o conteúdo.'),
       });
   }
 
@@ -190,8 +190,8 @@ export class DiarioClasseProfessor implements OnInit {
   }
 
   private _exibirSucesso(msg: string): void {
-    this.mensagemErro = '';
-    this.mensagemSucesso = msg;
-    setTimeout(() => (this.mensagemSucesso = ''), 3500);
+    this.mensagemErro.set('');
+    this.mensagemSucesso.set(msg);
+    setTimeout(() => this.mensagemSucesso.set(''), 3500);
   }
 }

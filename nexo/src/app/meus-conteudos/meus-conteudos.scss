@@ -1,0 +1,46 @@
+/* O visual de cards, botões e badges é global (styles.scss). Aqui só o que é desta página. */
+.form-conteudo {
+  background: var(--bg-card);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  border-radius: var(--nx-radius-card, 14px);
+
+  /* Garantido aqui, não só na regra global: os campos chegaram a aparecer brancos
+     no tema escuro. O seletor do componente vence o .form-control do Bootstrap. */
+  .form-control {
+    background-color: var(--bg-input);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+
+    &:focus {
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      border-color: #9b2fff;
+      box-shadow: none;
+    }
+
+    &::placeholder { color: var(--text-muted); }
+  }
+}
+
+textarea.form-control { resize: vertical; min-height: 96px; }
+
+.campo-minutos { width: 120px; flex: 0 0 auto; }
+
+/* Mesmo número de posição do Catálogo: o professor vê a ordem que o aluno vê. */
+.posicao {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--hover-overlay);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  font-weight: 700; font-size: 0.9rem;
+}
+
+.min-w-0 { min-width: 0; }
+.texto-resumo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.separador { margin: 0 8px; opacity: 0.6; }
+
+/* Conteúdo fora do ar fica apagado na lista, como as contas inativas. */
+.fora-do-ar { opacity: 0.65; }

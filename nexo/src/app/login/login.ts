@@ -33,9 +33,9 @@ export class Login {
 
   public loginForm: FormGroup;
   public mostrarSenha    = false;
-  public carregando      = false;
-  public mensagemErro    = '';
-  public mensagemSucesso = '';
+  readonly carregando = signal(false);
+  readonly mensagemErro = signal('');
+  readonly mensagemSucesso = signal('');
 
   /** Tema antes do login: mesma chave de cache que o App e o SettingsStore usam. */
   public temaEscuro = signal(temaSalvoEscuro());
@@ -58,7 +58,7 @@ export class Login {
       // O link é uma credencial: sai da barra de endereço e do histórico assim que lido.
       this.router.navigate([], { replaceUrl: true, queryParams: {} });
       if (!this.tokenRecuperacao) {
-        this.mensagemErro = '❌ Este link está incompleto. Peça um novo.';
+        this.mensagemErro.set('❌ Este link está incompleto. Peça um novo.');
       }
     }
   }
@@ -67,22 +67,22 @@ export class Login {
   public pedirLink(): void {
     if (this.esqueciForm.invalid) {
       this.esqueciForm.markAllAsTouched();
-      this.mensagemErro = 'Informe o seu login para continuar.';
+      this.mensagemErro.set('Informe o seu login para continuar.');
       return;
     }
-    this.mensagemErro = '';
-    this.mensagemSucesso = '';
-    this.carregando = true;
+    this.mensagemErro.set('');
+    this.mensagemSucesso.set('');
+    this.carregando.set(true);
     this.authService.esqueciSenha(this.esqueciForm.value.login.trim()).subscribe({
       next: () => {
-        this.carregando = false;
-        this.mensagemSucesso = '✅ Se a conta tiver um e-mail de recuperação cadastrado, enviamos um link para ele. '
-          + 'Ele vale por 30 minutos. Sem e-mail cadastrado, peça a redefinição ao diretor.';
+        this.carregando.set(false);
+        this.mensagemSucesso.set('✅ Se a conta tiver um e-mail de recuperação cadastrado, enviamos um link para ele. '
+          + 'Ele vale por 30 minutos. Sem e-mail cadastrado, peça a redefinição ao diretor.');
         this.esqueciForm.reset();
       },
       error: (erro: ApiErro) => {
-        this.carregando = false;
-        this.mensagemErro = `❌ ${erro.message}`;
+        this.carregando.set(false);
+        this.mensagemErro.set(`❌ ${erro.message}`);
       },
     });
   }
@@ -90,31 +90,31 @@ export class Login {
   public definirNovaSenha(): void {
     const { novaSenha, confirmar } = this.redefinirForm.value;
     if (!this.tokenRecuperacao) {
-      this.mensagemErro = '❌ Este link está incompleto. Peça um novo.';
+      this.mensagemErro.set('❌ Este link está incompleto. Peça um novo.');
       return;
     }
     if (this.redefinirForm.invalid) {
       this.redefinirForm.markAllAsTouched();
-      this.mensagemErro = 'A nova senha precisa ter entre 8 e 50 caracteres.';
+      this.mensagemErro.set('A nova senha precisa ter entre 8 e 50 caracteres.');
       return;
     }
     if (novaSenha !== confirmar) {
-      this.mensagemErro = 'A confirmação não corresponde à nova senha.';
+      this.mensagemErro.set('A confirmação não corresponde à nova senha.');
       return;
     }
-    this.mensagemErro = '';
-    this.carregando = true;
+    this.mensagemErro.set('');
+    this.carregando.set(true);
     this.authService.redefinirSenha(this.tokenRecuperacao, novaSenha).subscribe({
       next: () => {
-        this.carregando = false;
-        this.mensagemSucesso = '✅ Senha redefinida! Entre com a senha nova...';
+        this.carregando.set(false);
+        this.mensagemSucesso.set('✅ Senha redefinida! Entre com a senha nova...');
         this.redefinirForm.reset();
         setTimeout(() => this.router.navigate(['/login']), 1800);
       },
       error: (erro: ApiErro) => {
-        this.carregando = false;
+        this.carregando.set(false);
         // A política de senha manda a mensagem exata no campo; o resto cai na faixa.
-        this.mensagemErro = `❌ ${erro.fields?.['novaSenha'] ?? erro.message}`;
+        this.mensagemErro.set(`❌ ${erro.fields?.['novaSenha'] ?? erro.message}`);
       },
     });
   }
@@ -125,36 +125,51 @@ export class Login {
   }
 
   public realizarLogin(): void {
+    this.sincronizarCamposPreenchidos();
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
-      this.mensagemErro = 'Preencha o login e a senha para continuar.';
+      this.mensagemErro.set('Preencha o login e a senha para continuar.');
       return;
     }
 
-    this.mensagemErro = '';
-    this.carregando = true;
+    this.mensagemErro.set('');
+    this.carregando.set(true);
     const { username, password } = this.loginForm.value;
 
     this.authService.login(username, password).subscribe({
       next: (resposta) => {
-        this.carregando = false;
+        this.carregando.set(false);
         // Senha provisória: o primeiro passo é trocá-la, antes de qualquer outra tela.
         const destino = destinoInicial({
           role: resposta.usuario.role.toLowerCase() as 'aluno' | 'professor' | 'diretor' | 'admin',
           precisaTrocarSenha: resposta.usuario.precisaTrocarSenha,
         });
-        this.mensagemSucesso = resposta.usuario.precisaTrocarSenha
+        this.mensagemSucesso.set(resposta.usuario.precisaTrocarSenha
           ? '✅ Login realizado! Defina uma senha nova para continuar...'
-          : '✅ Login realizado com sucesso! Redirecionando...';
+          : '✅ Login realizado com sucesso! Redirecionando...');
         this.router.navigate([destino]);
       },
       error: (erro: ApiErro) => {
-        this.carregando = false;
-        this.mensagemErro = erro.status === 401
+        this.carregando.set(false);
+        this.mensagemErro.set(erro.status === 401
           ? '❌ Credenciais inválidas. Tente novamente.'
-          : `❌ ${this.comEspera(erro)}`;
+          : `❌ ${this.comEspera(erro)}`);
       },
     });
+  }
+
+  /**
+   * Autopreenchimento do navegador (e automação de teste) pode pôr o valor no campo sem
+   * disparar o evento que o Angular escuta: o campo aparece cheio e o formulário continua
+   * vazio. Antes de validar, o que está na tela passa a valer.
+   */
+  private sincronizarCamposPreenchidos(): void {
+    const campos: Array<[string, string]> = [['username', 'username'], ['password', 'password']];
+    for (const [idCampo, controle] of campos) {
+      const valorNaTela = (document.getElementById(idCampo) as HTMLInputElement | null)?.value ?? '';
+      const ctrl = this.loginForm.get(controle);
+      if (ctrl && valorNaTela && ctrl.value !== valorNaTela) ctrl.setValue(valorNaTela);
+    }
   }
 
   /**

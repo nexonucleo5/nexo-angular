@@ -19,7 +19,7 @@
         <section class="dashboard-welcome-card mb-4">
             <div class="row align-items-center g-4">
                 <div class="col-md-8">
-                    <h1 class="profile-page-name">Olá, {{ nome() }}! 👋</h1>
+                    <h1 class="profile-page-name">{{ nome() ? 'Olá, ' + nome() + '!' : 'Olá!' }} 👋</h1>
                     <p class="profile-page-level mb-0">Continue assim! Você está no caminho certo para bater sua
                         meta semanal de {{ metaSemanalXp() }} XP.</p>
                 </div>

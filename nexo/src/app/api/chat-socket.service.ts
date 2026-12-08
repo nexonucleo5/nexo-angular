@@ -24,6 +24,12 @@ export class ChatSocketService {
 
   /** Estado da conexão para a UI. */
   readonly conectado = signal(false);
+  /**
+   * Abrindo a conexão (pedindo ticket, handshake ou aguardando reconexão). Sem isto a
+   * tela mostrava "Desconectado" nos primeiros segundos de toda abertura do chat,
+   * quando na verdade ainda estava conectando.
+   */
+  readonly conectando = signal(false);
   /** Emite cada mensagem recebida (enviadas por mim ou pelo outro). */
   readonly mensagens$ = new Subject<ChatMensagem>();
   /** Emite quando uma mensagem sai da conversa (apagada para todos ou só para mim). */
@@ -63,6 +69,7 @@ export class ChatSocketService {
   }
 
   private abrir(): void {
+    this.conectando.set(true);
     this.chat.wsTicket().subscribe({
       next: ({ ticket }) => this.abrirComTicket(ticket),
       error: () => this.agendarReconexao(),
@@ -74,7 +81,10 @@ export class ChatSocketService {
     const ws = new WebSocket(url);
     this.socket = ws;
 
-    ws.onopen = () => this.conectado.set(true);
+    ws.onopen = () => {
+      this.conectado.set(true);
+      this.conectando.set(false);
+    };
     ws.onmessage = (ev) => {
       try {
         const dado = JSON.parse(ev.data);
@@ -87,6 +97,7 @@ export class ChatSocketService {
     ws.onclose = () => {
       this.conectado.set(false);
       this.socket = null;
+      this.conectando.set(!this.fechadoManualmente);
       if (!this.fechadoManualmente) this.agendarReconexao();
     };
     ws.onerror = () => ws.close();
@@ -123,5 +134,6 @@ export class ChatSocketService {
     this.socket = null;
     this.usuarioConectado = null;
     this.conectado.set(false);
+    this.conectando.set(false);
   }
 }

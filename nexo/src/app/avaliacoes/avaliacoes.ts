@@ -61,8 +61,8 @@ export class Avaliacoes {
 
   abaAtiva = 'ativas';
   buscaTermo = '';
-  mensagemSucesso = '';
-  mensagemErro = '';
+  readonly mensagemSucesso = signal('');
+  readonly mensagemErro = signal('');
 
   readonly carregando = signal(true);
   private readonly avaliacoes = signal<AvaliacaoView[]>([]);
@@ -186,19 +186,19 @@ export class Avaliacoes {
 
   criarAvaliacao(): void {
     if (!this.novaAvaliacao.titulo.trim()) {
-      this.mensagemErro = 'O título da avaliação é obrigatório.';
+      this.mensagemErro.set('O título da avaliação é obrigatório.');
       return;
     }
     if (!this.novaAvaliacao.tipo) {
-      this.mensagemErro = 'Selecione o tipo de avaliação.';
+      this.mensagemErro.set('Selecione o tipo de avaliação.');
       return;
     }
     if (this.novaAvaliacao.turmaId == null) {
-      this.mensagemErro = 'Selecione a turma.';
+      this.mensagemErro.set('Selecione a turma.');
       return;
     }
 
-    this.mensagemErro = '';
+    this.mensagemErro.set('');
     this.api
       .criar({
         titulo: this.novaAvaliacao.titulo.trim(),
@@ -209,14 +209,14 @@ export class Avaliacoes {
       .subscribe({
         next: (criada) => {
           this.avaliacoes.update((lista) => [this.paraView(criada), ...lista]);
-          this.mensagemSucesso = '✅ Avaliação criada com sucesso!';
+          this.mensagemSucesso.set('✅ Avaliação criada com sucesso!');
           this.novaAvaliacao = { titulo: '', tipo: '', turmaId: null, notaMaxima: 10, peso: 3, dataAplicacao: '', instrucoes: '' };
           setTimeout(() => {
-            this.mensagemSucesso = '';
+            this.mensagemSucesso.set('');
             this.setAba('ativas');
           }, 1500);
         },
-        error: () => (this.mensagemErro = 'Falha ao criar a avaliação.'),
+        error: () => this.mensagemErro.set('Falha ao criar a avaliação.'),
       });
   }
 
@@ -239,10 +239,10 @@ export class Avaliacoes {
 
   salvarQuestao(): void {
     if (!this.novaQuestao.enunciado.trim()) {
-      this.mensagemErro = 'O enunciado da questão é obrigatório.';
+      this.mensagemErro.set('O enunciado da questão é obrigatório.');
       return;
     }
-    this.mensagemErro = '';
+    this.mensagemErro.set('');
     const payload = {
       enunciado: this.novaQuestao.enunciado.trim(),
       disciplina: this.novaQuestao.disciplina.trim() || undefined,
@@ -261,7 +261,7 @@ export class Avaliacoes {
         this.mostrarFormQuestao = false;
         this.editandoQuestaoId = null;
       },
-      error: () => (this.mensagemErro = 'Falha ao salvar a questão.'),
+      error: () => this.mensagemErro.set('Falha ao salvar a questão.'),
     });
   }
 
@@ -269,7 +269,7 @@ export class Avaliacoes {
     if (!window.confirm(`Excluir a questão "${q.enunciado.slice(0, 40)}…"?`)) return;
     this.api.excluirQuestao(q.id).subscribe({
       next: () => this.bancoQuestoes.update((lista) => lista.filter((x) => x.id !== q.id)),
-      error: () => (this.mensagemErro = 'Falha ao excluir a questão.'),
+      error: () => this.mensagemErro.set('Falha ao excluir a questão.'),
     });
   }
 

@@ -12,6 +12,8 @@
 
   .user-details {
     display: flex; flex-direction: column; text-align: right;
+    min-width: 0; max-width: 220px;
+    .user-name, .user-class { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .user-name  { color: var(--text-main); font-weight: 600; font-size: 14px; }
     .user-class { color: var(--text-muted); font-size: 11px; }
   }

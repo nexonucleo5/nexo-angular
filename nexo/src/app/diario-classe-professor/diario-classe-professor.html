@@ -12,8 +12,8 @@
   </section>
 
   <!-- Feedback de UI -->
-  <div *ngIf="mensagemSucesso" class="alert alert-success py-2 mb-3">{{ mensagemSucesso }}</div>
-  <div *ngIf="mensagemErro"    class="alert alert-danger  py-2 mb-3">{{ mensagemErro }}</div>
+  <div *ngIf="mensagemSucesso()" class="alert alert-success py-2 mb-3">{{ mensagemSucesso() }}</div>
+  <div *ngIf="mensagemErro()"    class="alert alert-danger  py-2 mb-3">{{ mensagemErro() }}</div>
 
   <!-- ── Filtros ───────────────────────────────────── -->
   <div class="main-card p-4 mb-4">
@@ -131,7 +131,7 @@
               <input type="text" class="form-control-custom purple-focus"
                      [(ngModel)]="tituloAula"
                      placeholder="Ex: Funções Exponenciais — Propriedades"
-                     [class.is-invalid]="mensagemErro && !tituloAula.trim()">
+                     [class.is-invalid]="mensagemErro() && !tituloAula.trim()">
             </div>
 
             <div class="mb-3">
@@ -139,7 +139,7 @@
               <textarea class="form-control-custom text-area-custom" rows="3"
                         [(ngModel)]="descricaoAula"
                         placeholder="Descreva o conteúdo abordado na aula de hoje..."
-                        [class.is-invalid]="mensagemErro && !descricaoAula.trim()">
+                        [class.is-invalid]="mensagemErro() && !descricaoAula.trim()">
               </textarea>
             </div>
 
