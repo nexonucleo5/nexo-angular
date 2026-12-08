@@ -32,8 +32,11 @@ O controle de acesso é aplicado no Angular e novamente no Spring Boot. O backen
 - O diretor não pode redefinir senha, ativar ou desativar contas de diretor ou administrador.
 - Somente o administrador altera papéis privilegiados e administra outras contas privilegiadas.
 - Uma senha provisória gera uma sessão restrita. Até a troca, o backend aceita somente troca de senha, renovação, consulta da própria sessão e logout.
+- Os logs ficam em `/logs` (a rota antiga `/auditoria` redireciona) e são só do administrador. O diretor recebe 403 em `/api/auditoria/**` e não vê o item no menu; nome e IP não saem do servidor para ele, porque o backend não os entrega a ninguém além do administrador.
 
 ## 3. Sistema do diretor
+
+Telas do diretor com gráfico (`/diretor-dashboards`, `/monitoramento`, `/relatorios`) usam o componente `app-grafico` dentro de `@defer`: o Chart.js só baixa quando a tela abre (ver seção 10, f31). O menu lateral do diretor vem de `menu/menu-itens.ts`, a mesma lista tipada dos outros perfis.
 
 ### 3.1 Dashboard executivo
 
@@ -178,6 +181,9 @@ A primeira conta é criada apenas se o banco estiver vazio e precisa trocar a se
 - **RNF14:** a implantação deve falhar quando os segredos obrigatórios não forem informados.
 - **RNF15:** uploads multipart devem possuir limitação por usuário.
 - **RNF16:** ausência de dados não pode ser apresentada como zero, 100% ou classificação de risco real.
+- **RNF17:** todo ícone da interface vem do Sprite (`assets/icones/nexo-icons.svg`), pelo componente `Icone`; nenhuma classe `bi-*` nem a fonte `bootstrap-icons` no bundle.
+- **RNF18:** o CSS inicial leva só o Bootstrap usado (`src/styles/bootstrap-enxuto.scss`), e Chart.js e ng2-charts ficam em um chunk próprio, baixado só pelas telas com gráfico.
+- **RNF19:** os budgets do `angular.json` ficam no máximo 20% acima do tamanho medido, e o build de produção passa sem aviso de budget.
 
 ## 7. Testes e critérios de aceite
 
@@ -211,6 +217,10 @@ A revisão da f29 não permite afirmar risco zero. Os itens abaixo exigem uma et
 - O backend decide autorização. Guards e botões do frontend não são barreiras de segurança.
 - Ausência de histórico é um estado próprio e não um valor zero.
 - O seed é ferramenta de desenvolvimento, não mecanismo de criação de usuário em produção.
+- Telas que variam por perfil (menu, configurações, perfil) usam listas tipadas por perfil (`ITENS_DO_MENU`, `SECOES_POR_PERFIL`, `BLOCOS_POR_PERFIL`) em vez de um componente por perfil. Para mudar um perfil, edita-se a lista.
+- Privacidade no servidor: nome e IP dos logs só existem na resposta para o administrador. Esconder colunas no front não conta como proteção.
+- Gráficos entram por `@defer (on idle)` com `@placeholder` e `@error`. Só `grafico/` importa Chart.js e ng2-charts, e um teste de fontes (`core/fontes.spec.ts`) falha se outro arquivo importar.
+- Ícones: `Icone` aceita `ic-x`, `x` e, para dado vindo do banco (por exemplo as atividades recentes do professor, gravadas como `bi-pencil-square`), um `bi-x` traduzido por `icone/mapa-bi.ts`. Nome `bi-*` sem mapa cai em `ic-info`.
 
 ## 10. Histórico da develop
 
@@ -286,6 +296,24 @@ A revisão da f29 não permite afirmar risco zero. Os itens abaixo exigem uma et
 - **Decisão sobre o cartão "Conversas":** removido da central de comunicação. Sem as conversas ali, o número não tinha mais origem; as conversas ficam em `/mensagens`.
 - **Verificação (Chrome sem interface):** menu dos quatro perfis em claro e escuro idêntico ao de antes (mesmos bytes nas capturas, mesmos links e ordem); clique em cada item leva à rota e marca `active`; `/menu-diretor` termina em `/diretor-dashboards`. No chat, aluno e professor em instâncias separadas do Chrome: o indicador passou de "Conectando…" a "Conectado", a mensagem do aluno apareceu no professor e a resposta voltou, com uma conexão WebSocket por sessão; o diretor também conectou com uma conexão. Em `/comunicacao` as três abas mostraram dados, publicar aviso fechou o formulário e listou o aviso, e `?aba=mensagens` terminou em `/mensagens`.
 - **Pendência:** as pastas `menu-professor/`, `menu-diretor/` e `menu-admin/` continuam no repositório, sem uso. A remoção foi bloqueada pela política de comandos do ambiente e precisa de `git rm -r` manual.
+### f31 — redução de repetição e de peso do front (SPEC-01 a SPEC-08)
+- **Itens:** (1) sem `.zip` no repositório e checagem no CI; (2) menu lateral único por lista de perfil; (3) um chat e um serviço de socket; (4) tela única de configurações; (5) tela única de perfil; (6) tela única de logs; (7) Bootstrap enxuto e ícones pelo Sprite; (8) gráficos sob demanda e budgets justos.
+- **Rotas com redirect:** `/menu-diretor` para `/diretor-dashboards`; `/auditoria` para `/logs`; `/comunicacao?aba=mensagens` para `/mensagens`. As rotas antigas `/matriculas`, `/secretaria-dashboard` e `/meus_niveis_notas` seguem redirecionando.
+- **SPEC-07, ícones:** os 54 nomes `bi-*` do inventário (HTML, `iconClass` de matérias, `icon` e `icone` de métricas, dados do backend, `sobre.scss`) e os dois do `SecaoCard` (`controller`, `universal-access`) foram para o Sprite. O componente `Icone` (`<svg app-icone nome="trend">`, no próprio `<svg>` para manter as classes `fs-*` e de cor) substituiu os blocos `@switch` com `<i class="bi">`. Entraram 15 símbolos novos (`pin`, `building`, `buildings`, `easel`, `phone`, `save`, `bulb`, `camera`, `images`, `smile`, `drop`, `ball`, `gamepad`, `access`, `volume`), com traço próprio no estilo do Sprite; o Sprite tem 81 símbolos. O input `iconeBi` do `SecaoCard` foi removido. A marca de verificação de `sobre.scss` (antes um glifo da fonte) virou máscara SVG. `bootstrap-icons` saiu do `angular.json` e do `package.json`. O teste `icone.spec.ts` confere que todo valor de `MAPA_BI` existe no Sprite, e `fontes.spec.ts` falha se `bi-*` voltar a `src/app` ou aos SCSS.
+- **SPEC-07, Bootstrap:** `src/styles/bootstrap-enxuto.scss` importa por SCSS só reboot, tipografia, containers, grade, tabelas, formulários, botões, transições, dropdown (menu do usuário), badge, alert, progress e `visually-hidden`, e filtra `$utilities` às famílias citadas nos templates. Ficaram de fora cards, modal, navbar, nav, tooltip, popover, accordion, carrossel, list-group, toasts, offcanvas, spinners, placeholders e as demais. O deprecation de `@import` do Bootstrap 5.3 é silenciado em `stylePreprocessorOptions`.
+- **SPEC-08, gráficos:** `grafico/grafico.ts` (`app-grafico`) é o único que importa Chart.js e ng2-charts e registra só barras, eixos, legenda e dica. As quatro telas (`diretor-dashboard`, `monitoramento-docente`, `relatorios-diretor`, `notas-engajamento`) usam `@defer (on idle)`. Os dados do gráfico do diretor e de `notas-engajamento` passaram a `signal`/`computed`.
+- **Medições (build de produção, `--stats-json`):**
+
+| Medida | Antes | Depois |
+|---|---|---|
+| CSS inicial (bruto / transferido) | 342,26 kB / 37,68 kB | 142,68 kB / 17,43 kB |
+| Bundle inicial total (bruto / transferido) | 685,83 kB / 133,67 kB | 493,97 kB / 116,24 kB (486,25 kB / 113,44 kB só com a SPEC-07; o runtime do `@defer` somou cerca de 7,7 kB) |
+| Chunk do gráfico (bruto / transferido), baixado por diretor e professor nas telas com gráfico | 208,51 kB / 62,20 kB (Chart.js com todos os registráveis) | 164,59 kB / 50,23 kB |
+| Fontes de ícone (`woff2` + `woff`) | 134.044 + 180.288 bytes | removidas |
+| Budget inicial (erro / aviso) | 5 MB / 2 MB | 592.770 B / 543.373 B |
+| Budget por componente (erro / aviso) | 100 kB / 30 kB | 8.472 B / 7.766 B (maior medido: `chat.scss`, 7,05 kB) |
+- **Verificação (Chrome sem interface, 4 perfis, 37 telas):** elementos `<i class="bi">` caíram de 11 para 0; os `<svg><use>` subiram de 615 para 626 (os 11 ícones migrados) e nenhum `href` aponta para símbolo inexistente; nenhum erro de console. A impressão de layout (posição e tamanho de cada elemento) com o Bootstrap enxuto é igual à anterior em todas as telas, exceto 4 elementos de dados que mudam sozinhos (a tela de logs). Gráficos: o chunk é pedido só em `/diretor-dashboards`, `/monitoramento`, `/relatorios` e `/notas-engajamento`; o `canvas` aparece com dimensão nas quatro; com a URL do chunk bloqueada, aparece "Não foi possível carregar o gráfico."
+- **Pendências:** conferência visual humana das capturas (em especial os 15 ícones novos, de traço próprio, no lugar dos glifos do Bootstrap Icons); as pastas `menu-professor/`, `menu-diretor/`, `menu-admin/` e os arquivos antigos de `configuracao-*` seguem no disco sem uso (`git rm` bloqueado pelo ambiente); decisão humana de abrir os logs ao diretor ficou como "sem acesso".
 ## Desempenho mobile
 Medição "antes" da spec `nexo-mobile-desempenho` (SPEC-20), tarefa 1. Medida no HEAD da branch `31` (`6aa71f2`), que é o `7be90bd` mais um commit de CSS do menu do diretor, sem efeito relevante em peso ou desempenho. Dados brutos, capturas e scripts em `C:\Users\olafe\Documents\nexo-31-evidencias\mobile-antes\` e `...\scripts\`.
 
