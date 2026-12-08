@@ -60,7 +60,7 @@ export class NotasEngajamento implements OnInit {
   periodos = ['Este Bimestre', 'Último Bimestre', 'Ano Letivo'];
   statusOpcoes = ['Todos', 'Aprovados', 'Em Risco'];
 
-  mensagemSucesso = '';
+  readonly mensagemSucesso = signal('');
   readonly salvando = signal(false);
   readonly alunos = signal<AlunoNotaView[]>([]);
 
@@ -237,13 +237,13 @@ export class NotasEngajamento implements OnInit {
     forkJoin(chamadas).subscribe({
       next: () => {
         this.salvando.set(false);
-        this.mensagemSucesso = '✅ Alterações salvas com sucesso!';
-        setTimeout(() => (this.mensagemSucesso = ''), 3000);
+        this.mensagemSucesso.set('✅ Alterações salvas com sucesso!');
+        setTimeout(() => this.mensagemSucesso.set(''), 3000);
       },
       error: () => {
         this.salvando.set(false);
-        this.mensagemSucesso = '❌ Falha ao salvar as notas.';
-        setTimeout(() => (this.mensagemSucesso = ''), 3000);
+        this.mensagemSucesso.set('❌ Falha ao salvar as notas.');
+        setTimeout(() => this.mensagemSucesso.set(''), 3000);
       },
     });
   }

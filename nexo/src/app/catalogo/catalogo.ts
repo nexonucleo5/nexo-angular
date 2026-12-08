@@ -191,12 +191,20 @@ export class Catalogo {
     [lista[indice], lista[destino]] = [lista[destino], lista[indice]];
     // Aplica na tela antes da resposta: a seta precisa parecer instantânea, e um
     // erro devolve a ordem do servidor logo abaixo.
+    const movido = lista[destino];
     this.conteudos.set(lista);
     this.limparFeedback();
+    this.reordenando.set(true);
 
     this.admin.reordenar(materiaId, lista.map((c) => c.id)).subscribe({
-      next: (ordenados) => this.conteudos.set(ordenados),
+      next: (ordenados) => {
+        this.conteudos.set(ordenados);
+        this.reordenando.set(false);
+        // Antes a reordenação era silenciosa: sem confirmação, não dava para saber se salvou.
+        this.acaoSucesso.set(`“${movido.titulo}” agora é o ${destino + 1}º na ordem do aluno.`);
+      },
       error: (erro) => {
+        this.reordenando.set(false);
         this.acaoErro.set(erro?.error?.message ?? 'Não foi possível salvar a nova ordem.');
         this.selecionarMateria(materiaId, true); // recarrega a ordem que o servidor tem
       },

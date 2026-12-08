@@ -27,7 +27,11 @@ export class Dashboards {
   readonly erro = signal(false);
   private readonly dados = signal<AlunoDashboardDTO | null>(null);
 
-  readonly nome = computed(() => this.dados()?.nome ?? '');
+  /**
+   * O cartão de boas-vindas é desenhado antes de o painel chegar. Sem o nome da sessão
+   * como reserva, a saudação aparecia como "Olá, !" durante o carregamento.
+   */
+  readonly nome = computed(() => this.dados()?.nome || this.authService.usuarioLogado()?.nome || '');
   readonly xpSemana = computed(() => this.dados()?.xpSemana ?? 0);
   readonly metaSemanalXp = computed(() => this.dados()?.metaSemanalXp ?? 1000);
   readonly xpPercent = computed(() => {

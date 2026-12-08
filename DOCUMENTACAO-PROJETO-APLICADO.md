@@ -252,3 +252,11 @@ A revisão da f29 não permite afirmar risco zero. Os itens abaixo exigem uma et
 - **Catálogo:** setas de ordem com rótulo "Subir"/"Descer" e confirmação após reordenar; matéria sem conteúdo aparece como "Sem conteúdo", com explicação, em vez de "0/0"; separador entre resumo e tempo corrigido ("r• 1 min"); removido um texto solto que aparecia na aba Desafios.
 - **Não reproduzido:** o card de evasão com "Sem sinal de evasão" / "Atenção: 0 alunos…" não existe no código. Os dois conteúdos "Teste ponta a ponta" eram sobras de verificação e foram removidos do banco de teste.
 - **Pendente de decisão:** criação de desafios pelo professor.
+
+#### f30 — correções após a rodada 2 de testes (07/12/2026)
+
+- **Login com senha errada travava em "Entrando…":** a aplicação roda sem zone.js, e a tela só redesenha quando um signal (ou um evento do template) avisa o Angular. O erro do login mexia apenas em campos comuns, então a resposta 401 chegava em ~0,1 s, mas a mensagem "Credenciais inválidas" nunca aparecia e o botão ficava desabilitado. O estado da tela de login passou para signals. Reproduzido e confirmado no Chrome antes e depois da correção, e coberto por `login.spec.ts`, que falha com o código antigo.
+- **Mesmo defeito em outras telas:** em Avaliações, Diário de Classe e Notas e Engajamento, as mensagens de erro de chamadas à API nunca apareciam, e as de sucesso não sumiam sozinhas. As mensagens dessas telas também passaram para signals.
+- **Reordenação sem confirmação no Catálogo:** a mensagem estava prevista, mas não tinha entrado no código. Agora "Descer"/"Subir" confirmam a nova posição.
+- **"Olá, !" no painel do aluno:** a saudação era desenhada antes de o painel chegar. Ela passa a usar o nome da sessão enquanto carrega.
+- **Atenção para testes e implantação:** o sistema é um PWA com service worker. Quem já abriu uma versão pode continuar recebendo a anterior depois de uma atualização, até o service worker baixar a nova. Para testar uma versão nova: recarregar a página duas vezes ou usar uma janela anônima.
