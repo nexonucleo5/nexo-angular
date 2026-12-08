@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, finalize, firstValueFrom, from, shareReplay, tap } from 'rxjs';
+import { Observable, finalize, firstValueFrom, from, shareReplay, switchMap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { resolverFoto } from '../core/avatar';
+import { CacheDadosService } from '../core/cache-dados.service';
 
 /** Role no cliente em minúsculo (compatível com os templates/guards existentes). */
 export type RoleCliente = 'aluno' | 'professor' | 'diretor' | 'admin';
@@ -36,6 +37,8 @@ export interface TokenResponse {
 }
 
 const USUARIO_KEY = 'usuario_nexo';
+/** Só o id do último usuário autenticado (nenhum dado pessoal): detecta troca de usuário no mesmo aparelho. */
+const ULTIMO_USUARIO_KEY = 'nexo.ultimoUsuarioId';
 
 /** Nome da trava do Web Locks que serializa a renovação entre abas — ver {@link AuthService.refresh}. */
 const TRAVA_RENOVACAO = 'nexo-refresh';
@@ -60,6 +63,7 @@ const TRAVA_RENOVACAO = 'nexo-refresh';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
+  private cacheDados = inject(CacheDadosService);
   private api = `${environment.apiUrl}/auth`;
 
   public usuarioLogado = signal<Usuario | null>(this.lerUsuarioSalvo());
@@ -77,7 +81,7 @@ export class AuthService {
         { login: username, senha: password },
         { withCredentials: true }, // necessário para o navegador aceitar o cookie
       )
-      .pipe(tap((resposta) => this.guardarSessao(resposta)));
+      .pipe(switchMap((resposta) => from(this.abrirSessao(resposta))));
   }
 
   /** Pede o link de redefinição. A resposta é a mesma exista a conta ou não. */
@@ -105,7 +109,17 @@ export class AuthService {
 
     return firstValueFrom(this.refresh()).then(
       () => undefined,
-      () => this.limparSessao(), // cookie ausente, vencido ou revogado
+      async (erro) => {
+        // Sem rede a sessão não foi recusada: o navegador dá status 0 e o service worker,
+        // 504. Mantém o perfil salvo para a tela abrir com os dados da última visita;
+        // voltando a rede, o 401 sem token faz o interceptor renovar pelo cookie. O erro
+        // chega como HttpErrorResponse ou já normalizado (ApiErro) pelo errorInterceptor.
+        const status = (erro as { status?: number } | null)?.status;
+        if (status === 0 || status === 504) return;
+        // Cookie ausente, vencido ou revogado: encerra e apaga o cache de dados.
+        await this.cacheDados.limparDados();
+        this.limparSessao();
+      },
     );
   }
 
@@ -121,7 +135,7 @@ export class AuthService {
    */
   public refresh(): Observable<TokenResponse> {
     this.refreshEmVoo ??= from(this.renovarSerializado()).pipe(
-      tap((resposta) => this.guardarSessao(resposta)),
+      switchMap((resposta) => from(this.abrirSessao(resposta))),
       // Libera o slot no fim (sucesso ou erro) para que a próxima expiração do
       // access token rode uma renovação nova em vez de repetir esta.
       finalize(() => (this.refreshEmVoo = null)),
@@ -161,7 +175,7 @@ export class AuthService {
     return await travas.request(TRAVA_RENOVACAO, chamar);
   }
 
-  public logout(): void {
+  public async logout(): Promise<void> {
     // Sempre avisa o servidor, mesmo sem access token em memória. O que precisa ser
     // revogado é o refresh token, que vive no cookie HttpOnly e que o cliente não vê —
     // e é justamente quando o access token falta (expirou com a aba parada, ou a página
@@ -171,7 +185,11 @@ export class AuthService {
     this.http
       .post(`${this.api}/logout`, {}, { withCredentials: true })
       .subscribe({ error: () => {} });
+    // O cache de dados é apagado ANTES de limpar a sessão. Se a limpeza falhar, o logout
+    // termina mesmo assim e a recarga completa descarta o que ficou.
+    const limpo = await this.cacheDados.limparDados();
     this.limparSessao();
+    if (!limpo) this.cacheDados.recarregarPagina();
   }
 
   public get token(): string | null {
@@ -189,6 +207,18 @@ export class AuthService {
     this.usuarioLogado.set(atualizado);
   }
 
+  /**
+   * Grava a sessão. Se quem entra não é o último usuário deste aparelho, o cache de dados
+   * do service worker é apagado antes de qualquer tela autenticada aparecer.
+   */
+  private async abrirSessao(resposta: TokenResponse): Promise<TokenResponse> {
+    if (localStorage.getItem(ULTIMO_USUARIO_KEY) !== String(resposta.usuario.id)) {
+      await this.cacheDados.limparDados();
+    }
+    this.guardarSessao(resposta);
+    return resposta;
+  }
+
   private guardarSessao(resposta: TokenResponse): void {
     const usuario: Usuario = {
       id: resposta.usuario.id,
@@ -200,12 +230,14 @@ export class AuthService {
     };
     this.accessToken = resposta.token;
     localStorage.setItem(USUARIO_KEY, JSON.stringify(usuario));
+    localStorage.setItem(ULTIMO_USUARIO_KEY, String(usuario.id));
     this.usuarioLogado.set(usuario);
   }
 
   private limparSessao(): void {
     this.accessToken = null;
     localStorage.removeItem(USUARIO_KEY);
+    localStorage.removeItem(ULTIMO_USUARIO_KEY);
     this.usuarioLogado.set(null);
   }
 

@@ -55,8 +55,8 @@ export class SecaoConta {
     this.router.navigate(['/trocar-senha']);
   }
 
-  encerrarSessao(): void {
-    this.authService.logout();
+  async encerrarSessao(): Promise<void> {
+    await this.authService.logout();
     this.router.navigate(['/login']);
   }
 }

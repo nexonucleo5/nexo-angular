@@ -5,6 +5,8 @@ import { filter } from 'rxjs';
 import { Menu } from './menu/menu';
 import { MenuUsuario } from './menu-usuario/menu-usuario';
 import { LogoNexo } from './logo-nexo/logo-nexo';
+import { AvisoVersao } from './aviso-versao/aviso-versao';
+import { ServicoDeAtualizacaoService } from './core/atualizacao.service';
 import { AuthService } from './services/auth.service';
 import { PerfilSettings, aplicarTema, temaSalvoEscuro } from './configuracoes/settings-store';
 import { ConfiguracaoAlunoService } from './configuracao-aluno/configuracao-aluno.service';
@@ -19,6 +21,7 @@ import { servicoDoPerfil } from './configuracoes/servico-perfil';
     Menu,
     MenuUsuario,
     LogoNexo,
+    AvisoVersao,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -30,6 +33,7 @@ export class App {
   public authService = inject(AuthService);
   private readonly injector = inject(Injector);
   private readonly router = inject(Router);
+  private readonly atualizacao = inject(ServicoDeAtualizacaoService);
 
   /** Tema antes do login (cache compartilhado gravado pelo SettingsStore). */
   private readonly temaLocal = signal(temaSalvoEscuro());
@@ -92,6 +96,7 @@ export class App {
 
   constructor() {
     aplicarTema(this.temaLocal());
+    this.atualizacao.iniciar();
 
     // Instancia o service de configurações do perfil logado: sincroniza com a
     // API (GET /api/configuracoes) e aplica tema/animações sem precisar

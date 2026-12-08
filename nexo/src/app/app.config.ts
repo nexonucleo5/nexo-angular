@@ -16,9 +16,10 @@ export const appConfig: ApplicationConfig = {
     // em vez de tomar 401 e depender do retry do interceptor. O arranque espera esta
     // promise, e ela nunca rejeita — falha de renovação apenas começa deslogado.
     provideAppInitializer(() => inject(AuthService).restaurarSessao()),
-    // Só guarda o shell (JS, CSS, ícones) para abrir mais rápido e sobreviver a um sinal
-    // ruim. A API fica de fora de propósito — não há dataGroups no ngsw-config.json —,
-    // então nenhuma resposta autenticada (notas, mensagens) é gravada no aparelho.
+    // Guarda o shell (JS, CSS, ícones) e, em dataGroup com lista positiva de URLs, só o
+    // conteúdo de matérias (igual para todo usuário autorizado). Autenticação, chat, fotos e
+    // dados pessoais nunca entram no cache; o CacheDadosService apaga o cache de dados no
+    // logout, na falha de renovação e na troca de usuário.
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',

@@ -5,7 +5,7 @@ import {
 } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { catchError, switchMap, throwError } from 'rxjs';
+import { catchError, defer, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 
 const ROTAS_PUBLICAS = ['/auth/login', '/auth/refresh', '/auth/esqueci-senha', '/auth/redefinir-senha'];
@@ -35,11 +35,15 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       }
       return auth.refresh().pipe(
         switchMap((tokens) => next(comToken(req, tokens.token))),
-        catchError((erroRefresh) => {
-          auth.logout();
-          router.navigate(['/login']);
-          return throwError(() => erroRefresh);
-        }),
+        // Refresh falho: o mesmo logout do botão Sair, que apaga o cache de dados antes
+        // de limpar a sessão.
+        catchError((erroRefresh) =>
+          defer(async () => {
+            await auth.logout();
+            router.navigate(['/login']);
+            throw erroRefresh;
+          }),
+        ),
       );
     }),
   );

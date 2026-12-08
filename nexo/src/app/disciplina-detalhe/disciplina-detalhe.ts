@@ -15,6 +15,9 @@ import { Icone } from '../icone/icone';
  * progresso vêm do servidor; ícone e cor continuam saindo de materias.data.ts,
  * casados pelo nome, porque são apresentação e não dado acadêmico.
  */
+/** Título quando a lista de matérias não pôde ser carregada. */
+export const NOME_SEM_LISTA = 'Disciplina';
+
 @Component({
   selector: 'app-disciplina-detalhe',
   standalone: true,
@@ -102,8 +105,11 @@ export class DisciplinaDetalhe {
         this.nome.set(lista.find((m) => m.id === materiaId)?.nome ?? '');
         this.carregandoNome.set(false);
       },
+      // Falha ao buscar a lista (sem rede, por exemplo) não é "disciplina inexistente": a
+      // tela segue com título genérico e o conteúdo que vier (da rede ou do cache de dados
+      // do service worker). O acesso ao conteúdo continua decidido pelo servidor.
       error: () => {
-        this.nome.set('');
+        this.nome.set(NOME_SEM_LISTA);
         this.carregandoNome.set(false);
       },
     });

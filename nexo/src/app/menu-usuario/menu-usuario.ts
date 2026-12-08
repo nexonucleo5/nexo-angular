@@ -41,9 +41,9 @@ export class MenuUsuario {
   }
 
   // Método para deslogar o usuário, fechar o menu e redirecionar para a tela de login
-  public signOut(): void {
+  public async signOut(): Promise<void> {
     this.menuOpen.set(false);
-    this.authService.logout();
+    await this.authService.logout();
     this.router.navigate(['/login']);
   }
 }

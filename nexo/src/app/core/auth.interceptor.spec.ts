@@ -151,6 +151,16 @@ describe('authInterceptor', () => {
     expect(erro).toBeInstanceOf(HttpErrorResponse);
   });
 
+  it('refresh falho passa só pelo logout, que apaga o cache antes de ir ao login', async () => {
+    const ordem: string[] = [];
+    auth.refresh = vi.fn(() => throwError(() => new HttpErrorResponse({ status: 401 })));
+    auth.logout = vi.fn(async () => { ordem.push('logout'); });
+    router.navigate.mockImplementation(() => { ordem.push('login'); });
+    const next: HttpHandlerFn = () => throwError(() => erro401());
+    await executar(get(), next);
+    expect(ordem).toEqual(['logout', 'login']);
+  });
+
   it('sem sessão ativa, nem tenta renovar', async () => {
     auth.usuarioLogado = vi.fn(() => null);
     const next: HttpHandlerFn = () => throwError(() => erro401());
