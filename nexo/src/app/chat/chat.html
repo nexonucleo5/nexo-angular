@@ -1,6 +1,6 @@
 <div class="row g-4">
   <!-- Lista de contatos -->
-  <div class="col-lg-4">
+  <div class="col-lg-4" [class.d-none]="!mostrarLista()">
     <div class="chat-side p-3 h-100">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h3 class="h6 text-main fw-bold mb-0">Contatos</h3>
@@ -34,10 +34,13 @@
   </div>
 
   <!-- Janela de conversa -->
-  <div class="col-lg-8">
+  <div class="col-lg-8" [class.d-none]="!mostrarConversa()">
     <div class="chat-window p-4 h-100 d-flex flex-column">
       @if (contatoSelecionado(); as c) {
         <div class="chat-header pb-3 mb-3 d-flex align-items-center gap-3">
+          @if (estreito()) {
+            <button type="button" class="btn btn-secundario px-3" (click)="voltar()" aria-label="Voltar para os contatos">Voltar</button>
+          }
           <img loading="lazy" decoding="async" [src]="fotoDe(c)" class="avatar-img" alt="Avatar">
           <div>
             <h3 class="h6 text-main fw-bold mb-0">{{ c.nome }}</h3>

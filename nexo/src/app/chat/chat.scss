@@ -335,3 +335,8 @@
 }
 @keyframes conn-pulso { 50% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { .conn-status.conectando .conn-dot { animation: none; } }
+/* Até 768 px a conversa ocupa a tela inteira, sem a altura fixa do desktop. */
+@media (max-width: 768px) {
+  .chat-window { min-height: calc(100dvh - 190px); }
+  .chat-body { max-height: calc(100dvh - 330px); }
+}

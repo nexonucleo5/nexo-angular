@@ -62,6 +62,15 @@ export class Chat implements OnInit, OnDestroy {
   /** Enquanto a lista não chega, \Nenhum contato disponível\ seria um aviso falso. */
   readonly carregandoContatos = signal(true);
   novoTexto = '';
+  /** Até 768 px lista e conversa viram telas separadas; acima disso ficam lado a lado como sempre. */
+  private readonly larguraEstreita = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(max-width: 768px)') : null;
+  readonly estreito = signal(this.larguraEstreita?.matches ?? false);
+  /** Só vale na largura estreita: true depois de tocar num contato, false depois de "Voltar". */
+  readonly conversaAberta = signal(false);
+  readonly mostrarLista = computed(() => !this.estreito() || !this.conversaAberta());
+  readonly mostrarConversa = computed(() => !this.estreito() || this.conversaAberta());
+  private readonly aoMudarLargura = (e: MediaQueryListEvent) => this.estreito.set(e.matches);
 
   readonly semContatos = computed(() => !this.carregandoContatos() && this.contatos().length === 0);
 
@@ -94,6 +103,7 @@ export class Chat implements OnInit, OnDestroy {
   private forcarFim = true;
 
   constructor() {
+    this.larguraEstreita?.addEventListener('change', this.aoMudarLargura);
     // Sem isto a lista crescia para baixo da dobra e as mensagens novas ficavam
     // invisíveis: o contêiner rolava, mas nunca era rolado.
     effect(() => {
@@ -137,10 +147,12 @@ export class Chat implements OnInit, OnDestroy {
         // ?com=<id> abre direto a conversa com aquela pessoa — é assim que o
         // botão de chat do Monitoramento Docente chega aqui. Se o id não estiver
         // entre os contatos (papel que não pode conversar, ou conta removida),
-        // cai no primeiro da lista em vez de abrir a tela sem conversa nenhuma.
+        // cai no primeiro da lista em vez de abrir a tela sem conversa nenhuma;
+        // na largura estreita (telas separadas) cai na lista de contatos.
         const pedido = Number(this.rota.snapshot.queryParamMap.get('com'));
         const alvo = pedido ? lista.find((c) => c.id === pedido) : undefined;
-        this.selecionar(alvo ?? lista[0]);
+        if (alvo) this.selecionar(alvo);
+        else if (!this.estreito()) this.selecionar(lista[0]);
       },
     });
 
@@ -159,6 +171,7 @@ export class Chat implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subs.forEach((s) => s.unsubscribe());
+    this.larguraEstreita?.removeEventListener('change', this.aoMudarLargura);
     this.cancelarGravacao();
     for (const url of Object.values(this.urlsAnexo())) URL.revokeObjectURL(url);
   }
@@ -171,11 +184,17 @@ export class Chat implements OnInit, OnDestroy {
 
   selecionar(contato: ChatContato): void {
     this.contatoSelecionado.set(contato);
+    this.conversaAberta.set(true);
     this.mensagens.set([]);
     this.pendentes.set([]);
     this.erro.set(null);
     this.forcarFim = true;
     this.api.historico(contato.id).subscribe({ next: (h) => this.mensagens.set(h) });
+  }
+
+  /** Volta à lista na largura estreita; mantém o contato para o caso de a janela ser alargada. */
+  voltar(): void {
+    this.conversaAberta.set(false);
   }
 
   enviar(): void {
