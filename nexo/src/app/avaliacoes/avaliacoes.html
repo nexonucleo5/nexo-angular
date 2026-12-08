@@ -24,10 +24,13 @@
   <!-- ── Abas ──────────────────────────────────────────── -->
   <div class="tabs-container mb-4">
     <button class="tab-btn" [class.active]="abaAtiva === 'ativas'"   (click)="setAba('ativas')">Avaliações Ativas</button>
-    <button class="tab-btn" [class.active]="abaAtiva === 'correcao'" (click)="setAba('correcao')">Fila de Correção</button>
     <button class="tab-btn" [class.active]="abaAtiva === 'questoes'" (click)="setAba('questoes')">Banco de Questões</button>
     <button class="tab-btn" [class.active]="abaAtiva === 'criar'"    (click)="setAba('criar')">Criar Avaliação</button>
   </div>
+
+  <p class="mb-4">
+    <a routerLink="/correcoes-pendentes">Ver correções pendentes ({{ totalCorrecoes() }})</a>
+  </p>
 
   <!-- ── Aba: Avaliações Ativas ────────────────────────── -->
   <div *ngIf="abaAtiva === 'ativas'">
@@ -63,39 +66,6 @@
           </div>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- ── Aba: Fila de Correção ─────────────────────────── -->
-  <div *ngIf="abaAtiva === 'correcao'">
-    <div class="main-card p-4 table-responsive-custom">
-      <table class="custom-table">
-        <thead>
-          <tr>
-            <th>Avaliação</th>
-            <th>Turma</th>
-            <th>Data</th>
-            <th>Pendentes</th>
-            <th class="text-end">Ações</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let item of filaCorrecao()">
-            <td class="text-main fw-bold">{{ item.avaliacao }}</td>
-            <td class="text-soft">{{ item.turma }}</td>
-            <td class="text-soft">{{ item.data }}</td>
-            <td><span class="priority-tag alta">{{ item.pendentes }} pendente(s)</span></td>
-            <td class="text-end">
-              <button class="btn btn-sm btn-gradient py-1 px-3">
-                <svg class="ic me-1" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-pencil"></use></svg> Corrigir
-              </button>
-            </td>
-          </tr>
-          <tr *ngIf="filaCorrecao().length === 0">
-            <td colspan="5" class="text-soft text-center py-3">Nenhuma avaliação aguardando correção.</td>
-          </tr>
-        </tbody>
-      </table>
     </div>
   </div>
 

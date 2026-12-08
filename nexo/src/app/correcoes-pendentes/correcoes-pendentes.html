@@ -1,0 +1,46 @@
+<section class="page-content">
+  <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+    <div>
+      <h1 class="page-title fw-bold">Correções pendentes</h1>
+      <p class="text-soft m-0">Avaliações com entregas aguardando correção</p>
+    </div>
+    <a routerLink="/avaliacao" class="btn btn-dark-custom">Voltar para Avaliação</a>
+  </div>
+
+  @if (carregando()) {
+    <p class="text-soft">Carregando as correções…</p>
+  } @else if (erro()) {
+    <div class="d-flex align-items-center gap-3">
+      <p class="text-soft mb-0">Não foi possível carregar as correções pendentes.</p>
+      <button class="btn btn-dark-custom" (click)="carregar()">Tentar novamente</button>
+    </div>
+  } @else {
+    <p class="text-soft">Total: <strong class="text-main">{{ total() }}</strong> pendente(s)</p>
+    <div class="main-card p-4 table-responsive-custom">
+      <table class="custom-table">
+        <thead>
+          <tr>
+            <th>Avaliação</th>
+            <th>Turma</th>
+            <th>Data</th>
+            <th>Pendentes</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of fila(); track $index) {
+            <tr>
+              <td class="text-main fw-bold">{{ item.avaliacao }}</td>
+              <td class="text-soft">{{ item.turma }}</td>
+              <td class="text-soft">{{ item.data }}</td>
+              <td><span class="priority-tag alta">{{ item.pendentes }} pendente(s)</span></td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="text-soft text-center py-3">Nenhuma avaliação aguardando correção.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

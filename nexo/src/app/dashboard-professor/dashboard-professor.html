@@ -18,7 +18,10 @@
   <!-- ── KPI Cards ─────────────────────────────────────── -->
   <div class="row g-3 mb-4">
     <div class="col-12 col-md-6 col-xl-3" *ngFor="let stat of stats()">
-      <div class="metric-card">
+      <div class="metric-card position-relative">
+        @if (stat.rota) {
+          <a class="card-link" [routerLink]="stat.rota" [attr.aria-label]="stat.label"></a>
+        }
         <div class="d-flex justify-content-between align-items-start mb-3">
           <div class="icon-square" [ngClass]="stat.color">
             <svg app-icone [nome]="stat.icon" class="fs-4"></svg>

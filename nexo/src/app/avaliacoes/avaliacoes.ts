@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AvaliacoesService } from '../api/avaliacoes.service';
 import { TurmasService } from '../api/turmas.service';
 import { AvaliacaoDTO, QuestaoDTO, StatusAvaliacao, TurmaDTO } from '../core/api.models';
@@ -17,12 +18,6 @@ interface AvaliacaoView {
   total: number;
 }
 
-interface FilaView {
-  avaliacao: string;
-  turma: string;
-  data: string;
-  pendentes: number;
-}
 
 interface QuestaoView {
   id: number;
@@ -52,7 +47,7 @@ const STATUS_CLASSE: Record<StatusAvaliacao, string> = {
 @Component({
   selector: 'app-avaliacoes',
   standalone: true,
-  imports: [CommonModule, FormsModule, Icone],
+  imports: [CommonModule, FormsModule, RouterLink, Icone],
   templateUrl: './avaliacoes.html',
   styleUrl: './avaliacoes.scss',
 })
@@ -68,7 +63,8 @@ export class Avaliacoes {
   readonly carregando = signal(true);
   private readonly avaliacoes = signal<AvaliacaoView[]>([]);
   readonly detalhe = signal<AvaliacaoView | null>(null);
-  readonly filaCorrecao = signal<FilaView[]>([]);
+  /** Só o contador: a fila em si está em /correcoes-pendentes. */
+  readonly totalCorrecoes = signal(0);
   readonly bancoQuestoes = signal<QuestaoView[]>([]);
   readonly turmas = signal<TurmaDTO[]>([]);
 
@@ -129,16 +125,8 @@ export class Avaliacoes {
       error: () => this.carregando.set(false),
     });
     this.api.filaCorrecao().subscribe({
-      next: (lista) =>
-        this.filaCorrecao.set(
-          lista.map((a) => ({
-            avaliacao: a.titulo,
-            turma: a.turma ?? '—',
-            data: this.formatarData(a.data),
-            pendentes: a.pendentesCorrecao,
-          })),
-        ),
-      error: () => this.filaCorrecao.set([]),
+      next: (lista) => this.totalCorrecoes.set(lista.reduce((s, a) => s + a.pendentesCorrecao, 0)),
+      error: () => this.totalCorrecoes.set(0),
     });
     this.api.listarQuestoes().subscribe({
       next: (lista) => this.bancoQuestoes.set(lista.map((q) => this.questaoView(q))),

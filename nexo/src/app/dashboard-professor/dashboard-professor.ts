@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ProfessorDashboardService } from '../api/professor-dashboard.service';
 import { ProfessorDashboardDTO } from '../core/api.models';
 import { resolverFoto } from '../core/avatar';
@@ -10,7 +11,7 @@ const COR_PROGRESSO = ['blue-fill', 'purple-fill', 'green-fill', 'orange-fill'];
 @Component({
   selector: 'app-dashboard-professor',
   standalone: true,
-  imports: [CommonModule, Icone],
+  imports: [CommonModule, RouterLink, Icone],
   templateUrl: './dashboard-professor.html',
   styleUrl: './dashboard-professor.scss',
 })
@@ -25,10 +26,10 @@ export class DashboardProfessor {
     const d = this.dados();
     if (!d) return [];
     return [
-      { label: 'Turmas Ativas', value: `${d.turmasAtivas}`, icon: 'users', color: 'blue', tendencia: '' },
-      { label: 'Total de Alunos', value: `${d.totalAlunos}`, icon: 'user', color: 'green', tendencia: `em ${d.turmasAtivas} turmas` },
-      { label: 'Correções Pendentes', value: `${d.correcoesPendentes}`, icon: 'clock', color: 'orange', tendencia: '' },
-      { label: 'Avaliações Este Mês', value: `${d.avaliacoesMes}`, icon: 'book', color: 'purple', tendencia: '' },
+      { label: 'Turmas Ativas', value: `${d.turmasAtivas}`, icon: 'users', color: 'blue', tendencia: '', rota: '' },
+      { label: 'Total de Alunos', value: `${d.totalAlunos}`, icon: 'user', color: 'green', tendencia: `em ${d.turmasAtivas} turmas`, rota: '' },
+      { label: 'Correções Pendentes', value: `${d.correcoesPendentes}`, icon: 'clock', color: 'orange', tendencia: 'Ver correções pendentes', rota: '/correcoes-pendentes' },
+      { label: 'Avaliações Este Mês', value: `${d.avaliacoesMes}`, icon: 'book', color: 'purple', tendencia: '', rota: '' },
     ];
   });
 

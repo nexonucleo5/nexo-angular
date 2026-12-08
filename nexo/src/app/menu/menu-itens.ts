@@ -23,6 +23,7 @@ export const ITENS_DO_MENU: Record<RoleCliente, readonly ItemMenu[]> = {
     { rota: '/professor-dashboard', rotulo: 'Dashboard', icone: 'grid' },
     { rota: '/diario-classe-professor', rotulo: 'Diário de Classe', icone: 'book' },
     { rota: '/avaliacao', rotulo: 'Avaliação', icone: 'file' },
+    { rota: '/correcoes-pendentes', rotulo: 'Correções', icone: 'clock' },
     { rota: '/notas-engajamento', rotulo: 'Notas e Engajamento', icone: 'trend' },
     { rota: '/comunicacao', rotulo: 'Comunicação', icone: 'chat' },
     { rota: '/mensagens', rotulo: 'Chat', icone: 'chat' },

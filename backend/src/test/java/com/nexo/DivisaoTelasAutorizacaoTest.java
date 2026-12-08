@@ -55,4 +55,15 @@ class DivisaoTelasAutorizacaoTest extends TesteApiBase {
                     .andExpect(status().isOk());
         }
     }
+
+    @Test
+    @DisplayName("fila de correção: aluno e admin levam 403; professor passa")
+    void filaDeCorrecao() throws Exception {
+        for (String perfil : new String[]{"aluno", "admin"}) {
+            mvc.perform(get("/api/avaliacoes/fila-correcao").header(HttpHeaders.AUTHORIZATION, bearer(perfil)))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(get("/api/avaliacoes/fila-correcao").header(HttpHeaders.AUTHORIZATION, bearer("professor")))
+                .andExpect(status().isOk());
+    }
 }

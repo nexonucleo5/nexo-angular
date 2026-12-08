@@ -121,3 +121,6 @@ $color-red:    #ef4444;
 }
 :host-context(.sem-animacoes) :is(.subject-line-fill) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { :is(.subject-line-fill) { animation: none !important; } }
+
+/* Cartão inteiro clicável (Correções Pendentes leva a /correcoes-pendentes). */
+.card-link { position: absolute; inset: 0; border-radius: 20px; }

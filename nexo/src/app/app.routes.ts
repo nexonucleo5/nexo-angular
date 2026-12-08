@@ -193,6 +193,11 @@ export const routes: Routes = [
     loadComponent: () => import('./dashboard-professor/dashboard-professor').then((m) => m.DashboardProfessor),
   },
   {
+    path: 'correcoes-pendentes',
+    canActivate: [authGuard, roleGuard('professor')],
+    loadComponent: () => import('./correcoes-pendentes/correcoes-pendentes').then((m) => m.CorrecoesPendentes),
+  },
+  {
     path: 'diario-classe-professor',
     canActivate: [authGuard, roleGuard('professor')],
     loadComponent: () => import('./diario-classe-professor/diario-classe-professor').then((m) => m.DiarioClasseProfessor),

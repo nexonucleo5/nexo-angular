@@ -35,13 +35,6 @@
   &.concluida   { background: rgba(6, 210, 94, 0.12);  color: #06d25e; }
 }
 
-.priority-tag {
-  font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 6px;
-  text-transform: uppercase;
-  &.alta  { background: rgba(255, 61, 0, 0.12);  color: #ff3d00; }
-  &.media { background: rgba(255, 193, 7, 0.12); color: #ffc107; }
-  &.baixa { background: rgba(6, 210, 94, 0.12);  color: #06d25e; }
-}
 
 .badge-tag {
   font-size: 11px; padding: 4px 10px; border-radius: 6px; font-weight: 500;
