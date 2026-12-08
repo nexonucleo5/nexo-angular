@@ -34,6 +34,23 @@ public class ProfessoresController {
         }
     }
 
+    /** Docentes já cadastrados, para editar as matérias sem recadastrar. */
+    @GetMapping
+    @PreAuthorize("hasRole('DIRETOR')")
+    public java.util.List<ProfessorService.ProfessorResumo> listar() {
+        return professorService.listar();
+    }
+
+    public record MateriasRequest(java.util.List<Long> materiaIds) {}
+
+    @PutMapping("/{id}/materias")
+    @PreAuthorize("hasRole('DIRETOR')")
+    public ProfessorService.ProfessorResumo atualizarMaterias(@PathVariable Long id,
+                                                              @RequestBody MateriasRequest request,
+                                                              @AuthenticationPrincipal UsuarioAutenticado operador) {
+        return professorService.atualizarMaterias(id, request == null ? null : request.materiaIds(), operador.nome());
+    }
+
     /** Recurso endereçável do docente — destino do Location do cadastro. */
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('DIRETOR')")

@@ -125,6 +125,7 @@ export class Login {
   }
 
   public realizarLogin(): void {
+    this.sincronizarCamposPreenchidos();
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       this.mensagemErro = 'Preencha o login e a senha para continuar.';
@@ -155,6 +156,20 @@ export class Login {
           : `❌ ${this.comEspera(erro)}`;
       },
     });
+  }
+
+  /**
+   * Autopreenchimento do navegador (e automação de teste) pode pôr o valor no campo sem
+   * disparar o evento que o Angular escuta: o campo aparece cheio e o formulário continua
+   * vazio. Antes de validar, o que está na tela passa a valer.
+   */
+  private sincronizarCamposPreenchidos(): void {
+    const campos: Array<[string, string]> = [['username', 'username'], ['password', 'password']];
+    for (const [idCampo, controle] of campos) {
+      const valorNaTela = (document.getElementById(idCampo) as HTMLInputElement | null)?.value ?? '';
+      const ctrl = this.loginForm.get(controle);
+      if (ctrl && valorNaTela && ctrl.value !== valorNaTela) ctrl.setValue(valorNaTela);
+    }
   }
 
   /**

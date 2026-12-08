@@ -1,6 +1,17 @@
 <section class="page-content">
 
-  @if (disciplina(); as d) {
+  @if (carregandoNome()) {
+
+    <div class="carregando-disciplina" role="status" aria-live="polite">
+      <span class="esqueleto esqueleto-icone"></span>
+      <div class="flex-grow-1">
+        <span class="esqueleto esqueleto-titulo"></span>
+        <span class="esqueleto esqueleto-linha"></span>
+      </div>
+      <span class="visually-hidden">Carregando a disciplina…</span>
+    </div>
+
+  } @else if (disciplina(); as d) {
 
     <a routerLink="/materias" class="back-link d-inline-flex align-items-center gap-2 mb-4">
       <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-arrowl"></use></svg> Voltar para Minhas Matérias

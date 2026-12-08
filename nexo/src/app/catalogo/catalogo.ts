@@ -48,6 +48,9 @@ export class Catalogo {
   readonly acaoEmCurso = signal<number | null>(null);
   readonly acaoErro = signal<string | null>(null);
   readonly acaoSucesso = signal<string | null>(null);
+  /** Uma reordenação por vez: dois cliques rápidos mandariam duas listas e a segunda
+   *  chegaria calculada sobre uma ordem que o servidor ainda não tinha. */
+  readonly reordenando = signal(false);
 
   /** Vindo do painel (?materia=ID) a tela já abre na matéria que motivou o clique. */
   private readonly materiaPedida = Number(this.route.snapshot.queryParamMap.get('materia')) || null;

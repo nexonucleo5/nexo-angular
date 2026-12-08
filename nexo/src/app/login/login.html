@@ -52,7 +52,7 @@
                 <label class="form-check-label" for="togglePassword">Mostrar senha</label>
             </div>
 
-            <button type="submit" class="btn btn-login w-100" [disabled]="loginForm.invalid">Entrar</button>
+            <button type="submit" class="btn btn-login w-100" [disabled]="carregando">{{ carregando ? 'Entrando…' : 'Entrar' }}</button>
             <p class="text-center mt-3 mb-0"><a routerLink="/esqueci-senha" class="link-recuperar">Esqueci minha senha</a></p>
         </form>
         }

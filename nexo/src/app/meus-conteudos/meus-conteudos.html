@@ -11,8 +11,12 @@
   </div>
 
   @if (carregando()) {
-    <p class="text-soft">Carregando suas matérias…</p>
-  } @else if (erro()) {
+    <div class="d-flex flex-column gap-2" role="status" aria-live="polite">
+      @for (n of [1, 2, 3]; track n) {
+        <span class="esqueleto" style="height: 64px;"></span>
+      }
+      <span class="visually-hidden">Carregando…</span>
+    </div>  } @else if (erro()) {
     <div class="d-flex align-items-center gap-3">
       <p class="text-soft mb-0">Não foi possível carregar suas matérias.</p>
       <button class="btn btn-dark-custom" (click)="carregarMaterias()">Tentar novamente</button>
@@ -31,7 +35,7 @@
         </select>
       </div>
       <div class="col-12 col-md-7">
-        <span class="text-soft small">{{ totalNoAr() }} de {{ conteudos().length }} no ar</span>
+        <span class="text-soft small">{{ totalNoAr() }} de {{ conteudos().length }} no ar. O número de cada conteúdo é a posição dele na ordem em que o aluno estuda; o que está fora do ar não aparece para o aluno.</span>
       </div>
     </div>
 
@@ -79,11 +83,14 @@
           @if (errosCampo()['exemplo']; as e) { <small class="text-danger">{{ e }}</small> }
         </div>
 
-        <div class="mb-4 campo-minutos">
-          <label class="text-soft small mb-1" for="minutos">Tempo de leitura em minutos <span class="text-soft">(vazio = calculado)</span></label>
-          <input id="minutos" name="minutos" type="number" min="1" max="180" class="form-control"
-                 [(ngModel)]="form.minutos">
-          @if (errosCampo()['minutos']; as e) { <small class="text-danger">{{ e }}</small> }
+        <div class="mb-4">
+          <label class="text-soft small mb-1 d-block" for="minutos">Tempo de leitura (min)</label>
+          <div class="d-flex align-items-center gap-3 flex-wrap">
+            <input id="minutos" name="minutos" type="number" min="1" max="180" class="form-control campo-minutos"
+                   [(ngModel)]="form.minutos" placeholder="Auto">
+            <small class="text-soft">Deixe vazio para calcular pelo tamanho do texto.</small>
+          </div>
+          @if (errosCampo()['minutos']; as e) { <small class="text-danger d-block">{{ e }}</small> }
         </div>
 
         <div class="d-flex gap-2 flex-wrap">
@@ -96,16 +103,23 @@
     }
 
     @if (carregandoLista()) {
-      <p class="text-soft">Carregando conteúdos…</p>
-    } @else if (conteudos().length === 0) {
+      <div class="d-flex flex-column gap-2" role="status" aria-live="polite">
+        @for (n of [1, 2, 3]; track n) {
+          <span class="esqueleto" style="height: 64px;"></span>
+        }
+        <span class="visually-hidden">Carregando…</span>
+      </div>    } @else if (conteudos().length === 0) {
       <p class="text-soft">Esta matéria ainda não tem conteúdo. Use “Novo conteúdo” para publicar o primeiro.</p>
     } @else {
       <div class="d-flex flex-column gap-2">
-        @for (c of conteudos(); track c.id) {
+        @for (c of conteudos(); track c.id; let i = $index) {
           <div class="student-row-card p-3 d-flex align-items-center gap-3 flex-wrap" [class.fora-do-ar]="!c.publicado">
-            <div class="flex-grow-1">
-              <h6 class="text-main fw-bold mb-1">{{ c.ordem }}. {{ c.titulo }}</h6>
-              <small class="text-soft">{{ c.resumo || 'Sem resumo' }} • {{ c.minutos }} min</small>
+            <span class="posicao" [title]="'Posição ' + (i + 1) + ' na ordem de estudo do aluno'">{{ i + 1 }}</span>
+            <div class="flex-grow-1 min-w-0">
+              <h6 class="text-main fw-bold mb-1">{{ c.titulo }}</h6>
+              <small class="text-soft d-block texto-resumo">
+                {{ c.resumo || 'Sem resumo' }}<span class="separador" aria-hidden="true">•</span>{{ c.minutos }} min
+              </small>
             </div>
             <span class="badge-compliance" [ngClass]="c.publicado ? 'status-ok' : 'status-danger'">
               {{ c.publicado ? 'No ar' : 'Fora do ar' }}

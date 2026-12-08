@@ -66,17 +66,7 @@ public class ProfessorService {
             erros.put("sexo", "Selecione o sexo.");
         }
 
-        List<Materia> selecionadas = List.of();
-        if (dados.materiaIds() == null || dados.materiaIds().isEmpty()) {
-            erros.put("materiaIds", "Selecione ao menos uma matéria.");
-        } else if (dados.materiaIds().stream().distinct().count() > MAXIMO_MATERIAS) {
-            erros.put("materiaIds", "Um professor leciona no máximo " + MAXIMO_MATERIAS + " matérias.");
-        } else {
-            selecionadas = materias.findByIdIn(dados.materiaIds());
-            if (selecionadas.size() != dados.materiaIds().stream().distinct().count()) {
-                erros.put("materiaIds", "Alguma matéria selecionada não existe.");
-            }
-        }
+        List<Materia> selecionadas = validarMaterias(dados.materiaIds(), erros);
         if (!erros.isEmpty()) {
             throw ApiException.validation("Dados de cadastro inválidos.", erros);
         }
@@ -102,6 +92,66 @@ public class ProfessorService {
 
         return new ProfessorCriado(professor.getId(), professor.getNome(), professor.getDisciplinas(),
                 acesso.login(), acesso.senhaProvisoria());
+    }
+
+    public record ProfessorResumo(Long id, String nome, String email, List<Long> materiaIds, String disciplinas) {
+        static ProfessorResumo of(Professor p) {
+            return new ProfessorResumo(p.getId(), p.getNome(), p.getEmail(),
+                    p.getMaterias().stream().map(Materia::getId).toList(), p.getDisciplinas());
+        }
+    }
+
+    /** Docentes já cadastrados, com as matérias atuais, para a tela de gestão. */
+    @Transactional(readOnly = true)
+    public List<ProfessorResumo> listar() {
+        return professores.findAllComMaterias().stream().map(ProfessorResumo::of).toList();
+    }
+
+    /**
+     * Troca as matérias de um docente já cadastrado. Antes isso só existia no cadastro, e
+     * corrigir uma matéria exigia recadastrar o professor (e gerar outro login).
+     *
+     * <p>Mesmo teto e mesma validação do cadastro. O conteúdo que ele publicou numa matéria
+     * removida continua no catálogo; ele só deixa de poder editá-lo.
+     */
+    @Transactional
+    public ProfessorResumo atualizarMaterias(Long professorId, List<Long> materiaIds, String operador) {
+        Professor professor = professores.findById(professorId)
+                .orElseThrow(() -> ApiException.notFound("Professor não encontrado."));
+        Map<String, String> erros = new LinkedHashMap<>();
+        List<Materia> selecionadas = validarMaterias(materiaIds, erros);
+        if (!erros.isEmpty()) {
+            throw ApiException.validation("Matérias inválidas.", erros);
+        }
+
+        String antes = professor.getDisciplinas();
+        professor.setMaterias(new LinkedHashSet<>(selecionadas));
+        if (professor.getUsuario() != null) {
+            professor.getUsuario().setCargo(cargo(professor));
+        }
+        professores.save(professor);
+
+        auditoria.registrar(operador, EventoAuditoria.Tipo.ALTERACAO, "Matérias do professor alteradas",
+                "Professor: " + professor.getNome() + " — " + antes + " → " + professor.getDisciplinas(), null);
+        return ProfessorResumo.of(professor);
+    }
+
+    /** De 1 a {@link #MAXIMO_MATERIAS} matérias, todas existentes. Regra única de cadastro e edição. */
+    private List<Materia> validarMaterias(List<Long> materiaIds, Map<String, String> erros) {
+        if (materiaIds == null || materiaIds.isEmpty()) {
+            erros.put("materiaIds", "Selecione ao menos uma matéria.");
+            return List.of();
+        }
+        long distintas = materiaIds.stream().distinct().count();
+        if (distintas > MAXIMO_MATERIAS) {
+            erros.put("materiaIds", "Um professor leciona no máximo " + MAXIMO_MATERIAS + " matérias.");
+            return List.of();
+        }
+        List<Materia> selecionadas = materias.findByIdIn(materiaIds);
+        if (selecionadas.size() != distintas) {
+            erros.put("materiaIds", "Alguma matéria selecionada não existe.");
+        }
+        return selecionadas;
     }
 
     /** Cargo exibido no perfil, no mesmo formato dos docentes já existentes. */

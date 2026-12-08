@@ -221,3 +221,12 @@
     background: color-mix(in srgb, var(--nx-brand-deep, #5B21B6) 85%, #000000);
   }
 }
+
+/* Esqueleto do cabeçalho enquanto o nome da disciplina não chega. */
+.carregando-disciplina {
+  display: flex; align-items: center; gap: 24px;
+  margin-top: 44px;
+}
+.esqueleto-icone  { width: 84px; height: 84px; border-radius: 18px; flex-shrink: 0; }
+.esqueleto-titulo { width: min(320px, 70%); height: 30px; margin-bottom: 12px; }
+.esqueleto-linha  { width: min(220px, 50%); height: 12px; }

@@ -612,3 +612,12 @@ export interface ConteudoProfessorRequest {
   exemplo: string;
   minutos: number | null;
 }
+
+/** GET /api/professores — docente já cadastrado, com as matérias atuais. */
+export interface ProfessorResumoDTO {
+  id: number;
+  nome: string;
+  email: string | null;
+  materiaIds: number[];
+  disciplinas: string;
+}

@@ -169,6 +169,7 @@ A primeira conta é criada apenas se o banco estiver vazio e precisa trocar a se
 - **RF28:** o diretor deve administrar somente contas de alunos e professores.
 - **RF29:** o administrador inicial deve ser criado por credenciais fornecidas no ambiente e trocar a senha no primeiro acesso.
 - **RF30:** o professor deve criar, editar e tirar do ar conteúdo das matérias que leciona, e o conteúdo criado entra no ar imediatamente, sem aprovação de outro perfil.
+- **RF31:** o diretor deve alterar as matérias de um professor já cadastrado, respeitando o limite de 3 matérias, sem precisar recadastrá-lo.
 
 ### Requisitos não funcionais
 
@@ -240,3 +241,14 @@ A revisão da f29 não permite afirmar risco zero. Os itens abaixo exigem uma et
 - A matéria é conferida no servidor pelo id: o professor só publica e edita nas matérias do seu cadastro. Não há exclusão, porque o progresso do aluno fica preso ao conteúdo.
 - Cada criação, edição e mudança de publicação entra na trilha de auditoria.
 - ADMIN e DIRETOR mantêm a possibilidade de despublicar pelo catálogo, como moderação posterior. Não existe etapa de aprovação prévia.
+
+#### f30 — ajustes após o relatório de testes de 07/12/2026
+
+- **Matérias de professor já cadastrado:** a aba Professor de Cadastros ganhou a lista "Professores cadastrados", com "Editar matérias". API: `GET /api/professores` e `PUT /api/professores/{id}/materias`, restritas ao DIRETOR, com o mesmo limite e a mesma validação do cadastro. O cargo exibido ("Professor de …") acompanha a troca, e a alteração entra na auditoria. A tela agora explica o limite de 3 matérias.
+- **Login:** o botão "Entrar" travava enquanto o Angular considerava o formulário inválido, e o clique de autopreenchimento ou automação caía num botão desabilitado. O botão só trava durante o envio, e o envio lê os valores que estão de fato nos campos.
+- **Avisos falsos durante o carregamento:** a disciplina do aluno mostrava "Disciplina não encontrada" antes de o nome chegar, e o chat mostrava "Desconectado" e "Nenhum contato disponível" antes de conectar. Os três estados passaram a ter carregamento próprio: esqueleto na disciplina e na lista de contatos, e "Conectando…" no chat.
+- **Visual:** campos de texto longo (`textarea`) brancos no tema escuro corrigidos de forma global; marca d'água de fundo mais discreta (3%); logo do cabeçalho deixa de cobrir o nome e o cargo do usuário com a barra lateral aberta.
+- **Meus conteúdos:** posição de cada conteúdo na ordem de estudo do aluno, rótulo do tempo de leitura sem quebrar e esqueleto no carregamento.
+- **Catálogo:** setas de ordem com rótulo "Subir"/"Descer" e confirmação após reordenar; matéria sem conteúdo aparece como "Sem conteúdo", com explicação, em vez de "0/0"; separador entre resumo e tempo corrigido ("r• 1 min"); removido um texto solto que aparecia na aba Desafios.
+- **Não reproduzido:** o card de evasão com "Sem sinal de evasão" / "Atenção: 0 alunos…" não existe no código. Os dois conteúdos "Teste ponta a ponta" eram sobras de verificação e foram removidos do banco de teste.
+- **Pendente de decisão:** criação de desafios pelo professor.

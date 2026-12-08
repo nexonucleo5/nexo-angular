@@ -251,7 +251,9 @@ app-menu-admin {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  opacity: 0.06;
+  /* 6% competia com o conteúdo nas telas com cards espaçados (ex.: disciplina).
+     A 3% ela continua marcando o fundo sem aparecer entre os cartões. */
+  opacity: 0.03;
   pointer-events: none;
   z-index: 0;
 }
@@ -447,6 +449,8 @@ app-menu-admin {
 
 /* Inputs e selects */
 input.form-control,
+textarea.form-control,
+select.form-control,
 .form-control-custom,
 .form-select-custom {
   background-color: var(--bg-input);
@@ -849,4 +853,40 @@ button, a, select, label, summary, [role="button"], input:not([type="text"]):not
 
   /* O 'Mostrar senha' e as chaves eram clicáveis só no quadradinho. */
   .form-check-input { width: 1.4em; height: 1.4em; }
+}
+
+/* ==========================================================================
+   ESQUELETO DE CARREGAMENTO
+   ==========================================================================
+   Bloco cinza pulsando no lugar do conteúdo que ainda não chegou. Substitui o
+   "Carregando..." em texto e, principalmente, os avisos falsos de "não
+   encontrado" que apareciam antes da resposta. */
+.esqueleto {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--hover-overlay) 0%, var(--border-color) 50%, var(--hover-overlay) 100%);
+  background-size: 200% 100%;
+  animation: esqueleto-brilho 1.2s ease-in-out infinite;
+}
+@keyframes esqueleto-brilho {
+  from { background-position: 100% 0; }
+  to   { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto { animation: none; }
+}
+.sem-animacoes .esqueleto { animation: none; }
+
+/* ==========================================================================
+   HEADER COM A BARRA ABERTA
+   ==========================================================================
+   A logo do header tem largura fixa e não encolhia: com a barra lateral aberta
+   ela transbordava a coluna da esquerda e passava por cima do nome e do cargo do
+   usuário ("Administração Escolar" ficava cortado). A coluna agora corta o que
+   sobra, e abaixo de 1200px com a barra aberta a logo sai — o título do portal
+   já identifica a tela. */
+.top-header > div:first-child { min-width: 0; overflow: hidden; }
+.top-header app-menu-usuario { flex-shrink: 0; }
+@media (max-width: 1199.98px) {
+  .app-layout.menu-aberto .top-header .logo-header { display: none; }
 }

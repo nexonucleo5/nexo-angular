@@ -49,9 +49,12 @@ export class Chat implements OnInit, OnDestroy {
   readonly contatoSelecionado = signal<ChatContato | null>(null);
   readonly mensagens = signal<ChatMensagem[]>([]);
   readonly conectado = this.socket.conectado;
+  readonly conectando = this.socket.conectando;
+  /** Enquanto a lista não chega, \Nenhum contato disponível\ seria um aviso falso. */
+  readonly carregandoContatos = signal(true);
   novoTexto = '';
 
-  readonly semContatos = computed(() => this.contatos().length === 0);
+  readonly semContatos = computed(() => !this.carregandoContatos() && this.contatos().length === 0);
 
   /** Anexos escolhidos para a próxima mensagem (até 3). */
   readonly pendentes = signal<AnexoPendente[]>([]);
@@ -117,8 +120,10 @@ export class Chat implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.socket.conectar();
     this.api.contatos().subscribe({
+      error: () => this.carregandoContatos.set(false),
       next: (lista) => {
         this.contatos.set(lista);
+        this.carregandoContatos.set(false);
         if (!lista.length) return;
         // ?com=<id> abre direto a conversa com aquela pessoa — é assim que o
         // botão de chat do Monitoramento Docente chega aqui. Se o id não estiver

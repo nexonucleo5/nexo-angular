@@ -19,10 +19,10 @@
   </div>
 
   @if (acaoErro(); as msg) {
-    <p class="text-danger small"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-alert"></use></svg> {{ msg }}</p>
+    <p class="text-danger small" role="alert"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-alert"></use></svg> {{ msg }}</p>
   }
-  @if (acaoSucesso(); as msg) {
-    <p class="text-success small"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-check"></use></svg> {{ msg }}</p>
+  @if (acaoSucesso(); as msg) {<!-- role=status: o leitor de tela anuncia a confirmação -->
+    <p class="text-success small" role="status"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-check"></use></svg> {{ msg }}</p>
   }
 
   @if (carregando()) {
@@ -46,10 +46,17 @@
                   (click)="selecionarMateria(m.id)">
             <div class="d-flex justify-content-between align-items-center gap-2">
               <span class="text-main fw-semibold">{{ m.nome }}</span>
-              <span class="badge-compliance"
-                    [ngClass]="m.conteudosPublicados === 0 ? 'status-danger' : 'status-ok'">
-                {{ m.conteudosPublicados }}/{{ m.conteudos }}
-              </span>
+              @if (m.conteudos === 0) {
+                <span class="badge-compliance status-vazio" title="Nenhum conteúdo cadastrado nesta matéria ainda">
+                  Sem conteúdo
+                </span>
+              } @else {
+                <span class="badge-compliance"
+                      [ngClass]="m.conteudosPublicados === 0 ? 'status-danger' : 'status-ok'"
+                      [title]="m.conteudosPublicados + ' de ' + m.conteudos + ' conteúdos no ar'">
+                  {{ m.conteudosPublicados }}/{{ m.conteudos }} no ar
+                </span>
+              }
             </div>
             <small class="text-soft">{{ m.segmento === 'AMBOS' ? 'Fundamental e médio' : (m.segmento === 'MEDIO' ? 'Ensino médio' : 'Fundamental') }}</small>
           </button>
@@ -70,7 +77,10 @@
         @if (carregandoConteudos()) {
           <p class="text-soft">Carregando os conteúdos…</p>
         } @else if (conteudos().length === 0) {
-          <p class="text-soft">Esta matéria ainda não tem conteúdo cadastrado.</p>
+          <div class="vazio-materia p-4">
+            <p class="text-main fw-semibold mb-1">Esta matéria ainda não tem conteúdo cadastrado.</p>
+            <p class="text-soft small mb-0">O conteúdo é publicado pelos professores que lecionam a matéria, em Meus conteúdos. Enquanto não houver nenhum, o aluno vê a matéria sem tópicos.</p>
+          </div>
         } @else {
           <div class="d-flex flex-column gap-2">
             @for (c of conteudos(); track c.id; let i = $index) {
@@ -79,16 +89,18 @@
 
                 <!-- Setas de ordem: a sequência é do conjunto, e o servidor
                      recebe a lista inteira a cada movimento. -->
-                <div class="setas-ordem d-flex flex-column">
-                  <button class="seta" [disabled]="i === 0"
-                          [attr.aria-label]="'Subir ' + c.titulo"
+                <div class="setas-ordem d-flex flex-column gap-1">
+                  <button type="button" class="seta" [disabled]="i === 0 || reordenando()"
+                          [attr.aria-label]="'Subir ' + c.titulo" title="Subir uma posição"
                           (click)="mover(i, -1)">
                     <svg class="ic ic-rot-180" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-chev"></use></svg>
+                    <span>Subir</span>
                   </button>
-                  <button class="seta" [disabled]="i === conteudos().length - 1"
-                          [attr.aria-label]="'Descer ' + c.titulo"
+                  <button type="button" class="seta" [disabled]="i === conteudos().length - 1 || reordenando()"
+                          [attr.aria-label]="'Descer ' + c.titulo" title="Descer uma posição"
                           (click)="mover(i, 1)">
                     <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-chev"></use></svg>
+                    <span>Descer</span>
                   </button>
                 </div>
 
@@ -96,9 +108,8 @@
 
                 <div class="flex-grow-1">
                   <h6 class="text-main fw-bold mb-1">{{ c.titulo }}</h6>
-                  <small class="text-soft">
-                    {{ c.resumo || 'Sem resumo' }}
-                    @if (c.minutos > 0) { • {{ c.minutos }} min }
+                  <small class="text-soft d-block texto-resumo">
+                    {{ c.resumo || 'Sem resumo' }}@if (c.minutos > 0) {<span class="separador" aria-hidden="true">•</span>{{ c.minutos }} min}
                   </small>
                 </div>
 
@@ -165,6 +176,5 @@
       }
     </div>
   }
-/*Só para a criação da nova branch feature*/
   }
 </section>

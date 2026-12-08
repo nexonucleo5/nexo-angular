@@ -324,3 +324,14 @@
   color: var(--text-muted);
   &:hover { color: var(--text-main); }
 }
+
+/* Status do socket em texto, não só na cor: vermelho nos primeiros segundos lia
+   como erro, quando a conexão ainda estava abrindo. */
+.conn-status {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--text-soft);
+  &.on .conn-dot { background: #06d25e; box-shadow: 0 0 0 3px rgba(6, 210, 94, 0.2); }
+  &.conectando .conn-dot { background: #f59e0b; animation: conn-pulso 1s ease-in-out infinite; }
+}
+@keyframes conn-pulso { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .conn-status.conectando .conn-dot { animation: none; } }

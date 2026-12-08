@@ -5,7 +5,8 @@ import { AlunosService } from '../api/alunos.service';
 import { MateriasService } from '../api/materias.service';
 import { ProfessoresService } from '../api/professores.service';
 import { TurmasService } from '../api/turmas.service';
-import { ApiErro, MateriaDTO, TurmaDTO } from '../core/api.models';
+import { ApiErro, MateriaDTO, ProfessorResumoDTO, TurmaDTO } from '../core/api.models';
+import { AuthService } from '../services/auth.service';
 
 type Aba = 'aluno' | 'professor';
 
@@ -38,6 +39,18 @@ export class Cadastro {
   private professoresService = inject(ProfessoresService);
   private materiasService = inject(MateriasService);
   private turmasService = inject(TurmasService);
+  private auth = inject(AuthService);
+
+  /** Editar matérias de quem já está cadastrado é do diretor (o servidor confere o mesmo). */
+  readonly podeEditarProfessores = this.auth.usuarioLogado()?.role === 'diretor';
+  readonly professores = signal<ProfessorResumoDTO[]>([]);
+  readonly carregandoProfessores = signal(false);
+  readonly erroProfessores = signal(false);
+  readonly editandoProfessorId = signal<number | null>(null);
+  readonly materiasEdicao = signal<number[]>([]);
+  readonly salvandoMaterias = signal(false);
+  readonly msgEdicaoErro = signal('');
+  readonly msgEdicaoSucesso = signal('');
 
   readonly abaAtiva = signal<Aba>('aluno');
   readonly turmas = signal<TurmaDTO[]>([]);
@@ -93,6 +106,74 @@ export class Cadastro {
     if (aba === this.abaAtiva()) return;
     this.abaAtiva.set(aba);
     this.limparFeedback();
+    if (aba === 'professor' && this.podeEditarProfessores && !this.professores().length) {
+      this.carregarProfessores();
+    }
+  }
+
+  // ── Professores já cadastrados: trocar matérias sem recadastrar ─────
+  carregarProfessores(): void {
+    this.carregandoProfessores.set(true);
+    this.erroProfessores.set(false);
+    this.professoresService.listar().subscribe({
+      next: (lista) => {
+        this.professores.set(lista);
+        this.carregandoProfessores.set(false);
+      },
+      error: () => {
+        this.erroProfessores.set(true);
+        this.carregandoProfessores.set(false);
+      },
+    });
+  }
+
+  editarMaterias(p: ProfessorResumoDTO): void {
+    this.msgEdicaoErro.set('');
+    this.msgEdicaoSucesso.set('');
+    this.editandoProfessorId.set(p.id);
+    this.materiasEdicao.set([...p.materiaIds]);
+  }
+
+  cancelarEdicao(): void {
+    this.editandoProfessorId.set(null);
+    this.materiasEdicao.set([]);
+  }
+
+  materiaNaEdicao(id: number): boolean {
+    return this.materiasEdicao().includes(id);
+  }
+
+  materiaBloqueadaNaEdicao(id: number): boolean {
+    return !this.materiaNaEdicao(id) && this.materiasEdicao().length >= this.maximoMaterias;
+  }
+
+  alternarMateriaEdicao(id: number): void {
+    if (this.materiaBloqueadaNaEdicao(id)) return;
+    this.materiasEdicao.update((atuais) =>
+      atuais.includes(id) ? atuais.filter((m) => m !== id) : [...atuais, id]);
+  }
+
+  salvarMaterias(p: ProfessorResumoDTO): void {
+    const ids = this.materiasEdicao();
+    if (!ids.length) {
+      this.msgEdicaoErro.set('Selecione ao menos uma matéria.');
+      return;
+    }
+    this.salvandoMaterias.set(true);
+    this.msgEdicaoErro.set('');
+    this.professoresService.atualizarMaterias(p.id, ids).subscribe({
+      next: (atualizado) => {
+        this.professores.update((lista) => lista.map((x) => (x.id === atualizado.id ? atualizado : x)));
+        this.salvandoMaterias.set(false);
+        this.cancelarEdicao();
+        this.msgEdicaoSucesso.set(`${atualizado.nome} agora leciona ${atualizado.disciplinas}.`);
+      },
+      error: (erro: ApiErro) => {
+        this.salvandoMaterias.set(false);
+        const detalhes = erro.fields ? ' ' + Object.values(erro.fields).join(' ') : '';
+        this.msgEdicaoErro.set(`${erro.message}${detalhes}`);
+      },
+    });
   }
 
   get fa() {
@@ -162,6 +243,7 @@ export class Cadastro {
         this.acesso.set({ login: criado.emailInstitucional, senha: criado.senhaProvisoria });
         this.mensagemSucesso.set(`Professor ${criado.nome} cadastrado em ${criado.disciplinas}.`);
         this.professorForm.reset({ nome: '', dataNascimento: '', sexo: '', materiaIds: [], emailRecuperacao: '' });
+        if (this.podeEditarProfessores) this.carregarProfessores();
       },
       error: (erro: ApiErro) => this.falhar(erro),
     });

@@ -192,3 +192,11 @@
     background: color-mix(in srgb, var(--nx-brand-deep, #5B21B6) 85%, #000000);
   }
 }
+
+/* Professores já cadastrados: mesma linha visual das listas administrativas. */
+.professor-linha {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+.min-w-0 { min-width: 0; }
