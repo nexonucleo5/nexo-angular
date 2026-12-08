@@ -147,6 +147,11 @@ export const routes: Routes = [
     loadComponent: () => import('./cadastro/cadastro').then((m) => m.Cadastro),
   },
   {
+    path: 'alertas',
+    canActivate: [authGuard, roleGuard('diretor')],
+    loadComponent: () => import('./alertas/alertas').then((m) => m.Alertas),
+  },
+  {
     path: 'diretor-dashboards',
     canActivate: [authGuard, roleGuard('diretor')],
     loadComponent: () => import('./diretor-dashboard/diretor-dashboard').then((m) => m.DashboardDiretor),

@@ -30,6 +30,7 @@ export const ITENS_DO_MENU: Record<RoleCliente, readonly ItemMenu[]> = {
   ],
   diretor: [
     { rota: '/diretor-dashboards', rotulo: 'Dashboard', icone: 'grid' },
+    { rota: '/alertas', rotulo: 'Alertas', icone: 'alert' },
     { rota: '/evasao', rotulo: 'Gestão de Evasão', icone: 'user' },
     { rota: '/monitoramento', rotulo: 'Monitoramento Docente', icone: 'users' },
     { rota: '/mensagens', rotulo: 'Chat', icone: 'chat' },

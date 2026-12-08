@@ -1,0 +1,32 @@
+<section class="page-content">
+  <div class="mb-4">
+    <h1 class="page-title fw-bold d-flex align-items-center gap-2">
+      <svg class="ic text-warning" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-alert"></use></svg> Alertas críticos
+    </h1>
+    <p class="text-soft m-0">O que precisa da sua atenção agora</p>
+  </div>
+
+  @if (carregando()) {
+    <p class="text-soft">Carregando os alertas…</p>
+  } @else if (erro()) {
+    <div class="d-flex align-items-center gap-3">
+      <p class="text-soft mb-0">Não foi possível carregar os alertas.</p>
+      <button class="btn btn-dark-custom" (click)="carregar()">Tentar novamente</button>
+    </div>
+  } @else if (alertas().length === 0) {
+    <p class="text-soft">Nenhum alerta crítico no momento.</p>
+  } @else {
+    <div class="d-flex flex-column gap-3">
+      @for (alerta of alertas(); track alerta.titulo) {
+        <div class="alert-card p-3">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="text-main fw-bold">{{ alerta.titulo }}</span>
+            <span class="priority-tag" [ngClass]="alerta.nivel">{{ alerta.nivel }}</span>
+          </div>
+          <p class="text-soft small mb-2">{{ alerta.desc }}</p>
+          <small class="text-soft-muted">{{ alerta.tempo }}</small>
+        </div>
+      }
+    </div>
+  }
+</section>

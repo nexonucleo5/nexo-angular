@@ -67,22 +67,15 @@
   &.medio { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
 }
 
-/* Alertas críticos */
-.alert-card {
+/* Resumo de alertas: a lista completa fica em /alertas. */
+.resumo-alertas {
   background: var(--hover-overlay);
   border: 1px solid var(--border-color);
   border-radius: 14px;
-  transition: transform 0.2s;
-  &:hover { transform: translateX(4px); }
+  padding: 16px;
+  &:hover { border-color: #9b2fff; }
 }
-
-.priority-tag {
-  font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px;
-  &.alta  { background: rgba(239, 68, 68, 0.12);  color: #ef4444; }
-  &.media { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
-  &.baixa { background: rgba(6, 210, 94, 0.12);   color: #06d25e; }
-}
-
+.resumo-alertas-numero { font-size: 2rem; margin-right: 6px; }
 .custom-link-btn {
   color: var(--text-muted) !important;
   font-size: 13px;

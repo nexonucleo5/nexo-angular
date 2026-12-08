@@ -38,4 +38,21 @@ class DivisaoTelasAutorizacaoTest extends TesteApiBase {
                     .andExpect(status().isOk());
         }
     }
+
+    @Test
+    @DisplayName("endpoints do diretor: aluno, professor e admin levam 403; diretor passa")
+    void alertasDoDiretor() throws Exception {
+        String[] rotas = {"/api/diretor/dashboard", "/api/evasao/risco", "/api/monitoramento/professores"};
+        for (String perfil : new String[]{"aluno", "professor", "admin"}) {
+            String token = bearer(perfil);
+            for (String rota : rotas) {
+                mvc.perform(get(rota).header(HttpHeaders.AUTHORIZATION, token))
+                        .andExpect(status().isForbidden());
+            }
+        }
+        for (String rota : rotas) {
+            mvc.perform(get(rota).header(HttpHeaders.AUTHORIZATION, bearer("diretor")))
+                    .andExpect(status().isOk());
+        }
+    }
 }

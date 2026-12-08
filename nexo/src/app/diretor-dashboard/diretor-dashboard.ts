@@ -8,6 +8,7 @@ import { ConfiguracaoDiretorService } from '../configuracao-diretor/configuracao
 import { AlunoRiscoDTO, DesempenhoDTO, ProfessorMonitorDTO } from '../core/api.models';
 import { resolverFoto } from '../core/avatar';
 import { Icone } from '../icone/icone';
+import { montarAlertas } from './alertas.util';
 
 interface MetricView {
   label: string;
@@ -24,14 +25,6 @@ interface AlunoRiscoView {
   foto: string;
   tempo: string;
 }
-
-interface AlertaView {
-  titulo: string;
-  desc: string;
-  tempo: string;
-  nivel: string;
-}
-
 
 @Component({
   selector: 'app-dashboard-diretor',
@@ -83,48 +76,14 @@ export class DashboardDiretor {
       }))
   );
 
-  readonly alertas = computed<AlertaView[]>(() => {
-    const lista = this.risco();
-    const alto = lista.filter((a) => a.risco === 'ALTO').length;
-    const baixaFreq = lista.filter((a) => a.percentualFaltas > 40).length;
-    const pendentes = this.docentes().reduce((s, p) => s + p.correcoesPendentes, 0);
-    const alertas: AlertaView[] = [];
-    // "Novos cadastros pendentes" em Configurações → Notificações liga/desliga este aviso.
-    const aguardando = this.cadastrosAguardando();
-    if (aguardando > 0 && this.configuracao.settings().notificacoes.novosCadastrosPendentes) {
-      alertas.push({
-        titulo: 'Cadastros Pendentes',
-        desc: `${aguardando} cadastro(s) de aluno aguardando aprovação em Inscrições`,
-        tempo: 'Agora',
-        nivel: 'media',
-      });
-    }
-    if (alto > 0) {
-      alertas.push({
-        titulo: 'Risco de Evasão',
-        desc: `${alto} aluno(s) com risco alto de evasão`,
-        tempo: 'Agora',
-        nivel: 'alta',
-      });
-    }
-    if (pendentes > 0) {
-      alertas.push({
-        titulo: 'Correções Pendentes',
-        desc: `${pendentes} correções aguardando os professores`,
-        tempo: 'Hoje',
-        nivel: pendentes > 20 ? 'alta' : 'media',
-      });
-    }
-    if (baixaFreq > 0) {
-      alertas.push({
-        titulo: 'Baixa Frequência',
-        desc: `${baixaFreq} aluno(s) com mais de 40% de faltas`,
-        tempo: 'Hoje',
-        nivel: 'alta',
-      });
-    }
-    return alertas;
-  });
+  readonly alertas = computed(() =>
+    montarAlertas({
+      risco: this.risco(),
+      docentes: this.docentes(),
+      cadastrosAguardando: this.cadastrosAguardando(),
+      avisarCadastros: this.configuracao.settings().notificacoes.novosCadastrosPendentes,
+    }),
+  );
 
   constructor() {
     this.carregar();

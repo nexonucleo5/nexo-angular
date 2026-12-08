@@ -76,19 +76,11 @@
           <svg class="ic text-warning" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-alert"></use></svg> Alertas Críticos
         </h3>
         
-        <div class="alert-stack">
-          @if (alertas().length === 0) {
-            <p class="text-soft small mb-0">Nenhum alerta crítico no momento.</p>
-          }
-          <div class="alert-card p-3 mb-3" *ngFor="let alert of alertas()">
-            <div class="d-flex justify-content-between align-items-start mb-2">
-              <span class="text-main fw-bold">{{alert.titulo}}</span>
-              <span class="priority-tag" [ngClass]="alert.nivel">{{alert.nivel}}</span>
-            </div>
-            <p class="text-soft small mb-2">{{alert.desc}}</p>
-            <small class="text-soft-muted">{{alert.tempo}}</small>
-          </div>
-        </div>
+        <a routerLink="/alertas" class="resumo-alertas d-block text-decoration-none">
+          <span class="resumo-alertas-numero text-main fw-bold">{{ alertas().length }}</span>
+          <span class="text-soft">{{ alertas().length === 1 ? 'alerta' : 'alertas' }}</span>
+          <small class="d-block text-soft-muted mt-2">Ver todos os alertas</small>
+        </a>
       </div>
     </div>
   </div>
