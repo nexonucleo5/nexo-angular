@@ -1,0 +1,41 @@
+package com.nexo;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * Segunda barreira das telas separadas (spec nexo-divisao-telas): o Backend recusa o
+ * perfil errado mesmo que alguém abra o endereço da API direto, sem passar pela rota.
+ */
+@TestPropertySource(properties = {
+        "spring.datasource.url=jdbc:h2:mem:teste-divisao-telas;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
+        "nexo.seed.enabled=true"
+})
+class DivisaoTelasAutorizacaoTest extends TesteApiBase {
+
+    @Test
+    @DisplayName("desafios do catálogo: aluno e professor levam 403; diretor e admin passam")
+    void catalogoDeDesafios() throws Exception {
+        for (String perfil : new String[]{"aluno", "professor"}) {
+            String token = bearer(perfil);
+            mvc.perform(get("/api/admin/catalogo/desafios").header(HttpHeaders.AUTHORIZATION, token))
+                    .andExpect(status().isForbidden());
+            mvc.perform(patch("/api/admin/catalogo/desafios/1/publicado")
+                            .header(HttpHeaders.AUTHORIZATION, token)
+                            .contentType(MediaType.APPLICATION_JSON).content("{\"publicado\":false}"))
+                    .andExpect(status().isForbidden());
+        }
+        for (String perfil : new String[]{"diretor", "admin"}) {
+            mvc.perform(get("/api/admin/catalogo/desafios").header(HttpHeaders.AUTHORIZATION, bearer(perfil)))
+                    .andExpect(status().isOk());
+        }
+    }
+}

@@ -6,16 +6,7 @@
       <h1 class="page-title fw-bold">Catálogo de conteúdo</h1>
       <p class="text-soft m-0">O que está no ar para o aluno, e em que ordem</p>
     </div>
-  </div>
-
-  <!-- ── Abas ─────────────────────────────────────────────── -->
-  <div class="d-flex gap-2 mb-4">
-    <button class="aba-btn" [class.ativa]="aba() === 'conteudos'" (click)="abrirAba('conteudos')">
-      <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-book"></use></svg> Conteúdos
-    </button>
-    <button class="aba-btn" [class.ativa]="aba() === 'desafios'" (click)="abrirAba('desafios')">
-      <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-trophy"></use></svg> Desafios
-    </button>
+    <a routerLink="/catalogo/desafios" class="btn btn-dark-custom">Ver desafios</a>
   </div>
 
   @if (acaoErro(); as msg) {
@@ -32,7 +23,7 @@
       <p class="text-soft mb-0">Não foi possível carregar o catálogo.</p>
       <button class="btn btn-dark-custom" (click)="carregar()">Tentar novamente</button>
     </div>
-  } @else if (aba() === 'conteudos') {
+  } @else {
 
   <div class="row g-4">
 
@@ -137,44 +128,5 @@
     </div>
   </div>
 
-  } @else {
-
-  <!-- ── Desafios ─────────────────────────────────────────── -->
-  @if (carregandoDesafios()) {
-    <p class="text-soft">Carregando os desafios…</p>
-  } @else if (desafios().length === 0) {
-    <p class="text-soft">Nenhum desafio cadastrado.</p>
-  } @else {
-    <div class="d-flex flex-column gap-2">
-      @for (d of desafios(); track d.id) {
-        <div class="conteudo-row p-3 d-flex align-items-center gap-3 flex-wrap"
-             [class.fora-do-ar]="!d.publicado">
-          <div class="icon-box purple-gradient"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-trophy"></use></svg></div>
-
-          <div class="flex-grow-1">
-            <h6 class="text-main fw-bold mb-1">{{ d.titulo }}</h6>
-            <small class="text-soft">
-              {{ d.materia || 'Geral' }} • {{ d.nivel || 'sem nível' }} • {{ d.xp }} XP • {{ d.tempoMin }} min
-            </small>
-          </div>
-
-          <span class="badge-compliance" [ngClass]="d.publicado ? 'status-ok' : 'status-danger'">
-            <span [class.ic-off]="!d.publicado"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-eye"></use></svg></span>
-            {{ d.publicado ? 'No ar' : 'Fora do ar' }}
-          </span>
-
-          <button class="btn-sm px-3 py-1"
-                  [ngClass]="d.publicado ? 'btn btn-dark-custom' : 'gradient-btn'"
-                  [disabled]="acaoEmCurso() !== null"
-                  (click)="alternarPublicadoDesafio(d)">
-            @if (acaoEmCurso() === d.id) {
-              <svg class="ic girando" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-refresh"></use></svg>
-            }
-            {{ d.publicado ? 'Despublicar' : 'Publicar' }}
-          </button>
-        </div>
-      }
-    </div>
-  }
   }
 </section>

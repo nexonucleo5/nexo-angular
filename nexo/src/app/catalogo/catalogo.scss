@@ -1,22 +1,6 @@
 /* catalogo.scss — o visual das telas administrativas (stat-card, badges, botões)
    é global: styles.scss §6. Aqui ficam só os estilos desta página. */
 
-.aba-btn {
-  background: var(--bg-input);
-  border: 1px solid var(--border-color);
-  color: var(--text-soft);
-  border-radius: 12px; padding: 8px 18px;
-  font-weight: 600; cursor: pointer;
-  display: inline-flex; align-items: center; gap: 6px;
-  transition: border-color 0.2s, color 0.2s;
-  &:hover { border-color: var(--nx-brand, #6D28D9); }
-  &.ativa {
-    border-color: var(--nx-brand, #6D28D9);
-    color: var(--text-main);
-    background: var(--bg-card);
-  }
-}
-
 /* Lista de matérias — a navegação lateral desta tela. */
 .lista-materias {
   display: flex; flex-direction: column; gap: 8px;

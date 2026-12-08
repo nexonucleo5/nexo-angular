@@ -1,0 +1,55 @@
+<section class="page-content">
+  <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+    <div>
+      <h1 class="page-title fw-bold">Desafios do catálogo</h1>
+      <p class="text-soft m-0">O que está no ar para o aluno</p>
+    </div>
+    <a routerLink="/catalogo" class="btn btn-dark-custom">Ver conteúdos</a>
+  </div>
+
+  @if (acaoErro(); as msg) {
+    <p class="text-danger small" role="alert"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-alert"></use></svg> {{ msg }}</p>
+  }
+  @if (acaoSucesso(); as msg) {
+    <p class="text-success small" role="status"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-check"></use></svg> {{ msg }}</p>
+  }
+
+  @if (carregando()) {
+    <p class="text-soft">Carregando os desafios…</p>
+  } @else if (erro()) {
+    <div class="d-flex align-items-center gap-3">
+      <p class="text-soft mb-0">Não foi possível carregar os desafios.</p>
+      <button class="btn btn-dark-custom" (click)="carregar()">Tentar novamente</button>
+    </div>
+  } @else if (desafios().length === 0) {
+    <p class="text-soft">Nenhum desafio cadastrado.</p>
+  } @else {
+    <div class="d-flex flex-column gap-2">
+      @for (d of desafios(); track d.id) {
+        <div class="conteudo-row p-3 d-flex align-items-center gap-3 flex-wrap"
+             [class.fora-do-ar]="!d.publicado">
+          <div class="icon-box purple-gradient"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-trophy"></use></svg></div>
+          <div class="flex-grow-1">
+            <h6 class="text-main fw-bold mb-1">{{ d.titulo }}</h6>
+            <small class="text-soft">
+              {{ d.materia || 'Geral' }} • {{ d.nivel || 'sem nível' }} • {{ d.xp }} XP • {{ d.tempoMin }} min
+            </small>
+          </div>
+          <span class="badge-compliance" [ngClass]="d.publicado ? 'status-ok' : 'status-danger'">
+            <span [class.ic-off]="!d.publicado"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-eye"></use></svg></span>
+            {{ d.publicado ? 'No ar' : 'Fora do ar' }}
+          </span>
+          <button class="btn-sm px-3 py-1"
+                  [ngClass]="d.publicado ? 'btn btn-dark-custom' : 'gradient-btn'"
+                  [disabled]="acaoEmCurso() !== null"
+                  (click)="alternarPublicado(d)">
+            @if (acaoEmCurso() === d.id) {
+              <svg class="ic girando" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-refresh"></use></svg>
+            }
+            {{ d.publicado ? 'Despublicar' : 'Publicar' }}
+          </button>
+        </div>
+      }
+    </div>
+  }
+</section>

@@ -1,11 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminService } from '../api/admin.service';
-import { ConteudoAdminDTO, DesafioAdminDTO, MateriaCatalogoDTO } from '../core/api.models';
-
-type Aba = 'conteudos' | 'desafios';
+import { ConteudoAdminDTO, MateriaCatalogoDTO } from '../core/api.models';
 
 /**
  * Catálogo de conteúdo: o que está no ar para o aluno, e em que ordem.
@@ -20,7 +18,7 @@ type Aba = 'conteudos' | 'desafios';
 @Component({
   selector: 'app-catalogo',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './catalogo.html',
   styleUrl: './catalogo.scss',
 })
@@ -28,7 +26,6 @@ export class Catalogo {
   private readonly admin = inject(AdminService);
   private readonly route = inject(ActivatedRoute);
 
-  readonly aba = signal<Aba>('conteudos');
 
   readonly carregando = signal(true);
   readonly erro = signal(false);
@@ -42,8 +39,6 @@ export class Catalogo {
   readonly conteudos = signal<ConteudoAdminDTO[]>([]);
   readonly carregandoConteudos = signal(false);
 
-  readonly desafios = signal<DesafioAdminDTO[]>([]);
-  readonly carregandoDesafios = signal(false);
 
   readonly acaoEmCurso = signal<number | null>(null);
   readonly acaoErro = signal<string | null>(null);
@@ -106,27 +101,6 @@ export class Catalogo {
     });
   }
 
-  abrirAba(aba: Aba): void {
-    this.aba.set(aba);
-    this.limparFeedback();
-    // Os desafios são carregados só quando a aba é aberta, e uma vez só.
-    if (aba === 'desafios' && this.desafios().length === 0) this.carregarDesafios();
-  }
-
-  private carregarDesafios(): void {
-    this.carregandoDesafios.set(true);
-    this.admin.desafios().subscribe({
-      next: (lista) => {
-        this.desafios.set(lista);
-        this.carregandoDesafios.set(false);
-      },
-      error: () => {
-        this.carregandoDesafios.set(false);
-        this.acaoErro.set('Não foi possível carregar os desafios.');
-      },
-    });
-  }
-
   // ── Publicação ────────────────────────────────────────────────────────────
 
   alternarPublicadoConteudo(c: ConteudoAdminDTO): void {
@@ -144,24 +118,6 @@ export class Catalogo {
       error: (erro) => {
         this.acaoEmCurso.set(null);
         this.acaoErro.set(erro?.error?.message ?? 'Não foi possível alterar o conteúdo.');
-      },
-    });
-  }
-
-  alternarPublicadoDesafio(d: DesafioAdminDTO): void {
-    this.acaoEmCurso.set(d.id);
-    this.limparFeedback();
-    this.admin.publicarDesafio(d.id, !d.publicado).subscribe({
-      next: (atualizado) => {
-        this.desafios.update((lista) => lista.map((x) => (x.id === atualizado.id ? atualizado : x)));
-        this.acaoEmCurso.set(null);
-        this.acaoSucesso.set(atualizado.publicado
-          ? `"${atualizado.titulo}" voltou ao catálogo do aluno.`
-          : `"${atualizado.titulo}" saiu do catálogo do aluno.`);
-      },
-      error: (erro) => {
-        this.acaoEmCurso.set(null);
-        this.acaoErro.set(erro?.error?.message ?? 'Não foi possível alterar o desafio.');
       },
     });
   }

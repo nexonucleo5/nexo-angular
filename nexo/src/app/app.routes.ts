@@ -121,6 +121,11 @@ export const routes: Routes = [
     loadComponent: () => import('./catalogo/catalogo').then((m) => m.Catalogo),
   },
   {
+    path: 'catalogo/desafios',
+    canActivate: [authGuard, roleGuard('admin', 'diretor')],
+    loadComponent: () => import('./catalogo-desafios/catalogo-desafios').then((m) => m.CatalogoDesafios),
+  },
+  {
     // Só o administrador: a trilha tem nome e IP de quem entrou. O diretor,
     // que lê o resto do painel, não passa — o backend aplica a mesma regra.
     path: 'logs',
