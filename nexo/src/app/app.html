@@ -3,15 +3,7 @@
      [class.menu-aberto]="menuAberto()">
 
     @if (authService.usuarioLogado(); as usuario) {
-      @if (usuario.role === 'aluno') {
-        <app-menu></app-menu>
-      } @else if (usuario.role === 'professor') {
-        <app-menu-professor></app-menu-professor>
-      } @else if (usuario.role === 'admin') {
-        <app-menu-admin></app-menu-admin>
-      } @else {
-        <app-menu-diretor></app-menu-diretor>
-      }
+      <app-menu [perfil]="usuario.role" />
     }
 
     <main class="main-content"

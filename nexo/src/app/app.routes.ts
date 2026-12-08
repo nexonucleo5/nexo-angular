@@ -169,12 +169,12 @@ export const routes: Routes = [
   },
   {
     path: 'menu-diretor',
-    canActivate: [authGuard, roleGuard('diretor')],
-    loadComponent: () => import('./menu-diretor/menu-diretor').then((m) => m.MenuDiretor),
+    redirectTo: '/diretor-dashboards',
+    pathMatch: 'full',
   },
 
   // ── Professor ─────────────────────────────────────────────────────────────────
-  // ATENÇÃO: paths exatamente iguais aos routerLink do menu-professor.html
+  // ATENÇÃO: paths exatamente iguais aos itens do professor em menu/menu-itens.ts
   {
     path: 'professor-dashboard',
     canActivate: [authGuard, roleGuard('professor')],

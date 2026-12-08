@@ -110,9 +110,6 @@ html, body {
 
 /* Sidebar global — todos os menus herdam isso */
 app-menu,
-app-menu-diretor,
-app-menu-professor,
-app-menu-admin,
 .sidebar {
   width: var(--largura-sidebar) !important;
   height: 100vh;
@@ -138,10 +135,7 @@ app-menu-admin,
    nos dois deslocaria a barra pelo dobro da largura.
    visibility acompanha o transform porque só o transform a tiraria da vista
    mas a deixaria focável: o Tab cairia numa lista de links invisível. */
-app-menu,
-app-menu-diretor,
-app-menu-professor,
-app-menu-admin {
+app-menu {
   transform: translateX(-100%);
   visibility: hidden;
   transition: transform 0.28s ease, visibility 0.28s ease,
@@ -149,10 +143,7 @@ app-menu-admin {
   will-change: transform;
 }
 
-.app-layout.menu-aberto app-menu,
-.app-layout.menu-aberto app-menu-diretor,
-.app-layout.menu-aberto app-menu-professor,
-.app-layout.menu-aberto app-menu-admin {
+.app-layout.menu-aberto app-menu {
   transform: translateX(0);
   visibility: visible;
 }
@@ -354,9 +345,6 @@ app-menu-admin {
    abre ocupando a tela toda e é a própria navegação. */
 @media (max-width: 767.98px) {
   app-menu,
-  app-menu-diretor,
-  app-menu-professor,
-  app-menu-admin,
   .sidebar {
     width: 100% !important;
     border-right: none;
@@ -553,9 +541,6 @@ body.modo-foco-ativo {
      no lugar como um painel cego, tampando os primeiros 300px de cada linha de
      texto da tela. */
   app-menu,
-  app-menu-diretor,
-  app-menu-professor,
-  app-menu-admin,
   .sidebar { display: none; }
 
   /* Os 3 riscos sem barra para abrir seriam um botão morto no header; a

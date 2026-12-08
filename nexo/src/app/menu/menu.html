@@ -1,44 +1,19 @@
-<div class="app-layout-wrapper">
-  <aside class="sidebar" id="sidebar-principal">
-    <div>
-      <nav class="sidebar-menu">
-        <ul class="sidebar-list">
+<aside class="sidebar" id="sidebar-principal">
+  <div>
+    <nav class="sidebar-menu">
+      <ul class="sidebar-list">
+        @for (item of itens(); track item.rota) {
           <li>
-            <a routerLink="/materias" routerLinkActive="active" class="sidebar-link">
-              <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-book"></use></svg>
-              <span>Matérias</span>
+            <a [routerLink]="item.rota" routerLinkActive="active" class="sidebar-link">
+              <svg class="ic" aria-hidden="true"><use [attr.href]="'assets/icones/nexo-icons.svg#ic-' + item.icone"></use></svg>
+              <span>{{ item.rotulo }}</span>
             </a>
           </li>
-          <li>
-            <a routerLink="/desafios" routerLinkActive="active" class="sidebar-link">
-              <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-target"></use></svg>
-              <span>Desafios</span>
-            </a>
-          </li>
-          <li>
-            <a routerLink="/dashboards" routerLinkActive="active" class="sidebar-link">
-              <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-grid"></use></svg>
-              <span>Dashboard</span>
-            </a>
-          </li>
-          <li>
-            <a routerLink="/meus-niveis-notas" routerLinkActive="active" class="sidebar-link">
-              <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-trend"></use></svg>
-              <span>Meus Níveis e Notas</span>
-            </a>
-          </li>
-          <li>
-            <a routerLink="/mensagens" routerLinkActive="active" class="sidebar-link">
-              <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-chat"></use></svg>
-              <span>Chat</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
-    </div>
-
-    <div class="sidebar-footer">
-      <p>© 2026 NEXO · V. 1.0</p>
-    </div>
-  </aside>
-</div>
+        }
+      </ul>
+    </nav>
+  </div>
+  <div class="sidebar-footer">
+    <p>© 2026 NEXO · V. 1.0</p>
+  </div>
+</aside>
