@@ -17,6 +17,14 @@ describe('ITENS_DO_MENU', () => {
     expect(rotas[rotas.indexOf('/comunicacao') + 1]).toBe('/mensagens');
   });
 
+  it('só o admin tem Logs, em /logs (nome e IP de quem entrou são dele)', () => {
+    for (const perfil of PERFIS) {
+      const rotas = ITENS_DO_MENU[perfil].map((i) => i.rota);
+      expect(rotas.includes('/logs'), perfil).toBe(perfil === 'admin');
+      expect(rotas.includes('/auditoria'), perfil).toBe(false);
+    }
+  });
+
   it.each(PERFIS)('%s não repete rota', (perfil) => {
     const rotas = ITENS_DO_MENU[perfil].map((i) => i.rota);
     expect(new Set(rotas).size).toBe(rotas.length);

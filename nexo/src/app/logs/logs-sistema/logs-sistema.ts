@@ -1,8 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AdminService } from '../api/admin.service';
-import { CategoriaLog, HoraDTO, LogAplicacaoDTO, NivelLog, ProblemaDTO, ResumoSistemaDTO } from '../core/api.models';
+import { AdminService } from '../../api/admin.service';
+import { CategoriaLog, HoraDTO, LogAplicacaoDTO, NivelLog, ProblemaDTO, ResumoSistemaDTO } from '../../core/api.models';
 
 const NIVEL_LABEL: Record<NivelLog, string> = { INFO: 'INFO', WARN: 'AVISO', ERROR: 'ERRO' };
 const NIVEL_CLASSE: Record<NivelLog, string> = {
@@ -37,7 +37,7 @@ const CATEGORIA_CLASSE: Record<CategoriaLog, string> = {
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './logs-sistema.html',
-  styleUrls: ['../auditoria/logs-tabela.scss', './logs-sistema.scss'],
+  styleUrls: ['../logs-tabela.scss', './logs-sistema.scss'],
 })
 export class LogsSistema {
   private readonly admin = inject(AdminService);

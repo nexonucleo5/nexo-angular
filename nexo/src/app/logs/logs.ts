@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminService } from '../api/admin.service';
 import { EventoAuditoriaDTO, TipoEvento } from '../core/api.models';
-import { LogsSistema } from '../logs-sistema/logs-sistema';
+import { LogsSistema } from './logs-sistema/logs-sistema';
 
 const TIPO_LABEL: Record<TipoEvento, string> = {
   LOGIN: 'Login',
@@ -31,13 +31,13 @@ const TIPO_CLASSE: Record<TipoEvento, string> = {
  * aqui não escala.
  */
 @Component({
-  selector: 'app-auditoria',
+  selector: 'app-logs',
   standalone: true,
   imports: [CommonModule, FormsModule, LogsSistema],
-  templateUrl: './auditoria.html',
-  styleUrls: ['./logs-tabela.scss', './auditoria.scss'],
+  templateUrl: './logs.html',
+  styleUrls: ['./logs-tabela.scss', './logs.scss'],
 })
-export class Auditoria {
+export class Logs {
   private readonly admin = inject(AdminService);
 
   /** Abre em "Sistema": o que está quebrado pesa mais do que o histórico de quem entrou. */

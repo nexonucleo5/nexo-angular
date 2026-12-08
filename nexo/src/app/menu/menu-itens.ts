@@ -46,6 +46,6 @@ export const ITENS_DO_MENU: Record<RoleCliente, readonly ItemMenu[]> = {
     { rota: '/catalogo', rotulo: 'Catálogo', icone: 'grid' },
     { rota: '/inscricoes', rotulo: 'Inscrições', icone: 'users' },
     { rota: '/cadastro', rotulo: 'Cadastros', icone: 'user' },
-    { rota: '/auditoria', rotulo: 'Logs', icone: 'clock' },
+    { rota: '/logs', rotulo: 'Logs', icone: 'clock' },
   ],
 };

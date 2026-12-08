@@ -123,10 +123,12 @@ export const routes: Routes = [
   {
     // Só o administrador: a trilha tem nome e IP de quem entrou. O diretor,
     // que lê o resto do painel, não passa — o backend aplica a mesma regra.
-    path: 'auditoria',
+    path: 'logs',
     canActivate: [authGuard, roleGuard('admin')],
-    loadComponent: () => import('./auditoria/auditoria').then((m) => m.Auditoria),
+    loadComponent: () => import('./logs/logs').then((m) => m.Logs),
   },
+  // Rota antiga dos logs.
+  { path: 'auditoria', redirectTo: '/logs', pathMatch: 'full' },
   // Path antigo do painel da secretaria: mantido para não quebrar link já
   // compartilhado ou favorito de quem usava a tela.
   { path: 'secretaria-dashboard', redirectTo: '/admin-dashboard', pathMatch: 'full' },
