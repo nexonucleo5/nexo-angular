@@ -9,6 +9,7 @@ import { AlunosService } from '../api/alunos.service';
 import { ProfessorDashboardService } from '../api/professor-dashboard.service';
 import { NotaDTO, TurmaDTO } from '../core/api.models';
 import { AVATAR_PADRAO } from '../core/avatar';
+import { Icone } from '../icone/icone';
 
 interface AlunoNotaView {
   alunoId: number;
@@ -33,7 +34,7 @@ interface BarraDistribuicao {
 @Component({
   selector: 'app-notas-engajamento',
   standalone: true,
-  imports: [CommonModule, FormsModule, BaseChartDirective],
+  imports: [CommonModule, FormsModule, BaseChartDirective, Icone],
   providers: [provideCharts(withDefaultRegisterables())],
   templateUrl: './notas-engajamento.html',
   styleUrl: './notas-engajamento.scss',
@@ -158,10 +159,10 @@ export class NotasEngajamento implements OnInit {
     const taxaAprovacao = medias.length ? Math.round((aprovados / medias.length) * 100) : 0;
     const emRisco = lista.filter((a) => this.media(a) < 6).length;
     return [
-      { label: 'Média Geral da Turma', valor: mediaGeral.toFixed(1), icone: 'bi-geo', iconeBgClasse: 'bg-green-dim', iconeCorClasse: 'text-green' },
-      { label: 'Taxa de Aprovação', valor: `${taxaAprovacao}%`, icone: 'bi-check-lg', iconeBgClasse: 'bg-green', iconeCorClasse: 'text-white' },
-      { label: 'Total de Alunos', valor: `${total}`, icone: 'bi-people', iconeBgClasse: 'bg-blue', iconeCorClasse: 'text-white' },
-      { label: 'Alunos em Risco', valor: `${emRisco}`, icone: 'bi-exclamation-triangle', iconeBgClasse: 'bg-amber', iconeCorClasse: 'text-white' },
+      { label: 'Média Geral da Turma', valor: mediaGeral.toFixed(1), icone: 'pin', iconeBgClasse: 'bg-green-dim', iconeCorClasse: 'text-green' },
+      { label: 'Taxa de Aprovação', valor: `${taxaAprovacao}%`, icone: 'check', iconeBgClasse: 'bg-green', iconeCorClasse: 'text-white' },
+      { label: 'Total de Alunos', valor: `${total}`, icone: 'users', iconeBgClasse: 'bg-blue', iconeCorClasse: 'text-white' },
+      { label: 'Alunos em Risco', valor: `${emRisco}`, icone: 'alert', iconeBgClasse: 'bg-amber', iconeCorClasse: 'text-white' },
     ];
   }
 

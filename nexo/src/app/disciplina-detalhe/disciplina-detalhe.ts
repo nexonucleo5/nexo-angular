@@ -6,6 +6,7 @@ import { MateriasService } from '../api/materias.service';
 import { AlunoDashboardService } from '../api/aluno-dashboard.service';
 import { ConteudoMateriaDTO } from '../core/api.models';
 import { BotaoOuvir } from '../botao-ouvir/botao-ouvir';
+import { Icone } from '../icone/icone';
 
 /**
  * Detalhe de uma disciplina.
@@ -17,7 +18,7 @@ import { BotaoOuvir } from '../botao-ouvir/botao-ouvir';
 @Component({
   selector: 'app-disciplina-detalhe',
   standalone: true,
-  imports: [CommonModule, RouterLink, BotaoOuvir],
+  imports: [CommonModule, RouterLink, BotaoOuvir, Icone],
   templateUrl: './disciplina-detalhe.html',
   styleUrl: './disciplina-detalhe.scss',
 })
@@ -49,7 +50,7 @@ export class DisciplinaDetalhe {
     const local = SUBJECTS.find((s) => s.title.toLowerCase() === nome.toLowerCase());
     return {
       title: nome,
-      iconClass: local?.iconClass ?? 'bi-journal-text',
+      iconClass: local?.iconClass ?? 'book',
       iconText: local?.iconText,
       colorClass: local?.colorClass ?? 'subj-blue',
       topics: local?.topics ?? [],

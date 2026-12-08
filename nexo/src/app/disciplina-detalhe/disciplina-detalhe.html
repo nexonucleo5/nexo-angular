@@ -21,17 +21,7 @@
     <div class="discipline-header d-flex align-items-center gap-4 mb-5 flex-wrap">
       <div [class]="'discipline-icon d-flex align-items-center justify-content-center rounded-4 ' + d.colorClass">
         @if (d.iconClass) {
-        @switch (d.iconClass) {
-          @case ('bi-heart-pulse') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-pulse"></use></svg> }
-          @case ('bi-calculator') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-calc"></use></svg> }
-          @case ('bi-book') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-book"></use></svg> }
-          @case ('bi-hourglass-split') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-hourglass"></use></svg> }
-          @case ('bi-globe-americas') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-globe"></use></svg> }
-          @case ('bi-lightning-charge') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-bolt"></use></svg> }
-          @case ('bi-palette') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-palette"></use></svg> }
-          @case ('bi-journal-text') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-book"></use></svg> }
-          @default { <i [class]="'bi ' + d.iconClass"></i> }
-        }
+        <svg app-icone [nome]="d.iconClass"></svg>
         }
         <span *ngIf="d.iconText" class="fw-bold">{{ d.iconText }}</span>
       </div>
@@ -82,7 +72,7 @@
 
         @if (topico.exemplo) {
           <aside class="exemplo-box mt-4 p-3 rounded-3">
-            <h3 class="exemplo-titulo mb-2"><i class="bi bi-lightbulb-fill"></i> Na prática</h3>
+            <h3 class="exemplo-titulo mb-2"><svg app-icone nome="bulb"></svg> Na prática</h3>
             <p class="mb-0">{{ topico.exemplo }}</p>
           </aside>
         }

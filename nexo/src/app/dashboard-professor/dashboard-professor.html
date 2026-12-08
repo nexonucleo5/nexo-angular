@@ -21,13 +21,7 @@
       <div class="metric-card">
         <div class="d-flex justify-content-between align-items-start mb-3">
           <div class="icon-square" [ngClass]="stat.color">
-            @switch (stat.icon) {
-              @case ('bi-people-fill') { <svg class="ic fs-4" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-users"></use></svg> }
-              @case ('bi-person-check-fill') { <svg class="ic fs-4" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-user"></use></svg> }
-              @case ('bi-clock-history') { <svg class="ic fs-4" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-clock"></use></svg> }
-              @case ('bi-journal-check') { <svg class="ic fs-4" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-book"></use></svg> }
-              @default { <i [class]="'bi ' + stat.icon + ' fs-4'"></i> }
-            }
+            <svg app-icone [nome]="stat.icon" class="fs-4"></svg>
           </div>
         </div>
         <p class="text-soft small mb-1 fw-semibold">{{ stat.label }}</p>
@@ -146,13 +140,7 @@
           <div class="d-flex align-items-center gap-3 p-2 border-custom rounded-12"
                *ngFor="let atividade of atividadesRecentes()">
             <div class="icon-mini-circle">
-              @switch (atividade.icone) {
-                @case ('bi-file-earmark-plus') { <svg [class]="'ic ' + atividade.corIcone" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-file"></use></svg> }
-                @case ('bi-journal-check') { <svg [class]="'ic ' + atividade.corIcone" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-book"></use></svg> }
-                @case ('bi-megaphone') { <svg [class]="'ic ' + atividade.corIcone" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-megaphone"></use></svg> }
-                @case ('bi-pencil-square') { <svg [class]="'ic ' + atividade.corIcone" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-pencil"></use></svg> }
-                @default { <i [class]="'bi ' + atividade.icone + ' ' + atividade.corIcone"></i> }
-              }
+              <svg app-icone [nome]="atividade.icone" [class]="atividade.corIcone"></svg>
             </div>
             <div class="flex-grow-1">
               <p class="text-main small fw-semibold mb-0">{{ atividade.descricao }}</p>

@@ -25,7 +25,7 @@
                             <span class="text-capitalize">Acesso: {{ usuario.role }}</span>
                         </div>
                         <div class="profile-tag" *ngIf="usuario.role === 'aluno'">
-                            <i class="bi bi-building"></i>
+                            <svg app-icone nome="building"></svg>
                             <span>{{ alunoConfig.escola }}</span>
                         </div>
                     </div>

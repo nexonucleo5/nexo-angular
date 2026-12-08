@@ -36,13 +36,17 @@
               }
             ],
             "styles": [
-              "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "node_modules/bootstrap-icons/font/bootstrap-icons.css",
+              "src/styles/bootstrap-enxuto.scss",
               "src/styles.scss",
               "node_modules/@fontsource-variable/bricolage-grotesque/index.css",
               "node_modules/@fontsource-variable/figtree/index.css",
               "src/styles/nexo-tokens.scss"
-            ]
+            ],
+            "stylePreprocessorOptions": {
+              "sass": {
+                "silenceDeprecations": ["import", "global-builtin", "color-functions", "if-function"]
+              }
+            }
           },
           "configurations": {
             "production": {

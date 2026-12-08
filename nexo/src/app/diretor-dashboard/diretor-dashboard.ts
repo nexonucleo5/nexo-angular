@@ -7,6 +7,7 @@ import { GestaoDiretorService } from '../api/gestao-diretor.service';
 import { ConfiguracaoDiretorService } from '../configuracao-diretor/configuracao-diretor.service';
 import { AlunoRiscoDTO, DesempenhoDTO, ProfessorMonitorDTO } from '../core/api.models';
 import { resolverFoto } from '../core/avatar';
+import { Icone } from '../icone/icone';
 
 interface MetricView {
   label: string;
@@ -35,7 +36,7 @@ interface AlertaView {
 @Component({
   selector: 'app-dashboard-diretor',
   standalone: true,
-  imports: [CommonModule, RouterLink, BaseChartDirective],
+  imports: [CommonModule, RouterLink, BaseChartDirective, Icone],
   providers: [provideCharts(withDefaultRegisterables())],
   templateUrl: './diretor-dashboard.html',
   styleUrl: './diretor-dashboard.scss',
@@ -62,10 +63,10 @@ export class DashboardDiretor {
     const emRiscoAlto = classificados.filter((a) => a.risco === 'ALTO').length;
     const taxaEvasao = total ? Math.round((emRiscoAlto / total) * 1000) / 10 : 0;
     return [
-      { label: 'Total de Alunos', value: `${d.totalAlunos}`, icon: 'bi-people-fill', color: 'blue' },
-      { label: 'Taxa de Evasão (risco alto)', value: `${taxaEvasao}%`, icon: 'bi-person-x-fill', color: 'red' },
-      { label: 'Engajamento Médio', value: `${d.engajamentoMedio}%`, icon: 'bi-bullseye', color: 'green' },
-      { label: 'Desempenho Geral', value: `${d.mediaGeral}`, icon: 'bi-graph-up-arrow', color: 'purple' },
+      { label: 'Total de Alunos', value: `${d.totalAlunos}`, icon: 'users', color: 'blue' },
+      { label: 'Taxa de Evasão (risco alto)', value: `${taxaEvasao}%`, icon: 'user', color: 'red' },
+      { label: 'Engajamento Médio', value: `${d.engajamentoMedio}%`, icon: 'target', color: 'green' },
+      { label: 'Desempenho Geral', value: `${d.mediaGeral}`, icon: 'trend', color: 'purple' },
     ];
   });
 

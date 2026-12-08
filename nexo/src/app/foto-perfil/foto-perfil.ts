@@ -2,6 +2,7 @@ import { Component, ElementRef, OnDestroy, computed, inject, input, output, sign
 import { CommonModule } from '@angular/common';
 import { UsuariosService } from '../api/usuarios.service';
 import { AVATAR_PADRAO, resolverFoto } from '../core/avatar';
+import { Icone } from '../icone/icone';
 
 /** Lado da imagem final enviada ao servidor; quadrada, o bastante para telas retina. */
 const LADO_FINAL = 320;
@@ -16,7 +17,7 @@ const QUALIDADE_JPEG = 0.85;
 @Component({
   selector: 'app-foto-perfil',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, Icone],
   templateUrl: './foto-perfil.html',
   styleUrl: './foto-perfil.scss',
 })

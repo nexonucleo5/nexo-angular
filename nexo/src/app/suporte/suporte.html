@@ -44,11 +44,7 @@
       <div class="d-flex flex-column gap-2 mb-4">
         @for (c of canais; track c.titulo) {
           <div class="canal-card d-flex align-items-start gap-3 p-3">
-            @switch (c.icone) {
-              @case ('bi-envelope') { <svg class="ic canal-icone" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-mail"></use></svg> }
-              @case ('bi-headset') { <svg class="ic canal-icone" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-help"></use></svg> }
-              @default { <i class="bi {{ c.icone }} canal-icone"></i> }
-            }
+            <svg app-icone [nome]="c.icone" class="canal-icone"></svg>
             <div>
               <h3 class="h6 fw-bold text-main mb-1">{{ c.titulo }}</h3>
               <p class="canal-detalhe mb-1">{{ c.detalhe }}</p>

@@ -1,6 +1,6 @@
 import { Component, DestroyRef, computed, effect, inject, input } from '@angular/core';
-import { NgClass } from '@angular/common';
 import { LeituraVozService } from '../core/leitura-voz.service';
+import { Icone } from '../icone/icone';
 
 let proximoId = 0;
 
@@ -14,7 +14,7 @@ let proximoId = 0;
 @Component({
   selector: 'app-botao-ouvir',
   standalone: true,
-  imports: [NgClass],
+  imports: [Icone],
   templateUrl: './botao-ouvir.html',
   styleUrl: './botao-ouvir.scss',
 })

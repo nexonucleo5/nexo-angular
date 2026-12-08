@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DesafioDTO, DesafiosService } from '../api/desafios.service';
+import { Icone } from '../icone/icone';
 
 interface DesafioView {
   id: number;
@@ -27,7 +28,7 @@ const STATUS_MAP: Record<string, 'aberto' | 'progresso' | 'concluido'> = {
 @Component({
   selector: 'app-desafios',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, Icone],
   templateUrl: './desafios.html',
   styleUrl: './desafios.scss',
 })
@@ -51,9 +52,9 @@ export class Desafios {
   private readonly desafios = signal<DesafioView[]>([]);
 
   readonly stats = signal([
-    { label: 'Desafios Concluídos', value: '0', icon: 'bi-trophy', color: 'orange' },
-    { label: 'Taxa de Sucesso', value: '0%', icon: 'bi-bullseye', color: 'green' },
-    { label: 'Sequência Atual', value: '0 dias', icon: 'bi-fire', color: 'red' },
+    { label: 'Desafios Concluídos', value: '0', icon: 'trophy', color: 'orange' },
+    { label: 'Taxa de Sucesso', value: '0%', icon: 'target', color: 'green' },
+    { label: 'Sequência Atual', value: '0 dias', icon: 'flame', color: 'red' },
   ]);
 
   readonly materias = computed(() => [
@@ -108,9 +109,9 @@ export class Desafios {
       next: (resp) => {
         this.desafios.set(resp.desafios.map((d) => this.paraView(d)));
         this.stats.set([
-          { label: 'Desafios Concluídos', value: `${resp.stats.concluidos}`, icon: 'bi-trophy', color: 'orange' },
-          { label: 'Taxa de Sucesso', value: `${resp.stats.taxaSucesso}%`, icon: 'bi-bullseye', color: 'green' },
-          { label: 'Sequência Atual', value: `${resp.stats.sequenciaDias} dias`, icon: 'bi-fire', color: 'red' },
+          { label: 'Desafios Concluídos', value: `${resp.stats.concluidos}`, icon: 'trophy', color: 'orange' },
+          { label: 'Taxa de Sucesso', value: `${resp.stats.taxaSucesso}%`, icon: 'target', color: 'green' },
+          { label: 'Sequência Atual', value: `${resp.stats.sequenciaDias} dias`, icon: 'flame', color: 'red' },
         ]);
         this.carregando.set(false);
       },

@@ -5,6 +5,7 @@ import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2
 import { ChartConfiguration, ChartOptions } from 'chart.js';
 import { GestaoDiretorService } from '../api/gestao-diretor.service';
 import { DesempenhoDTO } from '../core/api.models';
+import { Icone } from '../icone/icone';
 
 interface StatRelatorio {
   label: string;
@@ -29,7 +30,7 @@ interface Gargalo {
 @Component({
   selector: 'app-relatorios-diretor',
   standalone: true,
-  imports: [CommonModule, FormsModule, BaseChartDirective],
+  imports: [CommonModule, FormsModule, BaseChartDirective, Icone],
   providers: [provideCharts(withDefaultRegisterables())],
   templateUrl: './relatorios-diretor.html',
   styleUrl: './relatorios-diretor.scss',
@@ -51,10 +52,10 @@ export class RelatoriosDiretor {
     const d = this.desempenho();
     if (!d) return [];
     return [
-      { label: 'Taxa de Aprovação', value: `${d.taxaAprovacao}%`, icon: 'bi-graph-up', color: 'green' },
-      { label: 'Média Geral', value: `${d.mediaGeral}`, icon: 'bi-star', color: 'orange' },
-      { label: 'Frequência Média', value: `${d.frequenciaMedia}%`, icon: 'bi-calendar-check', color: 'blue' },
-      { label: 'Engajamento Médio', value: `${d.engajamentoMedio}%`, icon: 'bi-activity', color: 'purple' },
+      { label: 'Taxa de Aprovação', value: `${d.taxaAprovacao}%`, icon: 'trend', color: 'green' },
+      { label: 'Média Geral', value: `${d.mediaGeral}`, icon: 'star', color: 'orange' },
+      { label: 'Frequência Média', value: `${d.frequenciaMedia}%`, icon: 'calendar', color: 'blue' },
+      { label: 'Engajamento Médio', value: `${d.engajamentoMedio}%`, icon: 'pulse', color: 'purple' },
     ];
   });
 

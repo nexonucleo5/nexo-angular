@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
+import { Icone } from '../icone/icone';
 
 /** O que cada perfil pode fazer — a mesma matriz que o backend aplica por rota. */
 interface Permissao {
@@ -14,7 +15,7 @@ interface Permissao {
 @Component({
   selector: 'app-sobre',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, Icone],
   templateUrl: './sobre.html',
   styleUrl: './sobre.scss',
 })
@@ -33,7 +34,7 @@ export class Sobre {
   readonly permissoes: ReadonlyArray<Permissao> = [
     {
       perfil: 'Aluno',
-      icone: 'bi-mortarboard',
+      icone: 'cap',
       cor: 'blue-gradient',
       faz: [
         'Vê apenas as matérias da própria etapa de ensino',
@@ -44,7 +45,7 @@ export class Sobre {
     },
     {
       perfil: 'Professor',
-      icone: 'bi-easel',
+      icone: 'easel',
       cor: 'green',
       faz: [
         'Atua somente nas turmas que leciona',
@@ -56,7 +57,7 @@ export class Sobre {
     },
     {
       perfil: 'Administrador',
-      icone: 'bi-shield-lock',
+      icone: 'shield',
       cor: 'orange',
       faz: [
         'Cria contas de acesso e as ativa ou desativa',
@@ -68,7 +69,7 @@ export class Sobre {
     },
     {
       perfil: 'Diretor',
-      icone: 'bi-buildings',
+      icone: 'buildings',
       cor: 'purple-gradient',
       faz: [
         'Enxerga a escola inteira, sem restrição de turma ou matéria',
@@ -80,28 +81,28 @@ export class Sobre {
 
   readonly recursos: ReadonlyArray<{ icone: string; titulo: string; texto: string }> = [
     {
-      icone: 'bi-shield-lock',
+      icone: 'shield',
       titulo: 'Acesso por perfil',
       texto:
         'Cada papel enxerga só o que lhe cabe, e a regra é aplicada no servidor — ' +
         'não apenas escondendo botões na tela.',
     },
     {
-      icone: 'bi-clock-history',
+      icone: 'clock',
       titulo: 'Auditoria',
       texto:
         'Login, alteração de nota, mudança de matrícula e emissão de documento ' +
         'ficam registrados com autor, data e detalhe.',
     },
     {
-      icone: 'bi-geo-alt',
+      icone: 'pin',
       titulo: 'Endereço por CEP',
       texto:
         'O cadastro preenche o endereço a partir do CEP, consultando BrasilAPI ' +
         'com ViaCEP de reserva.',
     },
     {
-      icone: 'bi-file-earmark-pdf',
+      icone: 'file',
       titulo: 'Documentos oficiais',
       texto:
         'Declaração de matrícula e relatórios de desempenho saem em PDF e ' +

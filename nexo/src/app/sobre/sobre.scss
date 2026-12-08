@@ -47,11 +47,13 @@
     color: var(--text-soft);
     &:last-child { margin-bottom: 0; }
     &::before {
-      content: '\F26E'; /* bi-check2 */
-      font-family: 'bootstrap-icons';
-      position: absolute; left: 0; top: 0;
-      color: #06d25e;
-      font-size: 13px;
+      content: '';
+      position: absolute; left: 0; top: 4px;
+      width: 14px; height: 14px;
+      background-color: #06d25e;
+      /* Marca de verificação do Sprite (ic-check), como máscara para manter a cor. */
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
     }
   }
 }

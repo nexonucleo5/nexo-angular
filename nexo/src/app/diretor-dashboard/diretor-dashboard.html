@@ -18,13 +18,7 @@
       <div class="metric-card">
         <div class="d-flex justify-content-between align-items-start mb-4">
           <div class="icon-square" [ngClass]="m.color">
-            @switch (m.icon) {
-              @case ('bi-bullseye') { <svg class="ic fs-4" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-target"></use></svg> }
-              @case ('bi-graph-up-arrow') { <svg class="ic fs-4" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-trend"></use></svg> }
-              @case ('bi-people-fill') { <svg class="ic fs-4" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-users"></use></svg> }
-              @case ('bi-person-x-fill') { <svg class="ic fs-4" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-user"></use></svg> }
-              @default { <i [class]="'bi ' + m.icon + ' fs-4'"></i> }
-            }
+            <svg app-icone [nome]="m.icon" class="fs-4"></svg>
           </div>
         </div>
         <p class="text-soft small mb-1 fw-semibold">{{m.label}}</p>

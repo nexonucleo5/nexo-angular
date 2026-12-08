@@ -5,6 +5,7 @@ import { TurmasService } from '../api/turmas.service';
 import { PresencaAluno, TurmaDTO } from '../core/api.models';
 import { exportarCsv } from '../core/csv.util';
 import { AVATAR_PADRAO } from '../core/avatar';
+import { Icone } from '../icone/icone';
 
 interface AlunoFreqView {
   alunoId: number;
@@ -24,7 +25,7 @@ interface HistoricoView {
 @Component({
   selector: 'app-diario-classe-professor',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, Icone],
   templateUrl: './diario-classe-professor.html',
   styleUrl: './diario-classe-professor.scss',
 })

@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService, RoleCliente } from '../services/auth.service';
+import { Icone } from '../icone/icone';
 
 interface Duvida {
   pergunta: string;
@@ -13,7 +14,7 @@ interface Duvida {
 @Component({
   selector: 'app-suporte',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, Icone],
   templateUrl: './suporte.html',
   styleUrl: './suporte.scss',
 })
@@ -105,19 +106,19 @@ export class Suporte {
 
   readonly canais = [
     {
-      icone: 'bi-envelope',
+      icone: 'mail',
       titulo: 'Administração',
       detalhe: 'admin@nexo.escola.com',
       texto: 'Contas de acesso e catálogo de conteúdo',
     },
     {
-      icone: 'bi-headset',
+      icone: 'help',
       titulo: 'Suporte técnico',
       detalhe: 'suporte@nexo.escola.com',
       texto: 'Acesso, senha e erros do sistema',
     },
     {
-      icone: 'bi-telephone',
+      icone: 'phone',
       titulo: 'Telefone da escola',
       detalhe: '(11) 4002-8922',
       texto: 'Seg. a sex., das 8h às 17h',

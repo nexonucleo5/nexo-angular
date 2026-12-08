@@ -14,13 +14,7 @@
             <h2 class="fw-bold mb-0 text-main">{{ stat.value }}</h2>
           </div>
           <div class="icon-square" [ngClass]="stat.color">
-            @switch (stat.icon) {
-              @case ('bi-check2-circle') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-check"></use></svg> }
-              @case ('bi-clock-history') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-clock"></use></svg> }
-              @case ('bi-graph-up') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-trend"></use></svg> }
-              @case ('bi-journal-text') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-book"></use></svg> }
-              @default { <i [class]="'bi ' + stat.icon"></i> }
-            }
+            <svg app-icone [nome]="stat.icon"></svg>
           </div>
         </div>
       </div>

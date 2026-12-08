@@ -45,7 +45,7 @@ export class SecaoAlunoNotificacoes {
   selector: 'app-secao-aluno-gamificacao',
   imports: [SecaoCard, ConfigSwitch],
   template: `
-    <app-secao-card titulo="Gamificação" iconeBi="controller" cor="pink-text">
+    <app-secao-card titulo="Gamificação" icone="gamepad" cor="pink-text">
       @for (i of itens; track i.chave) {
         <app-config-switch [titulo]="i.titulo" [descricao]="i.descricao"
           [marcado]="valores()[i.chave]" (alterou)="mudar(i.chave, $event)" />
@@ -98,7 +98,7 @@ export class SecaoAlunoEstudos {
   imports: [SecaoCard, ConfigSwitch],
   styles: `.velocidade-voz { width: auto; min-width: 120px; flex-shrink: 0; }`,
   template: `
-    <app-secao-card titulo="Acessibilidade" iconeBi="universal-access" cor="teal-text">
+    <app-secao-card titulo="Acessibilidade" icone="access" cor="teal-text">
       <app-config-switch titulo="Fonte ampliada" descricao="Aumenta o tamanho do texto em toda a plataforma"
         [marcado]="valores().fonteAmpliada" (alterou)="mudar('fonteAmpliada', $event)" />
       <app-config-switch titulo="Alto contraste" descricao="Reforça o contraste de textos e bordas"

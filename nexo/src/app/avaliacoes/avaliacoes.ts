@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { AvaliacoesService } from '../api/avaliacoes.service';
 import { TurmasService } from '../api/turmas.service';
 import { AvaliacaoDTO, QuestaoDTO, StatusAvaliacao, TurmaDTO } from '../core/api.models';
+import { Icone } from '../icone/icone';
 
 interface AvaliacaoView {
   titulo: string;
@@ -51,7 +52,7 @@ const STATUS_CLASSE: Record<StatusAvaliacao, string> = {
 @Component({
   selector: 'app-avaliacoes',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, Icone],
   templateUrl: './avaliacoes.html',
   styleUrl: './avaliacoes.scss',
 })
@@ -99,10 +100,10 @@ export class Avaliacoes {
     const pendentes = lista.reduce((s, a) => s + Math.max(0, a.total - a.corrigidas), 0);
     const concluidas = lista.filter((a) => a.status === 'Concluída').length;
     return [
-      { label: 'Avaliações Ativas', value: `${ativas}`, icon: 'bi-journal-text', color: 'blue' },
-      { label: 'Pendentes de Correção', value: `${pendentes}`, icon: 'bi-clock-history', color: 'orange' },
-      { label: 'Concluídas', value: `${concluidas}`, icon: 'bi-check2-circle', color: 'green' },
-      { label: 'Total de Avaliações', value: `${lista.length}`, icon: 'bi-graph-up', color: 'blue' },
+      { label: 'Avaliações Ativas', value: `${ativas}`, icon: 'book', color: 'blue' },
+      { label: 'Pendentes de Correção', value: `${pendentes}`, icon: 'clock', color: 'orange' },
+      { label: 'Concluídas', value: `${concluidas}`, icon: 'check', color: 'green' },
+      { label: 'Total de Avaliações', value: `${lista.length}`, icon: 'trend', color: 'blue' },
     ];
   });
 

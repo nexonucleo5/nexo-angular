@@ -49,13 +49,7 @@
       <div class="kpi-card shadow-sm">
         <div class="d-flex justify-content-between w-100 align-items-start">
           <div class="icon-circle" [ngClass]="item.color">
-            @switch (item.icon) {
-              @case ('bi-activity') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-pulse"></use></svg> }
-              @case ('bi-calendar-check') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-calendar"></use></svg> }
-              @case ('bi-graph-up') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-trend"></use></svg> }
-              @case ('bi-star') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-star"></use></svg> }
-              @default { <i class="bi" [ngClass]="item.icon"></i> }
-            }
+            <svg app-icone [nome]="item.icon"></svg>
           </div>
         </div>
         <div class="mt-3">

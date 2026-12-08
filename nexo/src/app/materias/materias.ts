@@ -5,13 +5,14 @@ import { RouterLink } from '@angular/router';
 import { AlunoDashboardService } from '../api/aluno-dashboard.service';
 import { MateriaProgressoDTO } from '../core/api.models';
 import { Subject, SUBJECTS } from './materias.data';
+import { Icone } from '../icone/icone';
 
 /** Filtros que a tela oferece — por progresso, que é o que o aluno usa para decidir. */
 type FiltroProgresso = 'todas' | 'em-andamento' | 'nao-iniciadas' | 'concluidas';
 
 @Component({
   selector: 'app-materias',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, Icone],
   standalone: true,
   templateUrl: './materias.html',
   styleUrls: ['./materias.scss'],
@@ -118,7 +119,7 @@ export class Materias {
       progress: m.percentual,
       completedLessons: m.conteudosConcluidos,
       totalLessons: m.totalConteudos,
-      iconClass: local?.iconClass ?? 'bi-journal-text',
+      iconClass: local?.iconClass ?? 'book',
       iconText: local?.iconText,
       colorClass: local?.colorClass ?? 'subj-blue',
       topics: local?.topics ?? [],

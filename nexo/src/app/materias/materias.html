@@ -73,17 +73,7 @@
                             <div [class]="'subject-icon d-flex align-items-center justify-content-center rounded-4 ' + subject.colorClass"
                                  style="width: 70px; height: 70px; color: #fff;">
                                 @if (subject.iconClass) {
-                                @switch (subject.iconClass) {
-                                  @case ('bi-heart-pulse') { <svg class="ic fs-2" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-pulse"></use></svg> }
-                                  @case ('bi-calculator') { <svg class="ic fs-2" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-calc"></use></svg> }
-                                  @case ('bi-book') { <svg class="ic fs-2" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-book"></use></svg> }
-                                  @case ('bi-hourglass-split') { <svg class="ic fs-2" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-hourglass"></use></svg> }
-                                  @case ('bi-globe-americas') { <svg class="ic fs-2" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-globe"></use></svg> }
-                                  @case ('bi-lightning-charge') { <svg class="ic fs-2" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-bolt"></use></svg> }
-                                  @case ('bi-palette') { <svg class="ic fs-2" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-palette"></use></svg> }
-                                  @case ('bi-journal-text') { <svg class="ic fs-2" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-book"></use></svg> }
-                                  @default { <i [class]="'bi ' + subject.iconClass + ' fs-2'"></i> }
-                                }
+                                <svg app-icone [nome]="subject.iconClass" class="fs-2"></svg>
                                 }
                                 <span *ngIf="subject.iconText" class="fw-bold">{{subject.iconText}}</span>
                             </div>

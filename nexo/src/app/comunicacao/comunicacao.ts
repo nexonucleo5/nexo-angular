@@ -7,6 +7,7 @@ import { TurmasService } from '../api/turmas.service';
 import { AlunosService } from '../api/alunos.service';
 import { AvisoDTO, DuvidaDTO, NotaDTO } from '../core/api.models';
 import { AVATAR_PADRAO } from '../core/avatar';
+import { Icone } from '../icone/icone';
 
 interface AvisoView {
   titulo: string;
@@ -48,7 +49,7 @@ interface ObservacaoView {
 @Component({
   selector: 'app-comunicacao',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, Icone],
   templateUrl: './comunicacao.html',
   styleUrl: './comunicacao.scss',
 })
@@ -93,9 +94,9 @@ export class Comunicacao implements OnInit {
   );
 
   readonly stats = computed(() => [
-    { label: 'Dúvidas Não Respondidas', value: `${this.duvidas().filter((d) => d.status === 'Pendente').length}`, icon: 'bi-question-circle', color: 'red' },
-    { label: 'Avisos Publicados', value: `${this.avisos().length}`, icon: 'bi-megaphone', color: 'green' },
-    { label: 'Dúvidas Respondidas', value: `${this.duvidas().filter((d) => d.status === 'Respondida').length}`, icon: 'bi-check-circle', color: 'green' },
+    { label: 'Dúvidas Não Respondidas', value: `${this.duvidas().filter((d) => d.status === 'Pendente').length}`, icon: 'help', color: 'red' },
+    { label: 'Avisos Publicados', value: `${this.avisos().length}`, icon: 'megaphone', color: 'green' },
+    { label: 'Dúvidas Respondidas', value: `${this.duvidas().filter((d) => d.status === 'Respondida').length}`, icon: 'check', color: 'green' },
   ]);
 
   readonly mediaGeralAluno = computed(() => {

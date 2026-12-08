@@ -56,12 +56,7 @@
       <div class="kpi-card p-4 rounded-4 h-100 d-flex flex-column justify-content-between">
         <div class="d-flex justify-content-between align-items-start mb-4">
           <div class="icon-wrapper" [ngClass]="[kpi.iconeBgClasse, kpi.iconeCorClasse]">
-            @switch (kpi.icone) {
-                @case ('bi-check-lg') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-check"></use></svg> }
-                @case ('bi-exclamation-triangle') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-alert"></use></svg> }
-                @case ('bi-people') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-users"></use></svg> }
-                @default { <i class="bi" [ngClass]="kpi.icone"></i> }
-              }
+            <svg app-icone [nome]="kpi.icone"></svg>
           </div>
         </div>
         <div>

@@ -20,13 +20,7 @@
         <div class="summary-card">
           <div class="summary-card-top mb-0">
             <div class="summary-icon" [ngClass]="kpi.cor + '-summary'">
-              @switch (kpi.icone) {
-                @case ('bi-clipboard-check') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-file"></use></svg> }
-                @case ('bi-mortarboard-fill') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-cap"></use></svg> }
-                @case ('bi-pencil-square') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-pencil"></use></svg> }
-                @case ('bi-people-fill') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-users"></use></svg> }
-                @default { <i class="bi" [ngClass]="kpi.icone"></i> }
-              }
+              <svg app-icone [nome]="kpi.icone"></svg>
             </div>
             <div>
               <p class="summary-title">{{ kpi.label }}</p>
@@ -105,7 +99,7 @@
           }
         } @else {
           <div class="estado-vazio">
-            <i class="bi bi-emoji-smile"></i>
+            <svg app-icone nome="smile"></svg>
             Nenhum aluno em situação de atenção.
           </div>
         }

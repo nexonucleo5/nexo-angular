@@ -6,11 +6,12 @@ import { AuthService } from '../services/auth.service';
 import { UsuariosService } from '../api/usuarios.service';
 import { BLOCOS_POR_PERFIL } from './perfil-blocos';
 import { FotoPerfil } from '../foto-perfil/foto-perfil';
+import { Icone } from '../icone/icone';
 
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [CommonModule, NgComponentOutlet, FormsModule, FotoPerfil],
+  imports: [CommonModule, NgComponentOutlet, FormsModule, FotoPerfil, Icone],
   templateUrl: './perfil.html',
   styleUrl: './perfil.scss',
 })

@@ -13,12 +13,7 @@
             <h2 class="fw-bold mb-0 text-main">{{stat.value}}</h2>
           </div>
           <div class="icon-square" [ngClass]="stat.color">
-            @switch (stat.icon) {
-              @case ('bi-bullseye') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-target"></use></svg> }
-              @case ('bi-fire') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-flame"></use></svg> }
-              @case ('bi-trophy') { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-trophy"></use></svg> }
-              @default { <i [class]="'bi ' + stat.icon"></i> }
-            }
+            <svg app-icone [nome]="stat.icon"></svg>
           </div>
         </div>
       </div>

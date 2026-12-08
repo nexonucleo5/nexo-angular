@@ -4,6 +4,7 @@ import { forkJoin } from 'rxjs';
 import { GestaoDiretorService } from '../api/gestao-diretor.service';
 import { DesempenhoDTO, ProfessorMonitorDTO } from '../core/api.models';
 import { resolverFoto } from '../core/avatar';
+import { Icone } from '../icone/icone';
 
 /**
  * Corpo da tela de perfil quando o usuário logado é diretor.
@@ -13,7 +14,7 @@ import { resolverFoto } from '../core/avatar';
 @Component({
   selector: 'app-perfil-diretor',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, Icone],
   templateUrl: './perfil-diretor.html',
   styleUrl: './perfil-diretor.scss',
 })
@@ -32,10 +33,10 @@ export class PerfilDiretor {
     const d = this.desempenho();
     if (!d) return [];
     return [
-      { valor: `${d.totalAlunos}`, label: 'Alunos na Rede', icone: 'bi-mortarboard-fill', cor: 'purple' },
-      { valor: `${d.taxaAprovacao}%`, label: 'Taxa de Aprovação', icone: 'bi-graph-up', cor: 'green' },
-      { valor: `${d.mediaGeral}`, label: 'Média Geral', icone: 'bi-star-fill', cor: 'gold' },
-      { valor: `${d.frequenciaMedia}%`, label: 'Frequência Média', icone: 'bi-calendar-check', cor: 'blue' },
+      { valor: `${d.totalAlunos}`, label: 'Alunos na Rede', icone: 'cap', cor: 'purple' },
+      { valor: `${d.taxaAprovacao}%`, label: 'Taxa de Aprovação', icone: 'trend', cor: 'green' },
+      { valor: `${d.mediaGeral}`, label: 'Média Geral', icone: 'star', cor: 'gold' },
+      { valor: `${d.frequenciaMedia}%`, label: 'Frequência Média', icone: 'calendar', cor: 'blue' },
     ];
   });
 

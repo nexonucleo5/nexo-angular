@@ -6,7 +6,7 @@
       <video #video class="camera-video" playsinline muted></video>
       <div class="camera-acoes">
         <button type="button" class="btn-foto principal" (click)="capturar()" [disabled]="enviando()">
-          <i class="bi bi-camera-fill me-2"></i>Capturar
+          <svg app-icone nome="camera" class="me-2"></svg>Capturar
         </button>
         <button type="button" class="btn-foto" (click)="fecharCamera()">Cancelar</button>
       </div>
@@ -22,10 +22,10 @@
 
       <div class="d-flex flex-column gap-2">
         <button type="button" class="btn-foto principal" (click)="abrirCamera()" [disabled]="enviando()">
-          <i class="bi bi-camera-fill me-2"></i>Tirar foto agora
+          <svg app-icone nome="camera" class="me-2"></svg>Tirar foto agora
         </button>
         <button type="button" class="btn-foto" (click)="abrirGaleria()" [disabled]="enviando()">
-          <i class="bi bi-images me-2"></i>Escolher da galeria
+          <svg app-icone nome="images" class="me-2"></svg>Escolher da galeria
         </button>
         @if (temFoto()) {
           <button type="button" class="btn-foto remover" (click)="remover()" [disabled]="enviando()">

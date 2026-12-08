@@ -31,3 +31,16 @@ describe('fontes: o tema tem um dono só', () => {
     ]);
   });
 });
+describe('fontes: ícones só pelo Sprite', () => {
+  it('nenhum i-* em src/app fora do mapa e do resolvedor de ícones', () => {
+    expect(quemCita(/\bbi-[a-z]/).filter((f) => !f.startsWith('icone/'))).toEqual([]);
+  });
+  it('nenhum <i class="bi"> nos templates', () => {
+    expect(quemCita(/<i [^>]*class="[^"]*\bbi\b/)).toEqual([]);
+  });
+  it('styles.scss e os SCSS dos componentes não usam i-* nem a fonte bootstrap-icons', () => {
+    const scss = arquivos(join(process.cwd(), 'src')).filter((f) => f.endsWith('.scss'));
+    const citam = scss.filter((f) => /\bbi-[a-z]|bootstrap-icons/.test(readFileSync(f, 'utf8')));
+    expect(citam).toEqual([]);
+  });
+});

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ProfessorDashboardService } from '../api/professor-dashboard.service';
 import { ProfessorDashboardDTO } from '../core/api.models';
 import { resolverFoto } from '../core/avatar';
+import { Icone } from '../icone/icone';
 
 /**
  * Corpo da tela de perfil quando o usuário logado é professor.
@@ -12,7 +13,7 @@ import { resolverFoto } from '../core/avatar';
 @Component({
   selector: 'app-perfil-professor',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, Icone],
   templateUrl: './perfil-professor.html',
   styleUrl: './perfil-professor.scss',
 })
@@ -31,10 +32,10 @@ export class PerfilProfessor {
     const d = this.dados();
     if (!d) return [];
     return [
-      { valor: `${d.turmasAtivas}`, label: 'Turmas Ativas', icone: 'bi-people-fill', cor: 'purple' },
-      { valor: `${d.totalAlunos}`, label: 'Alunos', icone: 'bi-mortarboard-fill', cor: 'blue' },
-      { valor: `${d.correcoesPendentes}`, label: 'Correções Pendentes', icone: 'bi-pencil-square', cor: 'orange' },
-      { valor: `${d.avaliacoesMes}`, label: 'Avaliações no Mês', icone: 'bi-clipboard-check', cor: 'green' },
+      { valor: `${d.turmasAtivas}`, label: 'Turmas Ativas', icone: 'users', cor: 'purple' },
+      { valor: `${d.totalAlunos}`, label: 'Alunos', icone: 'cap', cor: 'blue' },
+      { valor: `${d.correcoesPendentes}`, label: 'Correções Pendentes', icone: 'pencil', cor: 'orange' },
+      { valor: `${d.avaliacoesMes}`, label: 'Avaliações no Mês', icone: 'file', cor: 'green' },
     ];
   });
 
