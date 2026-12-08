@@ -1,0 +1,31 @@
+<section class="page-content">
+  <div class="mb-4">
+    <h1 class="page-title fw-bold">Meu progresso</h1>
+    <p class="text-soft m-0">Quanto você já estudou em cada matéria</p>
+  </div>
+  @if (carregando()) {
+    <p class="text-soft">Carregando seu progresso…</p>
+  } @else if (erro()) {
+    <div class="d-flex align-items-center gap-3">
+      <p class="text-soft mb-0">Não foi possível carregar seu progresso.</p>
+      <button class="btn btn-dark-custom" (click)="carregar()">Tentar novamente</button>
+    </div>
+  } @else {
+    <p class="text-soft">Progresso geral: <strong class="text-main">{{ progressoGeral() }}%</strong></p>
+    <div class="main-card p-4">
+      @for (m of materias(); track m.id) {
+        <div class="linha-progresso mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2 gap-3">
+            <a [routerLink]="['/disciplina', m.id]" class="text-main fw-bold">{{ m.nome }}</a>
+            <small class="text-soft">{{ m.conteudosConcluidos }} de {{ m.totalConteudos }} conteúdos</small>
+          </div>
+          <div class="trilha" role="progressbar" [attr.aria-valuenow]="m.percentual" aria-valuemin="0" aria-valuemax="100">
+            <div class="barra" [style.width.%]="m.percentual"></div>
+          </div>
+        </div>
+      } @empty {
+        <p class="text-soft text-center py-3 mb-0">Nenhuma matéria disponível para a sua etapa.</p>
+      }
+    </div>
+  }
+</section>

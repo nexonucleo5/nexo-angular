@@ -68,6 +68,33 @@ class DivisaoTelasAutorizacaoTest extends TesteApiBase {
     }
 
     @Test
+    @DisplayName("matérias do aluno: professor, diretor e admin levam 403; aluno passa")
+    void materiasDoAluno() throws Exception {
+        for (String perfil : new String[]{"professor", "diretor", "admin"}) {
+            mvc.perform(get("/api/aluno/materias").header(HttpHeaders.AUTHORIZATION, bearer(perfil)))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(get("/api/aluno/materias").header(HttpHeaders.AUTHORIZATION, bearer("aluno")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("inscrições: aluno e professor levam 403 na lista e no detalhe; diretor e admin passam na lista")
+    void inscricoes() throws Exception {
+        for (String perfil : new String[]{"aluno", "professor"}) {
+            String token = bearer(perfil);
+            mvc.perform(get("/api/inscricoes").header(HttpHeaders.AUTHORIZATION, token))
+                    .andExpect(status().isForbidden());
+            mvc.perform(get("/api/inscricoes/1").header(HttpHeaders.AUTHORIZATION, token))
+                    .andExpect(status().isForbidden());
+        }
+        for (String perfil : new String[]{"diretor", "admin"}) {
+            mvc.perform(get("/api/inscricoes").header(HttpHeaders.AUTHORIZATION, bearer(perfil)))
+                    .andExpect(status().isOk());
+        }
+    }
+
+    @Test
     @DisplayName("diário de classe: conteúdo só para professor; chamada fechada ao aluno")
     void diarioDeClasse() throws Exception {
         String conteudo = "{\"titulo\":\"t\",\"descricao\":\"d\",\"observacoes\":\"\",\"data\":\"2026-12-01\"}";

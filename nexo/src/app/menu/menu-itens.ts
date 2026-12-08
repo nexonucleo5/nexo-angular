@@ -15,6 +15,7 @@ export const ITENS_DO_MENU: Record<RoleCliente, readonly ItemMenu[]> = {
   aluno: [
     { rota: '/materias', rotulo: 'Matérias', icone: 'book' },
     { rota: '/desafios', rotulo: 'Desafios', icone: 'target' },
+    { rota: '/meu-progresso', rotulo: 'Meu progresso', icone: 'bars' },
     { rota: '/dashboards', rotulo: 'Dashboard', icone: 'grid' },
     { rota: '/meus-niveis-notas', rotulo: 'Meus Níveis e Notas', icone: 'trend' },
     { rota: '/mensagens', rotulo: 'Chat', icone: 'chat' },

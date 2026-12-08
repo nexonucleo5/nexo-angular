@@ -40,6 +40,10 @@
           </div>
         } @else {
 
+        @if (progressoGeral() !== null) {
+        <p class="text-soft mb-4">Progresso geral nas matérias: <strong class="text-main">{{ progressoGeral() }}%</strong>
+            · <a routerLink="/meu-progresso">Ver meu progresso</a></p>
+        }
         <section class="profile-summary-section mb-4">
             <div class="row g-4">
                 <div class="col-md-6 col-xl-3">

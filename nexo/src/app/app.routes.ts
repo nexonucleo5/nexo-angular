@@ -79,6 +79,11 @@ export const routes: Routes = [
     loadComponent: () => import('./inscricoes-wrapper/inscricoes-wrapper').then((m) => m.InscricoesWrapper),
   },
   {
+    path: 'meu-progresso',
+    canActivate: [authGuard, roleGuard('aluno')],
+    loadComponent: () => import('./meu-progresso/meu-progresso').then((m) => m.MeuProgresso),
+  },
+  {
     path: 'disciplina/:id',
     canActivate: [authGuard, roleGuard('aluno')],
     loadComponent: () => import('./disciplina-detalhe/disciplina-detalhe').then((m) => m.DisciplinaDetalhe),

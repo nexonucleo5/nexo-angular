@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { DashboardDiretor } from '../diretor-dashboard/diretor-dashboard';
 import { DashboardProfessor } from '../dashboard-professor/dashboard-professor';
 import { AdminDashboard } from '../admin-dashboard/admin-dashboard';
@@ -14,7 +15,7 @@ const COR_PROGRESSO = ['blue-fill', 'green-fill', 'purple-fill', 'orange-fill'];
 @Component({
   selector: 'app-dashboards',
   standalone: true,
-  imports: [CommonModule, DashboardDiretor, DashboardProfessor, AdminDashboard],
+  imports: [CommonModule, RouterLink, DashboardDiretor, DashboardProfessor, AdminDashboard],
   templateUrl: './dashboards.html',
   styleUrl: './dashboards.scss',
 })
@@ -26,6 +27,8 @@ export class Dashboards {
   readonly carregando = signal(true);
   readonly erro = signal(false);
   private readonly dados = signal<AlunoDashboardDTO | null>(null);
+  /** Média do progresso nas matérias; null enquanto não chega ou se a chamada falhar (o resumo some, o painel segue). */
+  readonly progressoGeral = signal<number | null>(null);
 
   /**
    * O cartão de boas-vindas é desenhado antes de o painel chegar. Sem o nome da sessão
@@ -90,6 +93,13 @@ export class Dashboards {
   carregar(): void {
     this.carregando.set(true);
     this.erro.set(false);
+    this.alunoDashboard.materias().subscribe({
+      next: (lista) =>
+        this.progressoGeral.set(
+          lista.length ? Math.round(lista.reduce((s, m) => s + m.percentual, 0) / lista.length) : 0,
+        ),
+      error: () => this.progressoGeral.set(null),
+    });
     this.alunoDashboard.dashboard().subscribe({
       next: (d) => {
         this.dados.set(d);
