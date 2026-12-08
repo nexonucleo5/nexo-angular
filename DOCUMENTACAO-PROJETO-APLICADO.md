@@ -393,14 +393,71 @@ Medição "antes" da spec `nexo-mobile-desempenho` (SPEC-20), tarefa 1. Medida n
 
 | Perfil | Métrica | Meta | Antes (HEAD 6aa71f2) | Depois |
 |---|---|---|---|---|
-| Aluno | LCP (CDP) / CLS / Lighthouse Performance | menor que 2,5 s / menor que 0,1 / maior que 90 | 2,34 s / 0 / 90 | a medir |
-| Professor | idem | idem | 2,52 s / 0 / 89 | a medir |
-| Diretor | idem | idem | 2,21 s / 0 / 92 | a medir |
-| Administrador | idem | idem | 2,30 s / 0 / 89 | a medir |
-| Global | Bytes da primeira carga (aluno / professor / diretor / admin) | registrar | 396 / 300 / 302 / 295 KiB | a medir |
-| Global | Peso de `public/` e `src/assets/` | registrar | 87.801 e 1.723.774 bytes (reconferido) | a medir |
-| Global | Bundle inicial | registrar | 694,73 kB brutos, 134,71 kB estimados transferidos (css 342,77 kB bruto) | a medir |
+| Aluno | LCP (CDP) / CLS / Lighthouse Performance | menor que 2,5 s / menor que 0,1 / maior que 90 | 2,34 s / 0 / 90 | 2,78 s / 0 / 91 |
+| Professor | idem | idem | 2,52 s / 0 / 89 | 2,58 s / 0 / 90 |
+| Diretor | idem | idem | 2,21 s / 0 / 92 | 2,24 s / 0 / 91 |
+| Administrador | idem | idem | 2,30 s / 0 / 89 | 2,23 s / 0 / 92 |
+| Global | Bytes da primeira carga (aluno / professor / diretor / admin) | registrar | 396 / 300 / 302 / 295 KiB | 312 / 301 / 302 / 285 KiB |
+| Global | Peso de `public/` e `src/assets/` | registrar | 87.801 e 1.723.774 bytes (reconferido) | 149.301 e 1.731.925 bytes (28.598 no `dist`) |
+| Global | Bundle inicial | registrar | 694,73 kB brutos, 134,71 kB estimados transferidos (css 342,77 kB bruto) | 501,82 kB brutos, 118,26 kB estimados transferidos (css 143,03 kB bruto) |
 
 Observações: a duração de interação simulada (16 a 22 ms) é indicador auxiliar de INP e continua pendente de medição humana. O LCP do Lighthouse (2,78 a 3,42 s) usa a simulação dele e fica acima da meta no professor, no aluno e no administrador.
 
 **Pendências humanas.** Repetir em Android real; instalar o PWA e abrir offline; rodar Lighthouse remoto por `chrome://inspect`; medir INP no painel de desempenho; publicar deploy de teste e conferir o aviso de nova versão.
+
+### Medição "depois" (SPEC-20)
+Medida no HEAD `fe7e823` da branch `31` (blocos D, A e B e SPEC-16 a SPEC-19 aplicados), com o mesmo método do "antes" e os mesmos scripts (`medir.mjs`, `login.mjs`, `lh-todos`, `resumir`): build de produção servido em 127.0.0.1:4310 com proxy para o backend local, Chrome sem interface, 390x844 DPR 2, CPU 4x, rede 1,6 Mbps e 150 ms, três execuções (mediana) e Lighthouse 12 em três execuções por perfil. **A recarga fria continua sem service worker e sem caches:** o script ignora o service worker (`Network.setBypassServiceWorker`), limpa o armazenamento da origem e desliga o cache do navegador. Por isso a tabela não mostra o ganho do cache de dados da SPEC-17 (que só aparece a partir da segunda visita, com o service worker ativo); ela mede a primeira visita, comparável ao "antes". Telas por perfil, as mesmas do "antes": aluno `/dashboards`, professor `/professor-dashboard`, diretor `/diretor-dashboards`, administrador `/admin-dashboard`. Dados brutos, capturas e JSON do Lighthouse em `C:\Users\olafe\Documents\nexo-31-evidencias\mobile-depois\` (`cdp-depois.json`, `depois.json`, `comparacao.md`, `lighthouse\`).
+
+Importante para ler a comparação: o "antes" é o commit `6aa71f2`, anterior aos blocos D, A e B. A diferença inclui, portanto, tudo o que entrou depois (novas telas, chat, configurações), e não só as SPEC-16 a 19.
+
+| Perfil | Métrica | Antes | Depois | Variação | Meta |
+|---|---|---|---|---|---|
+| Aluno | LCP (CDP) | 2,34 s | 2,78 s | +0,43 s | < 2,5 s: não atingida |
+| Aluno | CLS | 0 | 0 | 0 | < 0,1: atingida |
+| Aluno | Tempo até tela utilizável | 3014 ms | 2771 ms | -243 ms | registrar |
+| Aluno | Bytes da 1ª carga | 396 KiB | 312 KiB | -84 KiB | registrar |
+| Aluno | Lighthouse Performance (3 execuções: 87, 91, 91) | 90 | **91** | +1 | > 90: atingida |
+| Aluno | LCP Lighthouse | 2,91 s | 2,84 s | -0,07 s | < 2,5 s: não atingida |
+| Aluno | Interação simulada (INP auxiliar, pendente humana) | 22 ms | 29 ms | +7 ms | < 200 ms |
+| Professor | LCP (CDP) | 2,52 s | 2,58 s | +0,05 s | < 2,5 s: não atingida |
+| Professor | CLS | 0 | 0 | 0 | atingida |
+| Professor | Tempo até tela utilizável | 2550 ms | 2611 ms | +61 ms | registrar |
+| Professor | Bytes da 1ª carga | 300 KiB | 301 KiB | +2 KiB | registrar |
+| Professor | Lighthouse Performance (3 execuções: 90, 90, 89) | 89 | **90** | +1 | > 90: **não atingida** (90 não é maior que 90) |
+| Professor | LCP Lighthouse | 3,42 s | 3,22 s | -0,20 s | < 2,5 s: não atingida |
+| Professor | Interação simulada | 17 ms | 18 ms | +1 ms | < 200 ms |
+| Diretor | LCP (CDP) | 2,21 s | 2,24 s | +0,03 s | atingida |
+| Diretor | CLS | 0 | 0 | 0 | atingida |
+| Diretor | Tempo até tela utilizável | 2857 ms | 2693 ms | -164 ms | registrar |
+| Diretor | Bytes da 1ª carga | 302 KiB | 302 KiB | -1 KiB | registrar |
+| Diretor | Lighthouse Performance (3 execuções: 91, 90, 91) | 92 | **91** | -1 | > 90: atingida |
+| Diretor | LCP Lighthouse | 2,78 s | 2,90 s | +0,12 s | < 2,5 s: não atingida |
+| Diretor | Interação simulada | 16 ms | 18 ms | +2 ms | < 200 ms |
+| Administrador | LCP (CDP) | 2,30 s | 2,23 s | -0,07 s | atingida |
+| Administrador | CLS | 0 | 0 | 0 | atingida |
+| Administrador | Tempo até tela utilizável | 2531 ms | 2523 ms | -8 ms | registrar |
+| Administrador | Bytes da 1ª carga | 295 KiB | 285 KiB | -10 KiB | registrar |
+| Administrador | Lighthouse Performance (3 execuções: 91, 93, 92) | 89 | **92** | +3 | > 90: atingida |
+| Administrador | LCP Lighthouse | 3,05 s | 2,85 s | -0,20 s | < 2,5 s: não atingida |
+| Administrador | Interação simulada | 17 ms | 18 ms | +1 ms | < 200 ms |
+
+**Meta de Lighthouse maior que 90:** atingida no aluno (91), no diretor (91) e no administrador (92); **não atingida no professor (90)**. A medição não foi ajustada. Causa provável, a partir da execução de diagnóstico (`scripts\diag-lcp.mjs`): o LCP do Lighthouse fica entre 2,8 e 3,2 s em todos os perfis porque o maior elemento é o título da tela, que só aparece depois de uma cadeia em série: bundle inicial, `/api/auth/refresh`, `/api/configuracoes`, carga do chunk da tela e, por fim, a API do dashboard (no aluno o título "Olá, Gabriel" pinta em 2,75 s, logo após `/api/aluno/dashboard`). No professor a cadeia é a mais longa (LCP do Lighthouse de 3,22 s). Ação proposta, fora do escopo desta spec: iniciar a chamada do dashboard em paralelo com a de configurações (ou pré-carregar o chunk da rota após o refresh) e pintar o título com o nome já guardado na sessão enquanto a API responde. O LCP do CDP do aluno (2,78 s contra 2,34 s) também passa da meta de 2,5 s; como o "antes" é anterior aos blocos D, A e B, não dá para atribuir essa alta às SPEC-16 a 19, e a causa provável é a mesma cadeia, que ganhou a chamada de `/api/configuracoes`. Os bytes caíram no aluno (-84 KiB) e no administrador, e ficaram iguais nos demais.
+
+**Peso (SPEC-18):** `public/` 87.801 → 149.301 bytes (as duas fontes `woff2` mudaram para `public/fonts/`); `src/assets/` 1.731.925 bytes no repositório, dos quais só 28.598 bytes vão para o `dist/nexo/assets` (antes todos os 1.723.774 bytes iam). Fontes no `dist`: 99.056 bytes em 5 arquivos → 61.500 bytes em 2 arquivos. Imagem usada em tela: `medalhinha` 20.815 → 4.220 bytes. Bundle inicial (build final): 501,82 kB brutos e 118,26 kB estimados transferidos (antes 694,73 kB e 134,71 kB); `styles` 143,03 kB brutos (antes 342,77 kB). O build respeita todos os orçamentos de `angular.json` (aviso e erro de `initial` em 543.373 e 592.770 bytes).
+
+**Procedimento para repetir a medição.**
+1. Build: `npm run build` em `nexo/` (saída em `nexo/dist/nexo`). Backend: JDK 25, `NEXO_JWT_SECRET` com 32 caracteres ou mais, `PORT=8081`, `.\mvnw.cmd spring-boot:run` em `backend/`. Usuários do seed: `admin`, `diretor`, `professor`, `aluno`, senha `123456`.
+2. Servidor local: `node nexo-tunel-server.js nexo\dist\nexo 4310 http://localhost:8081` (serve o build com fallback de SPA e proxy de `/api` e `/ws`).
+3. Chrome sem interface: `chrome.exe --headless=new --remote-debugging-port=9344 --remote-allow-origins=* --user-data-dir=<pasta nova> --no-first-run --no-default-browser-check`.
+4. CDP: `node scripts\medir.mjs http://127.0.0.1:4310 9344 <saida> depois` com `NEXO_ALUNO`, `NEXO_PROFESSOR`, `NEXO_DIRETOR` e `NEXO_ADMIN` no formato `login:senha`. Emulação: 390x844, DPR 2, CPU 4x, latência 150 ms, 1,6 Mbps de descida e 750 kbps de subida, cache e service worker desligados.
+5. Lighthouse: `$env:NODE_OPTIONS='--use-system-ca'; npx --yes lighthouse@12 http://127.0.0.1:4310/<tela> --port=9344 --disable-storage-reset --only-categories=performance --output=json` (o `lh-todos.ps1` faz os quatro perfis, três vezes, entrando antes com `login.mjs`).
+6. Resumo: `node scripts\resumir.mjs <pasta>` e `node scripts\comparar.mjs`.
+Tela por perfil: aluno `/dashboards`, professor `/professor-dashboard`, diretor `/diretor-dashboards`, administrador `/admin-dashboard`.
+
+**Checklist de celular Android real (pendência humana).**
+- [ ] Rodar Lighthouse remoto (`chrome://inspect`) em cada perfil e conferir o Performance (meta maior que 90) e o LCP (menor que 2,5 s).
+- [ ] Medir o INP real (painel de desempenho, interações em menu, filtros e envio de mensagem); a interação simulada de 18 a 29 ms é só indicador auxiliar.
+- [ ] Instalar o PWA, abrir offline e conferir que as telas mostram o último dado (conteúdo das matérias) e que as outras pedem rede com mensagem clara.
+- [ ] Publicar um deploy de teste, manter o app aberto e conferir o aviso "nova versão disponível" e o botão "Atualizar agora".
+- [ ] Conferir visualmente, em tela real, as telas de configurações, avaliação, evasão e dashboard (alvos de 44 px, sombras e ausência de animação de entrada) e o rótulo de "Reduzir movimento" do sistema.
+- [ ] Decidir sobre as imagens órfãs e sobre os arquivos que faltam (`defaultUser.png`, `og-capa.png`).
