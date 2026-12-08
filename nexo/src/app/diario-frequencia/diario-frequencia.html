@@ -1,0 +1,104 @@
+<section class="page-content">
+  <section class="dashboard-header mb-4 d-flex justify-content-between align-items-start flex-wrap gap-2">
+    <div>
+      <h1 class="page-title fw-bold">Frequência</h1>
+      <p class="text-soft m-0">Chamada do dia por turma. <a routerLink="/diario-classe/conteudo">Registrar conteúdo ministrado</a></p>
+    </div>
+    <button class="btn btn-export" (click)="exportarDiario()">
+      <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-download"></use></svg> Exportar Diário
+    </button>
+  </section>
+
+  @if (mensagemSucesso()) {
+    <div class="alert alert-success py-2 mb-3" role="status">{{ mensagemSucesso() }}</div>
+  }
+  @if (mensagemErro()) {
+    <div class="alert alert-danger py-2 mb-3" role="alert">{{ mensagemErro() }}</div>
+  }
+
+  <div class="main-card p-4 mb-4">
+    <h5 class="text-main fw-bold mb-3"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-filter"></use></svg> Filtros</h5>
+    <div class="row g-3">
+      <div class="col-12 col-md-6">
+        <label class="text-soft small mb-1" for="freq-turma">Turma</label>
+        <select id="freq-turma" class="form-select-custom" [ngModel]="turmaId()" (ngModelChange)="trocarTurma($event)">
+          @for (t of turmas(); track t.id) {
+            <option [ngValue]="t.id">{{ t.nome }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="text-soft small mb-1" for="freq-data">Data da Aula</label>
+        <input id="freq-data" type="date" class="form-control-custom" [ngModel]="dataAula()" (ngModelChange)="trocarData($event)">
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    @for (stat of stats(); track stat.label) {
+      <div class="col-6 col-md-3">
+        <div class="metric-card p-3">
+          <p class="text-soft small mb-1">{{ stat.label }}</p>
+          <h2 class="fw-bold mb-0 text-main">{{ stat.value }}</h2>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="main-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <h4 class="text-main fw-bold m-0 d-flex align-items-center gap-2">
+        <svg class="ic text-success" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-check"></use></svg> Registro de Frequência
+      </h4>
+      <div class="d-flex gap-2">
+        <button class="btn btn-light-custom" (click)="marcarTodosPresentes()">Marcar Todos Presentes</button>
+        <button class="btn btn-gradient" [disabled]="salvando()" (click)="salvarFrequencia()">
+          <svg app-icone nome="save"></svg> Salvar Frequência
+        </button>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table-custom">
+        <thead>
+          <tr>
+            <th style="width:45%;">Aluno</th>
+            <th style="width:25%; text-align:center;">Matrícula</th>
+            <th style="width:30%; text-align:center;">Presença</th>
+          </tr>
+        </thead>
+      </table>
+      <div class="table-body-scroll">
+        <table class="table-custom">
+          <tbody>
+            @for (aluno of alunos(); track aluno.alunoId) {
+              <tr>
+                <td style="width:45%;">
+                  <div class="d-flex align-items-center gap-3">
+                    <img loading="lazy" decoding="async" [src]="aluno.foto" class="avatar-student" alt="">
+                    <span class="text-main fw-semibold">{{ aluno.nome }}</span>
+                  </div>
+                </td>
+                <td style="width:25%; text-align:center;" class="text-soft">{{ aluno.matricula }}</td>
+                <td style="width:30%; text-align:center;">
+                  <div class="d-flex justify-content-center gap-2">
+                    <button class="btn-presence correct" [class.active]="aluno.presente === true"
+                            [attr.aria-label]="'Presente: ' + aluno.nome" (click)="marcarPresenca(aluno, true)">
+                      <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-check"></use></svg>
+                    </button>
+                    <button class="btn-presence wrong" [class.active]="aluno.presente === false"
+                            [attr.aria-label]="'Ausente: ' + aluno.nome" (click)="marcarPresenca(aluno, false)">
+                      <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-x"></use></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="3" class="text-soft text-center">Nenhum aluno nesta turma.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>

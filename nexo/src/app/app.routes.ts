@@ -198,10 +198,17 @@ export const routes: Routes = [
     loadComponent: () => import('./correcoes-pendentes/correcoes-pendentes').then((m) => m.CorrecoesPendentes),
   },
   {
-    path: 'diario-classe-professor',
+    path: 'diario-classe/frequencia',
     canActivate: [authGuard, roleGuard('professor')],
-    loadComponent: () => import('./diario-classe-professor/diario-classe-professor').then((m) => m.DiarioClasseProfessor),
+    loadComponent: () => import('./diario-frequencia/diario-frequencia').then((m) => m.DiarioFrequencia),
   },
+  {
+    path: 'diario-classe/conteudo',
+    canActivate: [authGuard, roleGuard('professor')],
+    loadComponent: () => import('./diario-conteudo/diario-conteudo').then((m) => m.DiarioConteudo),
+  },
+  // Rota antiga do diário, agora dividido em Frequência e Conteúdo ministrado.
+  { path: 'diario-classe-professor', redirectTo: '/diario-classe/frequencia', pathMatch: 'full' },
   {
     path: 'avaliacao',
     canActivate: [authGuard, roleGuard('professor')],

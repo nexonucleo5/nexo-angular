@@ -26,7 +26,7 @@ export class TurmasService {
     return this.http.get<PresencaAluno[]>(`${this.api}/${turmaId}/frequencia`, { params });
   }
 
-  /** Salva a chamada do dia (antes: apenas console.log no diario-classe-professor.ts). */
+  /** Salva a chamada do dia (tela Frequência do Diário de Classe). */
   salvarFrequencia(
     turmaId: number,
     data: string,

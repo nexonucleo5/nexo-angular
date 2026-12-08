@@ -1,0 +1,84 @@
+<section class="page-content">
+  <section class="dashboard-header mb-4">
+    <h1 class="page-title fw-bold">Conteúdo ministrado</h1>
+    <p class="text-soft m-0">Registro das aulas por turma. <a routerLink="/diario-classe/frequencia">Fazer a chamada</a></p>
+  </section>
+
+  @if (mensagemSucesso()) {
+    <div class="alert alert-success py-2 mb-3" role="status">{{ mensagemSucesso() }}</div>
+  }
+  @if (mensagemErro()) {
+    <div class="alert alert-danger py-2 mb-3" role="alert">{{ mensagemErro() }}</div>
+  }
+
+  <div class="main-card p-4 mb-4">
+    <div class="row g-3">
+      <div class="col-12 col-md-6">
+        <label class="text-soft small mb-1" for="cont-turma">Turma</label>
+        <select id="cont-turma" class="form-select-custom" [ngModel]="turmaId()" (ngModelChange)="trocarTurma($event)">
+          @for (t of turmas(); track t.id) {
+            <option [ngValue]="t.id">{{ t.nome }}</option>
+          }
+        </select>
+      </div>
+      <div class="col-12 col-md-6">
+        <label class="text-soft small mb-1" for="cont-data">Data da Aula</label>
+        <input id="cont-data" type="date" class="form-control-custom" [ngModel]="dataAula()" (ngModelChange)="dataAula.set($event)">
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-xl-6">
+      <div class="main-card p-4">
+        <h4 class="text-main fw-bold mb-4 d-flex align-items-center gap-2">
+          <svg class="ic text-success" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-book"></use></svg> Registrar aula
+        </h4>
+        <div class="mb-3">
+          <label class="text-soft small mb-1" for="cont-titulo">Título da Aula *</label>
+          <input id="cont-titulo" type="text" class="form-control-custom"
+                 [ngModel]="titulo()" (ngModelChange)="titulo.set($event)"
+                 placeholder="Ex: Funções Exponenciais — Propriedades">
+        </div>
+        <div class="mb-3">
+          <label class="text-soft small mb-1" for="cont-desc">Descrição do Conteúdo *</label>
+          <textarea id="cont-desc" class="form-control-custom text-area-custom" rows="3"
+                    [ngModel]="descricao()" (ngModelChange)="descricao.set($event)"
+                    placeholder="Descreva o conteúdo abordado na aula..."></textarea>
+        </div>
+        <div class="mb-4">
+          <label class="text-soft small mb-1" for="cont-obs">Observações da Aula</label>
+          <textarea id="cont-obs" class="form-control-custom text-area-custom" rows="2"
+                    [ngModel]="observacoes()" (ngModelChange)="observacoes.set($event)"
+                    placeholder="Observações gerais, dificuldades identificadas..."></textarea>
+        </div>
+        <button class="btn btn-gradient w-100" [disabled]="salvando()" (click)="registrarConteudo()">
+          <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-file"></use></svg> Registrar Conteúdo
+        </button>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-6">
+      <div class="main-card p-4">
+        <h4 class="text-main fw-bold mb-3 d-flex align-items-center gap-2">
+          <svg class="ic text-primary" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-calendar"></use></svg> Histórico de Aulas
+        </h4>
+        <div class="history-list">
+          @for (aula of historico(); track $index) {
+            <div class="history-item p-3 mb-2">
+              <h6 class="text-main fw-bold mb-2 class-title">{{ aula.titulo }}</h6>
+              <div class="text-soft small mb-1">
+                <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-clock"></use></svg> {{ aula.data }}
+              </div>
+              @if (aula.descricao) {
+                <p class="text-soft small m-0">{{ aula.descricao }}</p>
+              }
+            </div>
+          } @empty {
+            <p class="text-soft small mb-0">Nenhuma aula registrada para esta turma ainda.</p>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

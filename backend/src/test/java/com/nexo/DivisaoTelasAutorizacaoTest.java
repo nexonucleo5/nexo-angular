@@ -66,4 +66,21 @@ class DivisaoTelasAutorizacaoTest extends TesteApiBase {
         mvc.perform(get("/api/avaliacoes/fila-correcao").header(HttpHeaders.AUTHORIZATION, bearer("professor")))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    @DisplayName("diário de classe: conteúdo só para professor; chamada fechada ao aluno")
+    void diarioDeClasse() throws Exception {
+        String conteudo = "{\"titulo\":\"t\",\"descricao\":\"d\",\"observacoes\":\"\",\"data\":\"2026-12-01\"}";
+        for (String perfil : new String[]{"diretor", "aluno", "admin"}) {
+            mvc.perform(post("/api/turmas/1/conteudos").header(HttpHeaders.AUTHORIZATION, bearer(perfil))
+                            .contentType(MediaType.APPLICATION_JSON).content(conteudo))
+                    .andExpect(status().isForbidden());
+        }
+        String aluno = bearer("aluno");
+        mvc.perform(get("/api/turmas/1/frequencia").header(HttpHeaders.AUTHORIZATION, aluno))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/turmas/1/frequencia").header(HttpHeaders.AUTHORIZATION, aluno)
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"data\":\"2026-12-01\",\"presencas\":[]}"))
+                .andExpect(status().isForbidden());
+    }
 }

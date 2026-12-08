@@ -1,0 +1,65 @@
+/* Inputs, cartões e botão gradiente são globais (styles.scss). Aqui só a chamada. */
+.btn-export {
+  background: #06d25e; color: white; font-weight: bold;
+  border: none; padding: 10px 20px; border-radius: 12px; font-size: 14px;
+  transition: opacity 0.2s; cursor: pointer;
+  &:hover { opacity: 0.9; }
+}
+.btn-light-custom {
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  font-weight: bold; border-radius: 12px;
+  padding: 10px 20px; font-size: 13px;
+  transition: background 0.2s; cursor: pointer;
+  &:hover { border-color: var(--nx-brand, #6D28D9); }
+}
+.table-custom {
+  width: 100%; border-collapse: collapse;
+  th {
+    color: var(--text-muted); font-size: 12px;
+    font-weight: 600; padding-bottom: 12px;
+  }
+  td {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+    color: var(--text-main);
+  }
+  tr:last-child td { border-bottom: none; }
+}
+.table-body-scroll {
+  max-height: 320px; overflow-y: auto; padding-right: 5px;
+  &::-webkit-scrollbar       { width: 5px; }
+  &::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+}
+.avatar-student {
+  width: 35px; height: 35px; border-radius: 50%; object-fit: cover;
+  border: 1px solid var(--border-color);
+}
+.btn-presence {
+  width: 32px; height: 32px; border-radius: 50%; border: none;
+  background: var(--bg-input); color: var(--text-muted); font-size: 14px;
+  transition: all 0.2s; cursor: pointer;
+  &.correct:hover, &.correct.active { background: #06d25e; color: white; }
+  &.wrong:hover,   &.wrong.active   { background: #ff3d00; color: white; }
+}
+/* No celular a tabela vira lista: nome em cima, matrícula e os dois botões embaixo. */
+@media (max-width: 767.98px) {
+  .table-responsive > .table-custom { display: none; }
+  .table-body-scroll { max-height: none; padding-right: 0; }
+  .table-custom tbody tr {
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: 8px 12px; padding: 12px 0;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .table-custom tbody tr:last-child { border-bottom: none; }
+  .table-custom tbody td {
+    display: block; width: auto !important; padding: 0;
+    border-bottom: none; text-align: left !important;
+  }
+  .table-custom tbody td:nth-child(1) { flex: 1 1 100%; }
+  .table-custom tbody td:nth-child(2) { flex: 1 1 auto; font-size: 13px; }
+  .table-custom tbody td:nth-child(3) { flex: 0 0 auto; }
+  .btn-presence { width: 44px; height: 44px; font-size: 16px; }
+}
