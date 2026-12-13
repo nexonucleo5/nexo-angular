@@ -1,0 +1,53 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const css = readFileSync(join(process.cwd(), 'src', 'styles', 'detalhes-design.scss'), 'utf8');
+const globais = readFileSync(join(process.cwd(), 'src', 'styles.scss'), 'utf8');
+const semComentarios = css.replace(/\/\*[\s\S]*?\*\//g, '');
+
+describe('detalhes-design.scss (Bloco D)', () => {
+  it('é carregado por styles.scss', () => {
+    expect(globais).toContain("@use './styles/detalhes-design'");
+  });
+
+  it('duração e easing vêm só de tokens (sem ms, s ou cubic-bezier soltos)', () => {
+    for (const m of semComentarios.matchAll(/(transition|animation)\s*:\s*([^;]+);/g)) {
+      const valor = m[2].replace(/var\([^)]*\)/g, ' ');
+      expect(valor).not.toMatch(/(?<![\w.-])\d*\.?\d+m?s\b/);
+      expect(valor).not.toContain('cubic-bezier');
+    }
+  });
+
+  it('só transform e opacity, mais filter (D-2) e clip-path (D-4); nada de layout', () => {
+    const permitidas = ['transform', 'opacity', 'filter', 'clip-path'];
+    for (const m of semComentarios.matchAll(/transition\s*:\s*([^;]+);/g)) {
+      const props = m[1].split(/,(?![^(]*\))/).map((s) => s.trim().split(/\s+/)[0]);
+      for (const p of props) expect(permitidas).toContain(p);
+    }
+    const kf = semComentarios.match(/@keyframes nx-pulso \{([\s\S]*?)\n\}/)?.[1] ?? '';
+    for (const d of kf.matchAll(/([\w-]+)\s*:/g)) expect(d[1]).toBe('transform');
+  });
+
+  it('o pulso vai a 1,08 e volta, uma vez', () => {
+    expect(css).toContain('50% { transform: scale(1.08); }');
+    expect(css).toContain('animation: nx-pulso var(--nx-dur-slow) var(--nx-ease-out) 1');
+  });
+
+  it('a troca de ícone usa blur de no máximo 4 px e escala de 0,9 a 1', () => {
+    expect(css).toContain('filter: blur(4px)');
+    expect(css).toContain('scale(0.9)');
+    for (const m of css.matchAll(/blur\((\d+)px\)/g)) expect(Number(m[1])).toBeLessThanOrEqual(4);
+  });
+
+  it('movimento reduzido e .sem-animacoes zeram a duração (regra global)', () => {
+    expect(globais).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(globais).toContain('.sem-animacoes {');
+    expect(globais).toContain('animation-duration: 0.01ms !important');
+  });
+
+  it('uso frequente: sem animação de entrada e fade de até 100 ms', () => {
+    const bloco = css.slice(css.indexOf('.nx-sem-entrada'));
+    expect(bloco).toContain('animation: none !important');
+    expect(bloco).toContain('transition: opacity var(--nx-dur-antecipacao)');
+  });
+});

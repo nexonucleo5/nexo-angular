@@ -1,0 +1,51 @@
+/* ==========================================================================
+   Detalhes de design (Bloco D, D-1 a D-6). Só tokens (--nx-dur-*, --nx-ease*,
+   --nx-dist-*). Anima só transform e opacity; D-2 usa também filter (ícones
+   pequenos) e D-4 usa clip-path (imagens pequenas). Movimento reduzido e
+   .sem-animacoes zeram a duração pela regra global de styles.scss; as diretivas
+   ainda pulam o efeito.
+   ========================================================================== */
+/* D-1: pulsar para confirmar. 1 -> 1,08 -> 1, uma vez (diretiva nxPulso). */
+@keyframes nx-pulso {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+.nx-pulso {
+  transform-origin: center;
+  animation: nx-pulso var(--nx-dur-slow) var(--nx-ease-out) 1;
+}
+/* D-2: troca de ícone com desfoque. Duas camadas na mesma célula da grade: a caixa
+   tem sempre o mesmo tamanho. Transição CSS, então trocar no meio parte do valor atual. */
+.nx-troca-icone {
+  display: inline-grid;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+.nx-troca-icone > svg {
+  grid-area: 1 / 1;
+  width: 1em;
+  height: 1em;
+  margin: 0 !important;
+  transition: opacity var(--nx-dur-fast) var(--nx-ease), filter var(--nx-dur-fast) var(--nx-ease), transform var(--nx-dur-fast) var(--nx-ease);
+}
+.nx-troca-icone > .nx-ti-a,
+.nx-troca-icone.b > .nx-ti-b { opacity: 1; filter: blur(0); transform: scale(1); }
+.nx-troca-icone.b > .nx-ti-a,
+.nx-troca-icone > .nx-ti-b { opacity: 0; filter: blur(4px); transform: scale(0.9); }
+/* D-4: revelar imagem com máscara. A diretiva nxRevela liga "pendente" antes do load
+   e "ativa" no load. O espaço da imagem é reservado pela caixa dela (avatar com
+   largura e altura, anexo com aspect-ratio). */
+img.nx-revela-pendente { clip-path: inset(0 100% 0 0); }
+img.nx-revela-ativa {
+  clip-path: inset(0);
+  transition: clip-path var(--nx-dur-slow) var(--nx-ease-out);
+}
+.nx-anexo-reserva { aspect-ratio: 4 / 3; background: var(--nx-soft); }
+/* D-6: uso frequente abre na hora. Sem entrada; no máximo um fade curto. */
+.nx-sem-entrada {
+  animation: none !important;
+  transform: none;
+  transition: opacity var(--nx-dur-antecipacao) var(--nx-ease);
+}
