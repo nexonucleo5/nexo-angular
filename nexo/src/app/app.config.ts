@@ -1,15 +1,27 @@
 import { ApplicationConfig, inject, isDevMode, provideAppInitializer } from '@angular/core';
 import { provideServiceWorker } from '@angular/service-worker';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, withComponentInputBinding, withInMemoryScrolling, withViewTransitions } from '@angular/router';
 import { routes } from './app.routes';
 import { authInterceptor } from './core/auth.interceptor';
 import { errorInterceptor } from './core/error.interceptor';
 import { AuthService } from './services/auth.service';
+import { movimentoReduzido } from './core/nx-ripple';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideRouter(routes, withComponentInputBinding()),
+    // View Transitions (SPEC 10): navegador sem suporte ignora, em silêncio. Com movimento reduzido
+    // a transição é pulada. A rolagem volta ao ponto de antes ao voltar de uma tela.
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
+      withViewTransitions({
+        onViewTransitionCreated: ({ transition }) => {
+          if (movimentoReduzido()) transition.skipTransition();
+        },
+      }),
+    ),
     provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
     // O access token mora só na memória, então um F5 o perde. A renovação silenciosa
     // roda aqui, antes da primeira rota: assim a tela inicial já sai com Authorization

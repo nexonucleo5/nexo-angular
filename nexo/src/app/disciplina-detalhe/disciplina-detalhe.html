@@ -1,4 +1,4 @@
-<section class="page-content">
+<section class="page-content" [style.view-transition-name]="id() ? 'materia-' + id() : null">
 
   @if (carregandoNome()) {
 
@@ -52,7 +52,8 @@
         <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-arrowl"></use></svg> Voltar aos conteúdos
       </button>
 
-      <article class="reading-card card-theme p-4 rounded-4 nx-destaque nx-destaque-fixo nx-detalhe-entra" aria-current="true">
+      <article class="reading-card card-theme p-4 rounded-4 nx-destaque nx-destaque-fixo nx-detalhe-entra" aria-current="true"
+               [style.view-transition-name]="'conteudo-' + topico.id">
         <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
           @if (topico.minutos) {
             <span class="leitura-tempo"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-clock"></use></svg> {{ topico.minutos }} min de leitura</span>
@@ -107,7 +108,8 @@
         <div class="row g-4">
           <div class="col-md-6 col-xl-4" *ngFor="let c of conteudos(); let i = index" [style.--i]="i">
             <div class="topic-card card-theme p-4 rounded-4 h-100 d-flex flex-column align-items-start gap-2"
-                 [class.concluido]="estaConcluido(c)">
+                 [class.concluido]="estaConcluido(c)"
+                 [style.view-transition-name]="transicao.conteudo() === c.id ? 'conteudo-' + c.id : null">
               <div class="d-flex align-items-center gap-3 w-100">
                 <div [class]="'topic-number d-flex align-items-center justify-content-center rounded-3 ' + d.colorClass">
                   @if (estaConcluido(c)) { <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-check"></use></svg> } @else { {{ i + 1 }} }

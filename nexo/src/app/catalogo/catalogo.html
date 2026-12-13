@@ -77,6 +77,8 @@
           <div class="d-flex flex-column gap-2">
             @for (c of pagina().visiveis; track c.id; let i = $index) {
               <div class="conteudo-row nx-entrada p-3 d-flex align-items-center gap-3 flex-wrap" nxRipple [style.--i]="i"
+                   [class.nx-antecipa-item]="itemMovido()?.id === c.id" [style.--dir]="itemMovido()?.id === c.id ? itemMovido()?.recuo : null"
+                   (animationend)="aoTerminarAntecipacao($event)"
                    [class.fora-do-ar]="!c.publicado">
 
                 <!-- Setas de ordem: a sequência é do conjunto, e o servidor
@@ -114,7 +116,7 @@
                         [ngClass]="c.publicado ? 'btn btn-dark-custom' : 'gradient-btn'"
                         [disabled]="acaoEmCurso() !== null"
                         [attr.aria-busy]="acaoEmCurso() === c.id"
-                        (click)="alternarPublicadoConteudo(c)">
+                        (click)="aoClicarPublicar(c, $event)">
                   @if (acaoEmCurso() === c.id) {
                     <svg class="ic girando" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-refresh"></use></svg>
                   }
@@ -137,5 +139,10 @@
     </div>
   </div>
 
+  }
+  @if (confirmando(); as alvo) {
+    <app-confirmacao titulo="Despublicar este conteúdo?" [texto]="textoDaConfirmacao(alvo.c)"
+                     rotuloConfirmar="Despublicar" rotuloCancelar="Cancelar" [retornoFoco]="alvo.botao"
+                     (confirmado)="confirmarDespublicar()" (cancelado)="confirmando.set(null)" />
   }
 </section>

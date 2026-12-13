@@ -1,0 +1,13 @@
+<div class="confirmacao-fundo" animate.enter="nx-fundo-entra" animate.leave="nx-fundo-sai" (click)="cancelado.emit()"></div>
+<div class="confirmacao-janela" animate.enter="nx-confirmacao-entra" animate.leave="nx-modal-sai"
+     role="alertdialog" aria-modal="true" aria-labelledby="confirmacao-titulo"
+     [attr.aria-describedby]="texto() ? 'confirmacao-texto' : null">
+  <h4 id="confirmacao-titulo" class="titulo">{{ titulo() }}</h4>
+  @if (texto()) {
+    <p id="confirmacao-texto" class="texto">{{ texto() }}</p>
+  }
+  <div class="acoes">
+    <button type="button" class="botao confirmar" (click)="confirmado.emit()">{{ rotuloConfirmar() }}</button>
+    <button type="button" class="botao cancelar" data-inicial (click)="cancelado.emit()">{{ rotuloCancelar() }}</button>
+  </div>
+</div>

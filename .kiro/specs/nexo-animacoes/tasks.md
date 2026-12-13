@@ -155,24 +155,24 @@ Convenções:
     - Registrar na Documentacao (SPEC 4, 11 e 15) e commit: `FEAT: escalonamento de listas, movimento em curva e ação secundária`
     - _Requirements: 3.9, 6.2, 22.1, 22.2, 22.8, 22.9, 22.10, 22.11_
 
-- [ ] 6. Grupo 6: SPEC 7 (antecipação), SPEC 10 (continuidade) e SPEC 17 (frequência de uso)
-  - [ ] 6.1 Antecipação
+- [x] 6. Grupo 6: SPEC 7 (antecipação), SPEC 10 (continuidade) e SPEC 17 (frequência de uso)
+  - [x] 6.1 Antecipação
     - Classe `.menu-abrindo` com recuo de `--nx-dist-1` por 100 ms (`--nx-dur-antecipacao`) antes do deslize do menu, e recuo no item movido pelas setas Subir e Descer do Catálogo; a ação principal não espera o recuo
     - Omitir sob movimento reduzido; registrar as divergências "arrastar card", "puxar para atualizar" e "deslizar entre abas" como NÃO APLICÁVEL
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6_
-  - [ ] 6.2 Continuidade com View Transitions
+  - [x] 6.2 Continuidade com View Transitions
     - Em `app.config.ts`, acrescentar `withViewTransitions()` (e `withInMemoryScrolling` com restauração de rolagem)
     - `materias.html` e `disciplina-detalhe.html`: `view-transition-name` único por instante (`materia-<id>`, `conteudo-<id>`) definido por `signal` no item clicado; `::view-transition-*` em `--nx-dur-slow`, só `transform` e `opacity`; fallback silencioso e sem transição sob movimento reduzido
     - Registrar as divergências "card do Catálogo para detalhe", "notificação para tela" (NÃO APLICÁVEL) e "imagem de conteúdo"
     - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 12.8, 12.9, 12.10_
-  - [ ] 6.3 Confirmação clara e velocidade por frequência
+  - [x] 6.3 Confirmação clara e velocidade por frequência
     - Criar `nexo/src/app/core/confirmacao/` (standalone, OnPush, foco preso e devolução ao botão) e usá-lo para Despublicar no Catálogo, reaproveitando o padrão de `apagar-janela` do chat; entrada em `--nx-dur-slow`
     - Ações frequentes (abrir conteúdo, enviar mensagem) em `--nx-dur-fast`
     - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7_
-  - [ ] 6.4 Escrever os testes do grupo 6
+  - [x] 6.4 Escrever os testes do grupo 6
     - `app.config.spec.ts` (`withViewTransitions`), componente de confirmação (cancelar mantém o estado, foco), nomes de transição únicos e testes do menu (antecipação não atrasa a ação)
     - _Requirements: 9.4, 12.1, 12.5, 18.5, 18.6_
-  - [ ] 6.5 Fechar o grupo 6
+  - [x] 6.5 Fechar o grupo 6
     - `npm run test:ci`, `npm run build`; Verificador_CDP (abrir matéria e voltar sem salto; despublicar com confirmação; navegador sem suporte via desativação da API); evidências em `animacoes\grupo6\`
     - Registrar na Documentacao (SPEC 7, 10 e 17) e commit: `FEAT: antecipação, continuidade entre telas e confirmação de ações raras`
     - _Requirements: 12.4, 12.6, 22.1, 22.2, 22.8, 22.9, 22.10, 22.11_

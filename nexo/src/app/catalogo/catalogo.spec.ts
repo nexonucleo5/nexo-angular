@@ -84,14 +84,21 @@ describe('Catálogo: publicar e despublicar com estado otimista (SPEC 6)', () =>
   }
   const botaoPublicar = (el: HTMLElement) => el.querySelector('.conteudo-row button.btn-sm') as HTMLButtonElement;
   const selo = (el: HTMLElement) => el.querySelector('.conteudo-row .badge-compliance')?.textContent?.trim();
+  const dialogo = (el: HTMLElement) => el.querySelector('app-confirmacao [role="alertdialog"]');
+  /** Despublicar pede confirmação (SPEC 17): clica no botão e confirma. */
+  function despublicar(f: { detectChanges(): void }, el: HTMLElement) {
+    botaoPublicar(el).click();
+    f.detectChanges();
+    (el.querySelector('app-confirmacao .confirmar') as HTMLButtonElement).click();
+    f.detectChanges();
+  }
 
   it('o selo e o botão mudam no toque, antes da resposta, e o botão fica ocupado', () => {
     const resposta = new Subject<unknown>();
     const f = montar(resposta);
     const el = f.nativeElement as HTMLElement;
     expect(selo(el)).toBe('No ar');
-    botaoPublicar(el).click();
-    f.detectChanges();
+    despublicar(f, el);
     expect(selo(el)).toBe('Fora do ar');
     expect(botaoPublicar(el).textContent).toContain('Publicar');
     expect(botaoPublicar(el).getAttribute('aria-busy')).toBe('true');
@@ -101,8 +108,7 @@ describe('Catálogo: publicar e despublicar com estado otimista (SPEC 6)', () =>
     const resposta = new Subject<unknown>();
     const f = montar(resposta);
     const el = f.nativeElement as HTMLElement;
-    botaoPublicar(el).click();
-    f.detectChanges();
+    despublicar(f, el);
     resposta.error({ status: 500 });
     f.detectChanges();
     expect(selo(el)).toBe('No ar');
@@ -116,7 +122,7 @@ describe('Catálogo: publicar e despublicar com estado otimista (SPEC 6)', () =>
     const resposta = new Subject<unknown>();
     const f = montar(resposta);
     const el = f.nativeElement as HTMLElement;
-    botaoPublicar(el).click();
+    despublicar(f, el);
     resposta.next({ ...um, publicado: false });
     resposta.complete();
     f.detectChanges();
@@ -124,8 +130,76 @@ describe('Catálogo: publicar e despublicar com estado otimista (SPEC 6)', () =>
     expect(el.querySelector('[role="status"]')?.textContent).toContain('saiu da tela do aluno');
     expect(el.querySelector('[role="alert"]')).toBeNull();
   });
+  it('despublicar abre a confirmação sem mudar o estado; cancelar mantém o conteúdo no ar', () => {
+    const resposta = new Subject<unknown>();
+    const f = montar(resposta);
+    const el = f.nativeElement as HTMLElement;
+    const botao = botaoPublicar(el);
+    botao.focus();
+    botao.click();
+    f.detectChanges();
+    expect(dialogo(el)).not.toBeNull();
+    expect(selo(el)).toBe('No ar');
+    expect(botaoPublicar(el).getAttribute('aria-busy')).toBe('false');
+    (el.querySelector('app-confirmacao .cancelar') as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(selo(el)).toBe('No ar');
+    expect(botaoPublicar(el).textContent).toContain('Despublicar');
+    expect(document.activeElement).toBe(botao);
+  });
+  it('publicar um conteúdo fora do ar é direto, sem confirmação', () => {
+    const resposta = new Subject<unknown>();
+    const f = montar(resposta);
+    const el = f.nativeElement as HTMLElement;
+    despublicar(f, el);
+    resposta.next({ ...um, publicado: false });
+    resposta.complete();
+    f.detectChanges();
+    expect(selo(el)).toBe('Fora do ar');
+    botaoPublicar(el).click();
+    f.detectChanges();
+    expect(dialogo(el)).toBeNull();
+    expect(selo(el)).toBe('No ar');
+  });
 });
 
+describe('Catálogo: antecipação das setas (SPEC 7)', () => {
+  const tres = [1, 2, 3].map((id) => ({ id, titulo: 'C' + id, resumo: '', minutos: 1, publicado: true }));
+  it('a ordem muda no mesmo toque e o item movido recebe a classe de recuo, que sai no animationend', () => {
+    const resposta = new Subject<unknown>();
+    TestBed.configureTestingModule({
+      imports: [Catalogo],
+      providers: [
+        {
+          provide: AdminService,
+          useValue: {
+            catalogo: () => of([{ id: 1, nome: 'Mat', conteudosPublicados: 3 }]),
+            conteudosDaMateria: () => of(tres),
+            reordenar: () => resposta,
+          },
+        },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
+      ],
+    });
+    const f = TestBed.createComponent(Catalogo);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const titulos = () => [...el.querySelectorAll('.conteudo-row h6')].map((h) => h.textContent?.trim());
+    expect(titulos()).toEqual(['C1', 'C2', 'C3']);
+    (el.querySelectorAll('.conteudo-row')[0].querySelectorAll('.seta')[1] as HTMLButtonElement).click();
+    f.detectChanges();
+    expect(titulos()).toEqual(['C2', 'C1', 'C3']);
+    const movido = el.querySelectorAll('.conteudo-row')[1] as HTMLElement;
+    expect(movido.classList.contains('nx-antecipa-item')).toBe(true);
+    expect(movido.style.getPropertyValue('--dir')).toBe('-1');
+    expect(el.querySelectorAll('.nx-antecipa-item').length).toBe(1);
+    const fim = new Event('animationend', { bubbles: true }) as Event & { animationName: string };
+    Object.defineProperty(fim, 'animationName', { value: 'nx-antecipa-item' });
+    movido.dispatchEvent(fim);
+    f.detectChanges();
+    expect(el.querySelectorAll('.nx-antecipa-item').length).toBe(0);
+  });
+});
 describe('Catálogo: destaque da matéria selecionada (SPEC 12)', () => {
   it('só uma matéria tem aria-current, a selecionada, e a troca move o destaque', () => {
     TestBed.configureTestingModule({

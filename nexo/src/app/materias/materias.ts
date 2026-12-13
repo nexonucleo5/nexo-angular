@@ -7,6 +7,7 @@ import { MateriaProgressoDTO } from '../core/api.models';
 import { Subject, SUBJECTS } from './materias.data';
 import { Icone } from '../icone/icone';
 import { NxRipple } from '../core/nx-ripple';
+import { TransicaoVisual } from '../core/transicao-visual';
 
 /** Filtros que a tela oferece — por progresso, que é o que o aluno usa para decidir. */
 type FiltroProgresso = 'todas' | 'em-andamento' | 'nao-iniciadas' | 'concluidas';
@@ -20,6 +21,7 @@ type FiltroProgresso = 'todas' | 'em-andamento' | 'nao-iniciadas' | 'concluidas'
 })
 export class Materias {
   private readonly api = inject(AlunoDashboardService);
+  readonly transicao = inject(TransicaoVisual);
 
   readonly buscaDeTermos = signal('');
   readonly filtro = signal<FiltroProgresso>('todas');

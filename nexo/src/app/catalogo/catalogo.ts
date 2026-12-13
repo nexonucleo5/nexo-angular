@@ -6,7 +6,8 @@ import { AdminService } from '../api/admin.service';
 import { ConteudoAdminDTO, MateriaCatalogoDTO } from '../core/api.models';
 import { executarOtimista } from '../core/acao-otimista';
 import { TAMANHO_LOTE, fatiar } from '../core/paginacao-incremental';
-import { NxRipple } from '../core/nx-ripple';
+import { NxRipple, movimentoReduzido } from '../core/nx-ripple';
+import { Confirmacao } from '../core/confirmacao/confirmacao';
 import { NxExagero } from '../core/nx-exagero';
 
 /**
@@ -22,7 +23,7 @@ import { NxExagero } from '../core/nx-exagero';
 @Component({
   selector: 'app-catalogo',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, NxRipple, NxExagero],
+  imports: [CommonModule, FormsModule, RouterLink, NxRipple, NxExagero, Confirmacao],
   templateUrl: './catalogo.html',
   styleUrl: './catalogo.scss',
 })
@@ -116,6 +117,26 @@ export class Catalogo {
    * toque (SPEC 6). Se o servidor recusar, o conteúdo volta ao estado de antes e o
    * erro aparece em `role="alert"`.
    */
+  /** Conteúdo cuja despublicação espera confirmação, e o botão que a pediu (volta o foco). */
+  readonly confirmando = signal<{ c: ConteudoAdminDTO; botao: HTMLElement | null } | null>(null);
+
+  /** Publicar é direto (e reversível no mesmo toque); despublicar tira da tela do aluno e pede confirmação. */
+  aoClicarPublicar(c: ConteudoAdminDTO, ev: Event): void {
+    if (c.publicado) this.confirmando.set({ c, botao: ev.currentTarget as HTMLElement | null });
+    else this.alternarPublicadoConteudo(c);
+  }
+
+  confirmarDespublicar(): void {
+    const alvo = this.confirmando();
+    this.confirmando.set(null);
+    const atual = alvo && this.conteudos().find((x) => x.id === alvo.c.id);
+    if (atual?.publicado) this.alternarPublicadoConteudo(atual);
+  }
+
+  textoDaConfirmacao(c: ConteudoAdminDTO): string {
+    return `"${c.titulo}" sai da tela do aluno. O progresso de quem já leu fica.`;
+  }
+
   alternarPublicadoConteudo(c: ConteudoAdminDTO): void {
     const publicado = !c.publicado;
     this.limparFeedback();
@@ -158,6 +179,12 @@ export class Catalogo {
    * Move um conteúdo uma posição e manda a lista inteira. O servidor recusa lista
    * parcial de propósito: a ordem é do conjunto, e mover um item desloca os outros.
    */
+  readonly itemMovido = signal<{ id: number; recuo: 1 | -1 } | null>(null);
+
+  aoTerminarAntecipacao(ev: AnimationEvent): void {
+    if (ev.animationName === 'nx-antecipa-item') this.itemMovido.set(null);
+  }
+
   mover(indice: number, direcao: -1 | 1): void {
     const materiaId = this.materiaSelecionadaId();
     const lista = [...this.conteudos()];
@@ -168,6 +195,8 @@ export class Catalogo {
     // Aplica na tela antes da resposta: a seta precisa parecer instantânea, e um
     // erro devolve a ordem do servidor logo abaixo.
     const movido = lista[destino];
+    // Antecipação (SPEC 7): o item movido recua um pouco no sentido contrário; a troca de ordem não espera.
+    this.itemMovido.set(movimentoReduzido() ? null : { id: movido.id, recuo: direcao === -1 ? 1 : -1 });
     // Mantém o item movido visível mesmo que ele tenha descido para além do lote exibido.
     this.lotes.update((n) => Math.max(n, Math.floor(destino / TAMANHO_LOTE) + 1));
     this.conteudos.set(lista);

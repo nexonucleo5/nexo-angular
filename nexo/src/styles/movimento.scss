@@ -232,3 +232,59 @@ html.sem-animacoes :is(.metric-card, .stat-card, .quick-card, .student-row-card,
 .nx-exagero > .nx-elastico {
   animation: nx-segue var(--nx-dur-fast) var(--nx-ease-out) var(--nx-atraso-secundario);
 }
+/* --------------------------------------------------------------------------
+   SPEC 7: antecipacao. O painel do menu recua --nx-dist-1 por --nx-dur-antecipacao antes
+   de deslizar (classe .menu-abrindo, ligada em App.alternarMenu sem atrasar a abertura),
+   e o item movido pelas setas Subir e Descer recua no sentido contrario (--dir = +1 ou -1).
+   So translate. No item do Catalogo a animacao de entrada fica na lista para o
+   fim da antecipacao nao reiniciar a entrada.
+   -------------------------------------------------------------------------- */
+@keyframes nx-antecipa {
+  0% { translate: 0 0; }
+  40% { translate: calc(var(--nx-dist-1) * -1) 0; }
+  100% { translate: 0 0; }
+}
+.app-layout.menu-abrindo .sidebar {
+  animation: nx-antecipa var(--nx-dur-antecipacao) var(--nx-ease-out);
+}
+@keyframes nx-antecipa-item {
+  0% { translate: 0 0; }
+  40% { translate: 0 calc(var(--dir, 1) * var(--nx-dist-1)); }
+  100% { translate: 0 0; }
+}
+.nx-entrada.nx-antecipa-item {
+  animation: nx-entrada var(--nx-dur-base) var(--nx-ease-out) backwards, nx-antecipa-item var(--nx-dur-antecipacao) var(--nx-ease-out);
+  animation-delay: min(calc(var(--i, 0) * var(--nx-atraso-item)), var(--nx-atraso-limite)), 0ms;
+}
+/* --------------------------------------------------------------------------
+   SPEC 17: confirmacao de acao rara entra com --nx-dur-slow (mais calma que um modal
+   comum); acoes frequentes (bolha do chat) usam --nx-dur-fast.
+   -------------------------------------------------------------------------- */
+.nx-confirmacao-entra { animation: nx-entra var(--nx-dur-slow) var(--nx-ease-out) both; }
+.bolha-wrap.nx-entrada { animation-duration: var(--nx-dur-fast); }
+/* --------------------------------------------------------------------------
+   SPEC 10: View Transitions. Duracao e easing de token; html.vt-rapida (ligada por
+   TransicaoVisual) usa --nx-dur-fast em acoes frequentes. O desligamento com
+   movimento reduzido e .sem-animacoes vem da regra global de styles.scss; aqui o
+   bloco so vale com preferencia normal. Os instantaneos (old e new) animam opacity; o
+   grupo (posicao e tamanho do elemento compartilhado) e do navegador.
+   -------------------------------------------------------------------------- */
+/* Raiz da pagina: sem a animacao de tamanho do grupo (width e height) e sem o mix-blend-mode
+   do navegador. A tela antiga fica parada por baixo e a nova entra por opacity. */
+@keyframes nx-vt-entra { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.sem-animacoes)::view-transition-group(root) { animation: none; }
+  html:not(.sem-animacoes)::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+  html:not(.sem-animacoes)::view-transition-new(root) { animation-name: nx-vt-entra; mix-blend-mode: normal; }
+  html:not(.sem-animacoes)::view-transition-group(*),
+  html:not(.sem-animacoes)::view-transition-old(*),
+  html:not(.sem-animacoes)::view-transition-new(*) {
+    animation-duration: var(--nx-dur-slow);
+    animation-timing-function: var(--nx-ease);
+  }
+  html.vt-rapida:not(.sem-animacoes)::view-transition-group(*),
+  html.vt-rapida:not(.sem-animacoes)::view-transition-old(*),
+  html.vt-rapida:not(.sem-animacoes)::view-transition-new(*) {
+    animation-duration: var(--nx-dur-fast);
+  }
+}

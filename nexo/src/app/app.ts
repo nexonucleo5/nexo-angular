@@ -8,6 +8,7 @@ import { LogoNexo } from './logo-nexo/logo-nexo';
 import { AvisoVersao } from './aviso-versao/aviso-versao';
 import { ServicoDeAtualizacaoService } from './core/atualizacao.service';
 import { instalarFeedbackDeToque } from './core/feedback-toque';
+import { movimentoReduzido } from './core/nx-ripple';
 import { AuthService } from './services/auth.service';
 import { PerfilSettings, aplicarTema, temaSalvoEscuro } from './configuracoes/settings-store';
 import { ConfiguracaoAlunoService } from './configuracao-aluno/configuracao-aluno.service';
@@ -149,12 +150,24 @@ export class App {
     });
   }
 
+  /**
+   * Antecipação (SPEC 7): ao abrir, o painel recua um pouco (`--nx-dist-1`, 100 ms) antes de
+   * deslizar. É só a classe `.menu-abrindo`: `menuAberto` muda no mesmo toque e o deslize
+   * não espera o recuo. Sai no `animationend` do recuo, ao fechar, ou nem entra com
+   * movimento reduzido.
+   */
+  readonly menuAbrindo = signal(false);
   alternarMenu(): void {
-    this.menuAberto.update((aberto) => !aberto);
+    const abrir = !this.menuAberto();
+    this.menuAberto.set(abrir);
+    this.menuAbrindo.set(abrir && !movimentoReduzido());
   }
-
   fecharMenu(): void {
     this.menuAberto.set(false);
+    this.menuAbrindo.set(false);
+  }
+  aoTerminarAnimacao(ev: AnimationEvent): void {
+    if (ev.animationName === 'nx-antecipa') this.menuAbrindo.set(false);
   }
 
   /**

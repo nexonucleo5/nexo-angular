@@ -1,6 +1,8 @@
 <div class="app-layout"
      [class.tela-autenticacao]="!authService.usuarioLogado()"
-     [class.menu-aberto]="menuAberto()">
+     [class.menu-aberto]="menuAberto()"
+     [class.menu-abrindo]="menuAbrindo()"
+     (animationend)="aoTerminarAnimacao($event)">
 
     @if (authService.usuarioLogado(); as usuario) {
       <app-menu [perfil]="usuario.role" />

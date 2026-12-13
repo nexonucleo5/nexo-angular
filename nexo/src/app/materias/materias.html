@@ -67,7 +67,8 @@
         }
         <div class="row g-4">
             <div class="col-md-6 col-xl-4" *ngFor="let subject of filtradas(); let i = index" [style.--i]="i">
-                <div class="subject-card card-theme p-4 rounded-5 shadow-sm h-100 d-flex flex-column">
+                <div class="subject-card card-theme p-4 rounded-5 shadow-sm h-100 d-flex flex-column"
+                     [style.view-transition-name]="transicao.materia() === subject.id ? 'materia-' + subject.id : null">
                     <div class="subject-header d-flex justify-content-between align-items-start gap-2 mb-4">
                         <div class="d-flex gap-3 subject-identity">
                             <div [class]="'subject-icon d-flex align-items-center justify-content-center rounded-4 ' + subject.colorClass"
@@ -98,7 +99,7 @@
                             }
                         </small>
                     </div>
-                    <a [routerLink]="['/disciplina', subject.id]" nxRipple
+                    <a [routerLink]="['/disciplina', subject.id]" nxRipple (click)="transicao.materia.set(subject.id)"
                        [class]="'btn text-white fw-bold py-3 rounded-4 mt-auto ' + subject.colorClass">
                         Acessar Disciplina
                     </a>

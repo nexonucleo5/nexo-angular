@@ -9,6 +9,7 @@ import { BotaoOuvir } from '../botao-ouvir/botao-ouvir';
 import { Icone } from '../icone/icone';
 import { NxRipple } from '../core/nx-ripple';
 import { NxExagero } from '../core/nx-exagero';
+import { TransicaoVisual } from '../core/transicao-visual';
 
 /**
  * Detalhe de uma disciplina.
@@ -30,6 +31,7 @@ export const NOME_SEM_LISTA = 'Disciplina';
 export class DisciplinaDetalhe {
   private readonly materiasService = inject(MateriasService);
   private readonly alunoApi = inject(AlunoDashboardService);
+  readonly transicao = inject(TransicaoVisual);
 
   /** Id da matéria, vindo de /disciplina/:id (withComponentInputBinding). */
   readonly id = input<string>('');
@@ -179,8 +181,10 @@ export class DisciplinaDetalhe {
     return i >= 0 && i < lista.length - 1 ? lista[i + 1] : null;
   });
 
+  /** Abrir e voltar do conteúdo são ações frequentes: a transição usa --nx-dur-fast. */
   selecionarTopico(c: ConteudoMateriaDTO): void {
-    this.topicoSelecionado.set(c);
+    this.transicao.conteudo.set(c.id);
+    this.transicao.executar(() => this.topicoSelecionado.set(c), true);
   }
 
   irParaAnterior(): void {
@@ -201,7 +205,7 @@ export class DisciplinaDetalhe {
   }
 
   voltarTopicos(): void {
-    this.topicoSelecionado.set(null);
+    this.transicao.executar(() => this.topicoSelecionado.set(null), true);
   }
 
   /**
