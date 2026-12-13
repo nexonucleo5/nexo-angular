@@ -466,3 +466,49 @@ Tela por perfil: aluno `/dashboards`, professor `/professor-dashboard`, diretor 
 - [ ] Publicar um deploy de teste, manter o app aberto e conferir o aviso "nova versão disponível" e o botão "Atualizar agora".
 - [ ] Conferir visualmente, em tela real, as telas de configurações, avaliação, evasão e dashboard (alvos de 44 px, sombras e ausência de animação de entrada) e o rótulo de "Reduzir movimento" do sistema.
 - [ ] Decidir sobre as imagens órfãs e sobre os arquivos que faltam (`defaultUser.png`, `og-capa.png`).
+
+## Animações (branch 31)
+Spec `nexo-animacoes` (`.kiro/specs/nexo-animacoes`). Grupo 1 entregue: SPEC 19 (tokens e movimento reduzido), SPEC 13 (tempo certo) e a conciliação com a spec mobile anterior. Evidências em `C:\Users\olafe\Documents\nexo-31-evidencias\animacoes\grupo1\` e scripts em `...\scripts\animacoes\`.
+### Decisões
+- **Decisão 1 (ordem):** SPEC 19 e SPEC 13 primeiro; as demais em grupos de 2 a 4 SPECs por commit.
+- **Decisão 2 (conflito com a spec mobile):** as animações novas prevalecem. O bloco de `nexo-tokens.scss` que aplicava `animation: none !important` até 768 px e o `hover` com `transform: none` foram removidos; ficam o `--nx-shadow-mobile` (sombra estática de 6 px) e os 44 px de alvo de toque. `mobile-css.spec.ts` foi reescrito: a entrada existe a 390 px com duração de token e `.sem-animacoes` e `prefers-reduced-motion` seguem desligando.
+- **Decisão 7 (confirmada em 13/12/2026, antes marcada "a confirmar"):** transições de cor (`color`, `background-color`, `border-color`, `outline-color`) em hover e foco continuam permitidas, porque a troca de tema depende delas. `box-shadow` e propriedades de layout (`width`, `height`, `top`, `left`, `margin*`, `padding*`) não podem ser animadas.
+### Tokens (`:root` de `styles/nexo-tokens.scss`, valem para todos os perfis)
+| Token | Valor | Uso |
+|---|---|---|
+| `--nx-dur-feedback` | 40 ms | `:active` de botões |
+| `--nx-dur-antecipacao` | 100 ms | recuo antes do movimento |
+| `--nx-dur-fast` | 150 ms | hover, ícones, ações frequentes |
+| `--nx-dur-base` | 250 ms | menu, modais, exagero, confirmação |
+| `--nx-dur-slow` | 350 ms | entradas de tela, barras, elástico |
+| `--nx-dur-loading` | 1200 ms | esqueleto (única duração acima de 500 ms) |
+| `--nx-ease` / `--nx-ease-elastic` / `--nx-ease-out` | `cubic-bezier(0.2,0.8,0.2,1)` / `(0.34,1.56,0.64,1)` / `(0.16,1,0.3,1)` | easings |
+| `--nx-dist-1/2/3` | 4 / 8 / 16 px | deslocamentos |
+| `--nx-escala-pressionado` / `-exagero` / `-achatar-x` / `-achatar-y` | 0,97 / 1,25 / 1,05 / 0,92 | escalas |
+| `--nx-atraso-item` / `-secundario` / `-entrada` / `-barra-item` | 40 / 60 / 150 / 25 ms | atrasos (`-entrada` e `-barra-item` foram acrescentados para trocar os atrasos literais de 0,15 s, 0,2 s e 25 ms) |
+### Movimento reduzido
+Uma regra global em `styles.scss` (`@media (prefers-reduced-motion: reduce)` em `*, *::before, *::after`) põe `transition-duration` e `animation-duration` em 0,01 ms, atrasos em 0 e uma iteração. `0.01ms` em vez de `0s` mantém `animationend` e `transitionend` disparando, o que a saída de modais (grupo 4) usa para remover o nó. `.sem-animacoes` ficou equivalente e agora cobre o próprio `html` (antes o seletor só alcançava os descendentes, e o `transition` do `html` seguia valendo). Também zeram `::view-transition-group/old/new(*)`. O esqueleto fica estático nos dois casos.
+### Migração dos literais (SPEC 13)
+Mapeamento aplicado a todo `transition` e `animation` de `styles.scss`, `nexo-tokens.scss`, `app.scss` e dos SCSS de 32 componentes (132 declarações):
+| Antes | Depois |
+|---|---|
+| 0,15 s e 0,2 s (hover de cor, borda, opacidade, transform de card) | `var(--nx-dur-fast)` |
+| 0,25 s, 0,28 s e 0,3 s (tema, menu, interruptor, alerta de login) | `var(--nx-dur-base)` |
+| 0,4 s (`nx-pop`), 0,45 s, 0,5 s (`nx-rise` das colunas e de `meus-niveis-notas`), 0,55 s (`.login-form`), 0,6 s (`nx-draw`) | `var(--nx-dur-slow)` |
+| atraso 0,15 s e 0,2 s | `var(--nx-atraso-entrada)`; `25ms * i` vira `var(--nx-atraso-barra-item)`; `70ms * i` das colunas vira `var(--nx-atraso-item)` (40 ms; o limite de 250 ms entra no grupo 5) |
+| `ease`, `cubic-bezier(...)` | `var(--nx-ease)` |
+| esqueleto 1,2 s | `var(--nx-dur-loading)` (o `ease-in-out` fica, exceção) |
+Removido de `transition` por ser layout ou sombra: `box-shadow` (cards em `nexo-tokens.scss`, `login`, `meus-niveis-notas`), `width` e `height` de barras de dados (`dashboards`, `dashboard-professor`, `monitoramento-docente`, `relatorios-diretor`, `perfil-base`; as barras com `nx-draw` seguem animando por `scaleX`) e `gap` (`disciplina-detalhe`). `all` virou a lista `background-color, border-color, color, transform, opacity`. `background` virou `background-color`. Efeito visível: a sombra dos cards passa a trocar no hover sem transição (a camada de sombra por `opacity` entra no grupo 4).
+**Bootstrap:** `styles/bootstrap-enxuto.scss` define `$transition-base`, `$transition-fade`, `$btn-transition`, `$input-transition`, `$form-select-transition` e `$form-range-thumb-transition` com tokens e sem `box-shadow`, e põe `none` em `$transition-collapse`, `$transition-collapse-width`, `$form-switch-transition`, `$progress-bar-transition` e `$form-floating-transition` (`none`, não `null`: o `!default` do Bootstrap trata `null` como não definido e sobrescreve). No CSS gerado não sobra `transition` com duração literal. Fica a animação `progress-bar-stripes` (1 s linear) do Bootstrap, de classe que o Nexo não usa.
+**Exceções (`core/animacao-excecoes.ts`, com motivo):** `esqueleto-brilho`, `catalogo-girando`, `desafios-girando`, `conta-girando`, `girar` (spinners), `pulsar` (gravação do chat) e `conn-pulso` (conexão do chat).
+**Pendência registrada para o grupo 4:** `.main-content` (`styles.scss`) e o contêiner de `app.scss` ainda animam `margin-left`, `width` e `max-width` (recuo da barra lateral, agora com tokens). O teste `animacao-tokens.spec.ts` lista essa única exceção em `PENDENTE_GRUPO_4`; a tarefa 4.1 troca por `transform` e `opacity` e apaga a lista.
+### Testes e build (grupo 1)
+- `core/animacao-tokens.spec.ts` (novo): sem duração, atraso ou easing literal fora dos tokens e das exceções; sem layout nem `box-shadow` em `transition`; `@keyframes` só com `transform`, `opacity`, `filter` (e `background-position` no esqueleto); escala de 150, 250 e 350 ms e nada acima de 500 ms fora do loading; regra de movimento reduzido e `.sem-animacoes`.
+- `core/mobile-css.spec.ts` reescrito (Decisão 2).
+- `npm run test:ci`: 32 arquivos e 207 testes passando. `npm run build`: sem aviso; bundle inicial 503,73 kB brutos (501,82 kB antes) e `styles` 143,12 kB (143,03 kB antes); budgets de `angular.json` inalterados (não houve aumento).
+### Verificação no Chrome sem interface (grupo 1)
+Scripts: `lib-anim.mjs`, `anim-getanimations.mjs`, `anim-reduzido.mjs`, `anim-fps.mjs`. Telas: login, menu, Meus Conteúdos (professor), Catálogo (diretor), chat e configurações (aluno); 390x844 e 1280x800; tema claro e escuro.
+- **getAnimations:** 24 combinações OK, 122 animações vistas, só `transform`, `opacity`, `visibility`, cores de pintura e `background-position` (esqueleto). Durações vistas: 150, 250 e 350 ms, mais 1200 ms (esqueleto) e 1000 ms (pulso de conexão do chat). Transições computadas de layout: só as 2 pendentes do grupo 4 (`margin-left` e `width` em `main.main-content`).
+- **Movimento reduzido:** 48 de 48 OK (24 com `prefers-reduced-motion` emulado e 24 com `.sem-animacoes`): duração computada máxima de 0,01 ms, atraso zero, nenhuma animação em curso, esqueleto sem animação.
+- **FPS (390 px, CPU 4x, rolagem de 5 s):** Catálogo 60,3 fps, pior quadro 17,3 ms, 0 long tasks; chat 60,2 fps, 0 long tasks (a tela do aluno no seed não tem rolagem, então mediu só a pintura).
+- **Resultado por SPEC:** SPEC 19 OK; SPEC 13 OK (com a pendência do grupo 4 acima).

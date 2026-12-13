@@ -11,7 +11,7 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 0.2s, background-color 0.2s;
+  transition: border-color var(--nx-dur-fast), background-color var(--nx-dur-fast);
 
   &:hover { border-color: var(--nx-brand, #6D28D9); }
   &:focus-visible { outline: 2px solid var(--nx-brand, #6D28D9); outline-offset: 2px; }

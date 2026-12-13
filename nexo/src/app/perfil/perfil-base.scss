@@ -26,7 +26,7 @@
   border: 1px solid var(--border-color);
   padding: 30px;
   border-radius: 24px;
-  transition: transform 0.3s ease;
+  transition: transform var(--nx-dur-base) var(--nx-ease);
 
   &:hover { transform: translateY(-5px); }
 
@@ -120,7 +120,6 @@
 .linha-fill {
   height: 100%;
   border-radius: 10px;
-  transition: width 0.3s ease;
 }
 
 /* Itens de lista (turmas, alunos, docentes) */

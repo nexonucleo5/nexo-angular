@@ -18,39 +18,39 @@ Convenções:
 
 ## Tasks
 
-- [ ] 1. Grupo 1: SPEC 19 (tokens e movimento reduzido), SPEC 13 (tempo certo) e conciliação com o mobile
-  - [ ] 1.1 Criar os tokens de animação e a regra global de movimento reduzido
+- [x] 1. Grupo 1: SPEC 19 (tokens e movimento reduzido), SPEC 13 (tempo certo) e conciliação com o mobile
+  - [x] 1.1 Criar os tokens de animação e a regra global de movimento reduzido
     - Em `nexo/src/styles/nexo-tokens.scss`, no `:root` (fora do `$nx-escopo`), definir `--nx-dur-feedback`, `--nx-dur-antecipacao`, `--nx-dur-fast`, `--nx-dur-base`, `--nx-dur-slow`, `--nx-dur-loading`, `--nx-ease`, `--nx-ease-elastic`, `--nx-ease-out`, `--nx-dist-1/2/3`, `--nx-escala-*` e `--nx-atraso-*`
     - Em `styles.scss`, criar a regra `@media (prefers-reduced-motion: reduce)` global (durações em 0,01 ms, atraso zero, uma iteração) e alinhar `.sem-animacoes` a ela; incluir `::view-transition-*`
     - Criar `nexo/src/styles/movimento.scss` (vazio por enquanto, com o cabeçalho) e importá-lo em `styles.scss`
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.6, 1.7, 1.8, 1.9_
-  - [ ] 1.2 Migrar os literais de `styles.scss` e `nexo-tokens.scss` para tokens
+  - [x] 1.2 Migrar os literais de `styles.scss` e `nexo-tokens.scss` para tokens
     - Trocar cada `transition` e `animation` com valor literal por `var(--nx-dur-*)` e `var(--nx-ease*)`, mapeando ao token mais próximo (0.2s e 0.25s para `--nx-dur-base` ou `--nx-dur-fast`, 0.28s e 0.3s para `--nx-dur-base`, 0.5s para `--nx-dur-slow`, 0.6s de `nx-draw` para `--nx-dur-slow`, esqueleto para `--nx-dur-loading`)
     - Trocar `nx-draw` e `nx-pop` por durações de token e `nx-rise` de 500 ms para `--nx-dur-slow`
     - Registrar a tabela "seletor, antes, token" para a Documentacao
     - _Requirements: 1.5, 2.1, 2.2, 2.3, 2.4, 2.6_
-  - [ ] 1.3 Migrar os literais dos SCSS de componentes
+  - [x] 1.3 Migrar os literais dos SCSS de componentes
     - Cobrir `meus-niveis-notas`, `gestao-evasao`, `dashboards`, `relatorios-diretor`, `login`, `chat`, `notas-engajamento`, `admin-dashboard`, `disciplina-detalhe`, `cadastro`, `dashboard-professor`, `materias`, `settings-base` e os demais com `transition` ou `animation` (listar por busca)
     - Substituir propriedades de layout ou `box-shadow` em `transition` por `transform` e `opacity`
     - Sobrescrever com token as durações literais que vêm do Bootstrap, ou registrar a exceção
     - Criar `nexo/src/app/core/animacao-excecoes.ts` com as exceções de Loading (esqueleto, `girando`, pulsos de gravação) e o motivo de cada uma
     - Conferir que `anyComponentStyle` não estoura o budget
     - _Requirements: 1.5, 1.12, 2.1, 2.3, 2.4, 3.3, 3.4_
-  - [ ] 1.4 Conciliar com a spec mobile anterior
+  - [x] 1.4 Conciliar com a spec mobile anterior
     - Remover de `nexo-tokens.scss` o bloco `@media (max-width: 767.98px)` que aplica `animation: none !important` e o `hover` com `transform: none`; manter `--nx-shadow-mobile`, a sombra estática do mobile e os 44 px
     - Reescrever `nexo/src/app/core/mobile-css.spec.ts` conforme a Decisão 2 (animações de entrada existem em 390 px com duração de token; 44 px e `--nx-shadow-mobile` seguem; `.sem-animacoes` e `prefers-reduced-motion` desligam)
     - Registrar o conflito resolvido na Documentacao
     - _Requirements: 3.1, 3.2, 3.6, 22.5_
-  - [ ] 1.5 Escrever os testes de varredura, escala e movimento reduzido
+  - [x] 1.5 Escrever os testes de varredura, escala e movimento reduzido
     - Criar `nexo/src/app/core/animacao-tokens.spec.ts`: sem duração, atraso ou easing literal fora de `nexo-tokens.scss` e `animacao-excecoes.ts`; sem propriedades proibidas em `transition` e keyframes; escala 150, 250 e 350 ms; nenhum token acima de 500 ms exceto `--nx-dur-loading`
     - Teste de movimento reduzido: a regra global e `.sem-animacoes` zeram durações; esqueleto estático
     - _Requirements: 1.10, 1.11, 2.7, 3.7_
-  - [ ] 1.6 Criar o Verificador_CDP
+  - [x] 1.6 Criar o Verificador_CDP
     - Em `C:\Users\olafe\Documents\nexo-31-evidencias\scripts\animacoes\`, criar a base `lib-anim.mjs` (Chrome sem interface, WebSocket nativo, login por perfil, emulação 390x844 e 1280x800, tema claro e escuro) derivada de `lib.mjs`, `medir.mjs` e `login.mjs`
     - Criar `anim-getanimations.mjs`, `anim-reduzido.mjs` e `anim-fps.mjs` (CPU 4x, rolagem de 5 s no Catálogo e no chat, FPS e `longtask`)
     - Não alterar código de aplicação
     - _Requirements: 23.1, 23.2, 23.3, 23.4, 23.6, 23.7, 23.8, 23.9_
-  - [ ] 1.7 Fechar o grupo 1
+  - [x] 1.7 Fechar o grupo 1
     - `npm run test:ci` e `npm run build` em `nexo/`
     - Rodar `anim-getanimations`, `anim-reduzido` e `anim-fps` nas telas principais (login, menu, Meus Conteúdos, Catálogo, chat, configurações) em 390 px e 1280 px, claro e escuro; salvar em `animacoes\grupo1\`
     - Registrar na `DOCUMENTACAO-PROJETO-APLICADO.md` a seção "Animações" (tokens, tabela de durações, Decisões 1 e 2, divergências, resultado por SPEC 19 e 13 como OK, FALHOU ou NÃO TESTADO)

@@ -3,7 +3,7 @@
 /* Botões de exportação */
 .btn-export {
   padding: 10px 18px; border-radius: 10px; border: none; font-weight: 600;
-  font-size: 13px; cursor: pointer; transition: opacity 0.2s;
+  font-size: 13px; cursor: pointer; transition: opacity var(--nx-dur-fast);
   display: inline-flex; align-items: center; gap: 8px; color: white;
   &:hover { opacity: 0.9; }
   &.pdf   { background: #DC2626; }
@@ -14,7 +14,7 @@
 .card-glass {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 18px; transition: background-color 0.3s;
+  border-radius: 18px; transition: background-color var(--nx-dur-base);
 }
 
 .filter-group {
@@ -27,7 +27,7 @@
   border: 1px solid var(--border-color);
   border-radius: 10px; padding: 8px 14px;
   color: var(--text-main) !important;
-  font-size: 14px; cursor: pointer; transition: border-color 0.2s;
+  font-size: 14px; cursor: pointer; transition: border-color var(--nx-dur-fast);
   option { background: var(--bg-card); color: var(--text-main); }
   &:focus { outline: none; border-color: var(--nx-brand, #6D28D9); }
 }
@@ -38,7 +38,7 @@
   border: 1px solid var(--border-color);
   border-radius: 18px; padding: 20px;
   display: flex; flex-direction: column;
-  transition: transform 0.2s;
+  transition: transform var(--nx-dur-fast);
   &:hover { transform: translateY(-2px); }
 }
 
@@ -70,7 +70,7 @@
 
 .bar-fill {
   width: 100%; border-radius: 6px 6px 0 0;
-  background: #2ec4b6; transition: height 0.6s ease;
+  background: #2ec4b6; 
   display: flex; align-items: flex-start; justify-content: center;
   position: relative;
   &.danger { background: #e74c3c; }
@@ -94,13 +94,13 @@
 .integration-item {
   background: var(--hover-overlay);
   border: 1px solid var(--border-color);
-  border-radius: 14px; transition: background 0.2s;
+  border-radius: 14px; transition: background-color var(--nx-dur-fast);
   &:hover { background: var(--bg-input); }
 }
 
 /* Rows de gargalos */
 .access-row {
-  border-bottom: 1px solid var(--border-color); transition: background 0.2s;
+  border-bottom: 1px solid var(--border-color); transition: background-color var(--nx-dur-fast);
   &:last-child { border-bottom: none; }
   &:hover { background: var(--hover-overlay); border-radius: 10px; }
 }

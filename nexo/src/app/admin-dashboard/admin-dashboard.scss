@@ -7,7 +7,7 @@
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 14px;
-  transition: border-color 0.2s;
+  transition: border-color var(--nx-dur-fast);
   &:hover { border-color: var(--nx-brand, #6D28D9); }
 }
 
@@ -25,7 +25,7 @@
   display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px;
   padding: 6px 8px; margin-inline: -8px; border-radius: 10px;
   text-decoration: none;
-  transition: background-color 0.15s;
+  transition: background-color var(--nx-dur-fast);
   &:last-child { margin-bottom: 0; }
   &:hover { background: var(--hover-overlay); }
 }
@@ -52,7 +52,7 @@
 /* Barras preenchem ao carregar (nx-draw); desligado sem animações */
 .ocupacao-barra span {
   transform-origin: left center;
-  animation: nx-draw 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+  animation: nx-draw var(--nx-dur-slow) var(--nx-ease) var(--nx-atraso-entrada) both;
 }
 :host-context(.sem-animacoes) :is(.ocupacao-barra span) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { :is(.ocupacao-barra span) { animation: none !important; } }

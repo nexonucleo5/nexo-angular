@@ -1,3 +1,4 @@
+@use './styles/movimento';
 html[data-theme='light'] {
   --bg-primary:    #f6f6f7;
   --bg-card:       #ffffff;
@@ -61,7 +62,7 @@ html, body {
   background-color: var(--bg-primary);
   color: var(--text-main);
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  transition: background-color 0.3s, color 0.3s;
+  transition: background-color var(--nx-dur-base), color var(--nx-dur-base);
   overflow-x: hidden;
 }
 
@@ -127,7 +128,7 @@ app-menu,
      saía a barra horizontal no rodapé da barra. */
   overflow-y: auto;
   overflow-x: hidden;
-  transition: background-color 0.3s, border-color 0.3s;
+  transition: background-color var(--nx-dur-base), border-color var(--nx-dur-base);
 }
 
 /* Abrir e fechar mora só nos hosts, nunca no .sidebar de dentro: ele é fixed e,
@@ -138,8 +139,7 @@ app-menu,
 app-menu {
   transform: translateX(-100%);
   visibility: hidden;
-  transition: transform 0.28s ease, visibility 0.28s ease,
-    background-color 0.3s, border-color 0.3s;
+  transition: transform var(--nx-dur-base) var(--nx-ease), visibility var(--nx-dur-base) var(--nx-ease), background-color var(--nx-dur-base), border-color var(--nx-dur-base);
   will-change: transform;
 }
 
@@ -163,8 +163,9 @@ app-menu {
   max-width: 100%;
   box-sizing: border-box;
   overflow-x: hidden;
-  transition: margin-left 0.28s ease, width 0.28s ease, max-width 0.28s ease,
-    background-color 0.3s;
+  /* shortcut: margin-left, width e max-width ainda animam o recuo do conteudo; o grupo 4 (menu por transform) remove, ate la fica listado em animacao-tokens.spec.ts */
+  transition: margin-left var(--nx-dur-base) var(--nx-ease), width var(--nx-dur-base) var(--nx-ease), max-width var(--nx-dur-base) var(--nx-ease),
+    background-color var(--nx-dur-base);
 }
 
 .app-layout.menu-aberto .main-content {
@@ -262,7 +263,7 @@ app-menu {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  transition: background-color 0.3s;
+  transition: background-color var(--nx-dur-base);
   position: sticky;
   top: 0;
   width: 100%;
@@ -296,7 +297,7 @@ app-menu {
     width: 100%;
     border-radius: 3px;
     background: var(--nx-brand-deep, #5B21B6);
-    transition: transform 0.25s ease, opacity 0.2s ease;
+    transition: transform var(--nx-dur-base) var(--nx-ease), opacity var(--nx-dur-fast) var(--nx-ease);
   }
 
   &:hover { background: color-mix(in srgb, var(--nx-brand, #6D28D9) 10%, transparent); }
@@ -420,7 +421,7 @@ app-menu {
   background: var(--nx-brand-deep, #5B21B6);
   color: white; border: none; border-radius: 12px;
   font-weight: 600; padding: 10px 20px; cursor: pointer;
-  transition: opacity 0.2s;
+  transition: opacity var(--nx-dur-fast);
   &:hover { opacity: 0.9; color: white; }
 }
 
@@ -447,7 +448,7 @@ select.form-control,
   border-radius: 12px;
   padding: 10px 15px;
   width: 100%;
-  transition: border-color 0.2s;
+  transition: border-color var(--nx-dur-fast);
 
   &:focus {
     background-color: var(--bg-input);
@@ -473,7 +474,7 @@ select.form-control,
   border: 1px solid var(--border-color);
   border-radius: 14px;
   padding: 8px 14px;
-  transition: border-color 0.2s;
+  transition: border-color var(--nx-dur-fast);
 
   :is(i, .ic) { color: var(--text-muted); margin-right: 10px; }
 
@@ -507,7 +508,7 @@ select.form-control,
   border: 1px solid var(--border-color);
   border-radius: 20px;
   padding: 20px;
-  transition: transform 0.2s;
+  transition: transform var(--nx-dur-fast);
   &:hover { transform: translateY(-2px); }
 
   .icon-square {
@@ -566,12 +567,32 @@ body.modo-foco-ativo {
   .main-content > .marca-fundo { display: none; }
 }
 
-.sem-animacoes {
+/* Movimento reduzido (SPEC 19). 0.01ms, e não 0s, para que animationend e
+   transitionend continuem disparando (a saída de modais remove o nó neles). */
+@media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
-    transition-duration: 0s !important;
-    animation-duration: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
   }
 }
+.sem-animacoes {
+  &, *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.01ms !important; }
+}
+html.sem-animacoes::view-transition-group(*),
+html.sem-animacoes::view-transition-old(*),
+html.sem-animacoes::view-transition-new(*) { animation-duration: 0.01ms !important; }
 
 /* Troca de tema atômica.
    Cada caixa declara a sua própria transição de cor (0.2s aqui, 0.3s ali, e
@@ -644,7 +665,7 @@ html.alto-contraste {
   padding: 20px;
   height: 100%; /* cards da mesma linha alinham mesmo com rótulos de 1 ou 2 linhas */
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  transition: transform 0.2s;
+  transition: transform var(--nx-dur-fast);
   &:hover { transform: translateY(-2px); }
 
   h2 { font-size: clamp(24px, 2.2vw, 32px); }
@@ -662,7 +683,7 @@ html.alto-contraste {
 .search-box {
   display: flex; align-items: center; padding: 10px 14px;
   background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 14px;
-  transition: border-color 0.2s;
+  transition: border-color var(--nx-dur-fast);
   &:focus-within { border-color: var(--nx-brand, #6D28D9); }
   :is(i, .ic)     { color: var(--text-muted); margin-right: 8px; }
   input { background: transparent; border: none; color: var(--text-main); width: 100%;
@@ -681,7 +702,7 @@ html.alto-contraste {
 .btn-dark-custom {
   background: var(--bg-input); border: 1px solid var(--border-color);
   color: var(--text-main); border-radius: 12px; padding: 10px 20px;
-  font-weight: 600; cursor: pointer; transition: border-color 0.2s;
+  font-weight: 600; cursor: pointer; transition: border-color var(--nx-dur-fast);
   &:hover { border-color: var(--nx-brand, #6D28D9); }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
@@ -689,7 +710,7 @@ html.alto-contraste {
 .gradient-btn {
   background: var(--nx-brand-deep, #5B21B6);
   color: white; border: none; border-radius: 10px;
-  font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+  font-weight: 600; cursor: pointer; transition: opacity var(--nx-dur-fast);
   &:hover { opacity: 0.9; }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
@@ -699,14 +720,14 @@ html.alto-contraste {
   border: 1px solid var(--border-color);
   border-radius: 18px;
   height: 100%;
-  transition: transform 0.2s, border-color 0.2s;
+  transition: transform var(--nx-dur-fast), border-color var(--nx-dur-fast);
   &:hover { transform: translateY(-2px); border-color: var(--nx-brand, #6D28D9); }
 }
 
 .student-row-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 18px; transition: transform 0.2s;
+  border-radius: 18px; transition: transform var(--nx-dur-fast);
   &:hover { transform: translateY(-2px); }
   &.alert-border { border-color: rgba(239, 68, 68, 0.4); }
 }
@@ -851,7 +872,7 @@ button, a, select, label, summary, [role="button"], input:not([type="text"]):not
   border-radius: 8px;
   background: linear-gradient(90deg, var(--hover-overlay) 0%, var(--border-color) 50%, var(--hover-overlay) 100%);
   background-size: 200% 100%;
-  animation: esqueleto-brilho 1.2s ease-in-out infinite;
+  animation: esqueleto-brilho var(--nx-dur-loading) ease-in-out infinite;
 }
 @keyframes esqueleto-brilho {
   from { background-position: 100% 0; }

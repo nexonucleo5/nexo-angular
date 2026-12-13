@@ -41,7 +41,7 @@ $color-red:    #ef4444;
 
 /* Linha de aluno */
 .student-row {
-  transition: background 0.2s;
+  transition: background-color var(--nx-dur-fast);
   &:hover { background: var(--hover-overlay); }
 
   /* Nome + turma de um lado, métricas do outro. Sem poder encolher, o nome do
@@ -90,7 +90,6 @@ $color-red:    #ef4444;
 
 .subject-line-fill {
   height: 100%; border-radius: 10px;
-  transition: width 0.8s ease;
   &.blue-fill   { background: #2E73F6; }
   &.green-fill  { background: #15803D; }
   &.orange-fill { background: var(--nx-accent, #0FA3C2); }
@@ -117,7 +116,7 @@ $color-red:    #ef4444;
 /* Barras preenchem ao carregar (nx-draw); desligado sem animações */
 .subject-line-fill {
   transform-origin: left center;
-  animation: nx-draw 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+  animation: nx-draw var(--nx-dur-slow) var(--nx-ease) var(--nx-atraso-entrada) both;
 }
 :host-context(.sem-animacoes) :is(.subject-line-fill) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { :is(.subject-line-fill) { animation: none !important; } }

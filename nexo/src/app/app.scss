@@ -35,7 +35,7 @@
   box-sizing: border-box;
   overflow-x: hidden;
   background-color: var(--bg-primary);
-  transition: margin-left 0.3s ease, width 0.3s ease, background-color 0.3s;
+  transition: margin-left var(--nx-dur-base) var(--nx-ease), width var(--nx-dur-base) var(--nx-ease), background-color var(--nx-dur-base);
 }
 
 .top-header {
@@ -51,7 +51,7 @@
   justify-content: space-between;
   width: 100%;
   box-sizing: border-box;
-  transition: background-color 0.3s, border-color 0.3s;
+  transition: background-color var(--nx-dur-base), border-color var(--nx-dur-base);
 }
 
 /* No celular a barra abre cobrindo a tela inteira (styles.scss, seção 3.2) e o
@@ -92,7 +92,7 @@ router-outlet + * {
   padding: 6px 14px;
   font-size: 13px; font-weight: 600;
   cursor: pointer; white-space: nowrap;
-  transition: border-color 0.2s;
+  transition: border-color var(--nx-dur-fast);
   &:hover { border-color: var(--nx-brand, #6D28D9); }
 }
 

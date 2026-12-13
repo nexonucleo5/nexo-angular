@@ -16,7 +16,7 @@
     font-weight: 600;
     font-size: 14px;
     border-radius: var(--nx-radius-card, 14px);
-    transition: all 0.2s ease;
+    transition: background-color var(--nx-dur-fast) var(--nx-ease), border-color var(--nx-dur-fast) var(--nx-ease), color var(--nx-dur-fast) var(--nx-ease), transform var(--nx-dur-fast) var(--nx-ease), opacity var(--nx-dur-fast) var(--nx-ease);
     cursor: pointer;
 
     &:hover { color: var(--text-main); }
@@ -51,7 +51,7 @@
   color: var(--text-main);
   width: 34px; height: 34px; border-radius: 8px;
   display: flex; align-items: center; justify-content: center;
-  transition: all 0.2s; cursor: pointer;
+  transition: background-color var(--nx-dur-fast), border-color var(--nx-dur-fast), color var(--nx-dur-fast), transform var(--nx-dur-fast), opacity var(--nx-dur-fast); cursor: pointer;
   &:hover { border-color: var(--text-muted); }
   &.btn-delete:hover { background: rgba(255, 61, 0, 0.1); color: #ff3d00; border-color: #ff3d00; }
 }

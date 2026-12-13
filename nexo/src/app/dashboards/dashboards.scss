@@ -15,7 +15,7 @@
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--nx-radius-card, 14px); padding: 22px; height: 100%;
-  transition: transform 0.2s;
+  transition: transform var(--nx-dur-fast);
   &:hover { transform: translateY(-2px); }
 }
 .summary-card-top { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
@@ -61,7 +61,7 @@
   height: 7px; background: var(--border-color); border-radius: 10px; overflow: hidden;
 }
 .subject-line-fill {
-  height: 100%; border-radius: 10px; transition: width 0.6s ease;
+  height: 100%; border-radius: 10px; 
   &.blue-fill   { background: #2E73F6; }
   &.green-fill  { background: #15803D; }
   &.purple-fill { background: var(--nx-brand-deep, #5B21B6); }
@@ -72,7 +72,7 @@
 .rank-item-card {
   background: var(--hover-overlay);
   border: 1px solid var(--border-color);
-  border-radius: 14px; padding: 14px; transition: background 0.2s;
+  border-radius: 14px; padding: 14px; transition: background-color var(--nx-dur-fast);
   &.user-is-me { border-color: var(--nx-brand, #6D28D9); background: color-mix(in srgb, var(--nx-brand, #6D28D9) 6%, transparent); }
 }
 .rank-position { font-size: 18px; font-weight: 800; color: var(--text-muted); min-width: 36px; }
@@ -94,7 +94,7 @@
 .btn-action-primary {
   background: var(--nx-brand-deep, #5B21B6);
   color: white; border: none; padding: 12px 22px; border-radius: 14px;
-  font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+  font-weight: 600; cursor: pointer; transition: opacity var(--nx-dur-fast);
   &:hover { opacity: 0.9; }
 }
 .achievement-emoji { font-size: 24px; }
@@ -115,7 +115,7 @@
 /* Barras preenchem ao carregar (nx-draw); desligado sem animações */
 .summary-progress-fill, .subject-line-fill {
   transform-origin: left center;
-  animation: nx-draw 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+  animation: nx-draw var(--nx-dur-slow) var(--nx-ease) var(--nx-atraso-entrada) both;
 }
 :host-context(.sem-animacoes) :is(.summary-progress-fill, .subject-line-fill) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { :is(.summary-progress-fill, .subject-line-fill) { animation: none !important; } }

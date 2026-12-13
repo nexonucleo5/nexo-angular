@@ -70,7 +70,7 @@
   appearance: none; -webkit-appearance: none;
   background: var(--border-color);
   border-radius: 13px; position: relative;
-  transition: background 0.3s; flex-shrink: 0;
+  transition: background-color var(--nx-dur-base); flex-shrink: 0;
   outline: none;
 
   &::before {
@@ -79,7 +79,7 @@
     top: 3px; left: 3px;
     background: white;
     box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-    transition: transform 0.3s;
+    transition: transform var(--nx-dur-base);
   }
 
   &:checked {
@@ -100,7 +100,7 @@
   font-size: 14px;
   outline: none;
   flex-shrink: 0;
-  transition: border-color 0.2s;
+  transition: border-color var(--nx-dur-fast);
   &:focus { border-color: var(--nx-brand, #6D28D9); }
 }
 
@@ -118,7 +118,7 @@
   background: var(--nx-brand-deep, #5B21B6);
   color: white; border: none; border-radius: 12px;
   padding: 12px 20px; font-weight: 600; cursor: pointer;
-  transition: opacity 0.2s; width: 100%;
+  transition: opacity var(--nx-dur-fast); width: 100%;
   &:hover { opacity: 0.9; }
 }
 
@@ -126,7 +126,7 @@
   background: rgba(239, 68, 68, 0.1);
   color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2);
   border-radius: 12px; padding: 12px 20px; font-weight: 600;
-  cursor: pointer; transition: background 0.2s; width: 100%;
+  cursor: pointer; transition: background-color var(--nx-dur-fast); width: 100%;
   &:hover { background: rgba(239, 68, 68, 0.18); }
 }
 

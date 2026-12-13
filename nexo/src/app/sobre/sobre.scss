@@ -30,7 +30,7 @@
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 16px;
-  transition: border-color 0.2s;
+  transition: border-color var(--nx-dur-fast);
 
   /* O perfil de quem está lendo ganha destaque: a pergunta que traz alguém aqui
      costuma ser "o que EU posso fazer". */

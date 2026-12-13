@@ -5,7 +5,7 @@
   border: 1px solid var(--border-color);
   border-radius: 14px;
   overflow: hidden;
-  transition: border-color 0.2s;
+  transition: border-color var(--nx-dur-fast);
   &.aberta { border-color: var(--nx-brand, #6D28D9); }
 }
 

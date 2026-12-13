@@ -44,7 +44,7 @@
   font-size: 14px;
   cursor: pointer;
   white-space: nowrap;
-  transition: opacity 0.2s, border-color 0.2s;
+  transition: opacity var(--nx-dur-fast), border-color var(--nx-dur-fast);
 
   &:hover:not(:disabled) { border-color: var(--nx-brand, #6D28D9); }
   &:disabled { opacity: 0.6; cursor: default; }

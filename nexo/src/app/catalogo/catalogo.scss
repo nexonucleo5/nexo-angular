@@ -12,7 +12,7 @@
   border-radius: 14px;
   padding: 12px 14px;
   text-align: left; width: 100%; cursor: pointer;
-  transition: border-color 0.2s;
+  transition: border-color var(--nx-dur-fast);
   &:hover { border-color: var(--nx-brand, #6D28D9); }
   &.selecionada { border-color: var(--nx-brand, #6D28D9); background: var(--hover-overlay); }
 }
@@ -21,7 +21,7 @@
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 14px;
-  transition: border-color 0.2s;
+  transition: border-color var(--nx-dur-fast);
   &:hover { border-color: var(--nx-brand, #6D28D9); }
 
   /* Fora do ar fica apagado: a lista mistura publicado e não, e a diferença
@@ -42,7 +42,7 @@
   border-radius: 8px;
   width: 28px; height: 22px; line-height: 1;
   display: flex; align-items: center; justify-content: center;
-  cursor: pointer; transition: border-color 0.2s;
+  cursor: pointer; transition: border-color var(--nx-dur-fast);
   &:hover:not(:disabled) { border-color: var(--nx-brand, #6D28D9); }
   &:disabled { opacity: 0.35; cursor: not-allowed; }
 }

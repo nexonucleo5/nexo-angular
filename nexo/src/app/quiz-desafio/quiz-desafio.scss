@@ -6,7 +6,7 @@
   color: var(--text-muted);
   text-decoration: none;
   font-weight: 600;
-  transition: color 0.2s;
+  transition: color var(--nx-dur-fast);
   &:hover { color: var(--nx-brand, #6D28D9); }
 }
 
@@ -53,7 +53,7 @@
   font-size: 14px;
   color: var(--text-main);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color var(--nx-dur-fast) var(--nx-ease), border-color var(--nx-dur-fast) var(--nx-ease), color var(--nx-dur-fast) var(--nx-ease), transform var(--nx-dur-fast) var(--nx-ease), opacity var(--nx-dur-fast) var(--nx-ease);
 
   &:hover:not(:disabled) { border-color: var(--nx-brand, #6D28D9); }
   &:disabled { cursor: default; }
@@ -77,7 +77,7 @@
   border: 1px solid var(--border-color);
   color: var(--text-main); border-radius: 12px;
   padding: 10px 20px; font-weight: 600;
-  transition: all 0.2s; cursor: pointer;
+  transition: background-color var(--nx-dur-fast), border-color var(--nx-dur-fast), color var(--nx-dur-fast), transform var(--nx-dur-fast), opacity var(--nx-dur-fast); cursor: pointer;
   &:hover { border-color: var(--nx-brand, #6D28D9); color: var(--nx-brand, #6D28D9); }
 }
 
@@ -88,7 +88,7 @@
   font-weight: 600;
   border-radius: 12px;
   padding: 10px 24px;
-  transition: opacity 0.2s;
+  transition: opacity var(--nx-dur-fast);
   &:hover:not(:disabled) { opacity: 0.9; color: white; }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }

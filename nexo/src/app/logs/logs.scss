@@ -23,7 +23,7 @@
     white-space: nowrap;
     color: var(--text-soft);
     cursor: pointer;
-    transition: background-color 0.15s, color 0.15s;
+    transition: background-color var(--nx-dur-fast), color var(--nx-dur-fast);
 
     &:hover { color: var(--text-main); }
     &.ativa { background: #7c3aed; color: #fff; }

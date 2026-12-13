@@ -8,7 +8,7 @@
   border: 1px solid var(--border-color);
   border-radius: 18px; padding: 20px;
   display: flex; align-items: center; justify-content: space-between;
-  transition: transform 0.2s;
+  transition: transform var(--nx-dur-fast);
   &:hover { transform: translateY(-2px); }
 }
 
@@ -42,7 +42,7 @@
 .bar-multi    { display: flex; gap: 4px; align-items: flex-end; height: 130px; width: 100%; }
 
 .bar {
-  flex: 1; border-radius: 6px 6px 0 0; transition: height 0.6s ease;
+  flex: 1; border-radius: 6px 6px 0 0; 
   &.blue   { background: rgba(33,150,243,0.5); }
   &.green  { background: rgba(6,210,94,0.5); }
   &.orange { background: rgba(245,158,11,0.5); }
@@ -67,7 +67,7 @@
 .teacher-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 20px; transition: transform 0.2s;
+  border-radius: 20px; transition: transform var(--nx-dur-fast);
   &:hover { transform: translateY(-2px); }
 }
 .teacher-avatar {
@@ -93,7 +93,7 @@
   width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border-color);
   background: var(--bg-input); color: var(--text-muted); font-size: 16px;
   display: inline-flex; align-items: center; justify-content: center;
-  transition: all 0.2s; cursor: pointer;
+  transition: background-color var(--nx-dur-fast), border-color var(--nx-dur-fast), color var(--nx-dur-fast), transform var(--nx-dur-fast), opacity var(--nx-dur-fast); cursor: pointer;
   &:hover { border-color: var(--nx-brand, #6D28D9); color: var(--nx-brand, #6D28D9); }
 }
 /* No celular as 4 métricas viram grade 2x2: lado a lado em ~300px os rótulos

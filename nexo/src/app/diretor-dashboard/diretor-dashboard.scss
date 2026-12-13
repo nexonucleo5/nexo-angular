@@ -10,7 +10,7 @@
   border: 1px solid var(--border-color);
   border-radius: 20px;
   padding: 22px;
-  transition: transform 0.2s;
+  transition: transform var(--nx-dur-fast);
   &:hover { transform: translateY(-2px); }
 
   .text-main  { color: var(--text-main)  !important; }
@@ -40,7 +40,7 @@
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: 20px;
-  transition: background-color 0.3s;
+  transition: background-color var(--nx-dur-base);
 }
 
 .chart-area {
@@ -52,7 +52,7 @@
 /* Alunos em risco */
 .student-row {
   border-radius: 14px;
-  transition: background 0.2s;
+  transition: background-color var(--nx-dur-fast);
   &:hover { background: var(--hover-overlay); }
 }
 
@@ -79,6 +79,6 @@
 .custom-link-btn {
   color: var(--text-muted) !important;
   font-size: 13px;
-  transition: color 0.2s;
+  transition: color var(--nx-dur-fast);
   &:hover { color: var(--nx-brand, #6D28D9) !important; }
 }

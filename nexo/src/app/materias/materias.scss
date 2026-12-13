@@ -31,7 +31,7 @@
   border: 1px solid var(--border-color);
   border-radius: 30px;
   color: var(--text-main);
-  transition: border-color 0.2s;
+  transition: border-color var(--nx-dur-fast);
   &:focus-within { border-color: var(--nx-brand, #6D28D9); }
   :is(i, .ic)     { color: var(--text-muted); }
   input {
@@ -53,7 +53,7 @@
 }
 .dropdown-item {
   padding: 12px 18px; font-size: 14px; color: var(--text-main); cursor: pointer;
-  transition: background 0.2s;
+  transition: background-color var(--nx-dur-fast);
   &:hover { background: var(--hover-overlay); }
 }
 
@@ -61,7 +61,7 @@
 .subject-card {
   background: var(--bg-card) !important;
   border: 1px solid var(--border-color);
-  border-radius: var(--nx-radius-card, 14px); transition: transform 0.2s;
+  border-radius: var(--nx-radius-card, 14px); transition: transform var(--nx-dur-fast);
   &:hover { transform: translateY(-3px); }
 }
 
@@ -92,7 +92,7 @@
   background: var(--bg-card) !important;
   border: 1px solid var(--border-color);
   border-radius: var(--nx-radius-card, 14px); padding: 24px; text-align: center;
-  transition: transform 0.2s;
+  transition: transform var(--nx-dur-fast);
   &:hover { transform: translateY(-2px); }
   .stat-number { font-size: 28px; font-weight: 800; color: var(--text-main) !important; margin-bottom: 4px; }
 }
@@ -112,7 +112,7 @@
   padding: 8px 14px;
   font-size: 14px; font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
+  transition: border-color var(--nx-dur-fast), background-color var(--nx-dur-fast);
 
   &:hover { border-color: var(--nx-brand, #6D28D9); }
 

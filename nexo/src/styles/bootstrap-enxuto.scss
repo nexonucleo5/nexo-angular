@@ -5,6 +5,18 @@
  * Para usar outra parte, descomente/adicione o @import dela abaixo.
  */
 @import '../../node_modules/bootstrap/scss/functions';
+// Transicoes do Bootstrap com tokens do Nexo (SPEC 19): sem box-shadow, width nem height. "none" e não null: o !default do Bootstrap sobrescreve null.
+$transition-base: color var(--nx-dur-fast) var(--nx-ease), background-color var(--nx-dur-fast) var(--nx-ease), border-color var(--nx-dur-fast) var(--nx-ease);
+$transition-fade: opacity var(--nx-dur-fast) var(--nx-ease);
+$transition-collapse: none;
+$transition-collapse-width: none;
+$btn-transition: color var(--nx-dur-fast) var(--nx-ease), background-color var(--nx-dur-fast) var(--nx-ease), border-color var(--nx-dur-fast) var(--nx-ease);
+$input-transition: border-color var(--nx-dur-fast) var(--nx-ease);
+$form-switch-transition: none;
+$form-select-transition: $input-transition;
+$form-range-thumb-transition: background-color var(--nx-dur-fast) var(--nx-ease), border-color var(--nx-dur-fast) var(--nx-ease);
+$progress-bar-transition: none;
+$form-floating-transition: none;
 @import '../../node_modules/bootstrap/scss/variables';
 @import '../../node_modules/bootstrap/scss/variables-dark';
 @import '../../node_modules/bootstrap/scss/maps';

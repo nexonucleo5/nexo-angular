@@ -17,7 +17,7 @@
     font-weight: 600;
     font-size: 14px;
     border-radius: var(--nx-radius-card, 14px);
-    transition: all 0.2s ease;
+    transition: background-color var(--nx-dur-fast) var(--nx-ease), border-color var(--nx-dur-fast) var(--nx-ease), color var(--nx-dur-fast) var(--nx-ease), transform var(--nx-dur-fast) var(--nx-ease), opacity var(--nx-dur-fast) var(--nx-ease);
     cursor: pointer;
 
     &:hover { color: var(--text-main); }
@@ -38,7 +38,7 @@
   border-radius: 12px;
   cursor: pointer;
   background: transparent;
-  transition: background 0.2s;
+  transition: background-color var(--nx-dur-fast);
   border: 1px solid transparent;
 
   &:hover { background: var(--hover-overlay); }
@@ -108,14 +108,14 @@
 .notice-card {
   background: var(--hover-overlay);
   border-radius: 12px;
-  transition: transform 0.2s;
+  transition: transform var(--nx-dur-fast);
   &:hover { transform: translateY(-2px); }
 }
 
 .duvida-row {
   background: transparent;
   border-radius: 12px;
-  transition: background 0.2s;
+  transition: background-color var(--nx-dur-fast);
   &:hover { background: var(--hover-overlay); }
 }
 

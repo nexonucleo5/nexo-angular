@@ -29,7 +29,7 @@
 .contato-item {
   border: 1px solid var(--border-color);
   border-radius: 14px; cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  transition: background-color var(--nx-dur-fast), border-color var(--nx-dur-fast);
   &:hover { background: var(--hover-overlay); }
   &.active { border-color: var(--nx-brand, #6D28D9); background: var(--hover-overlay); }
 }
@@ -167,7 +167,7 @@
   color: var(--text-muted);
   border-radius: 8px;
   opacity: 0;
-  transition: opacity 0.15s, color 0.15s, background 0.15s;
+  transition: opacity var(--nx-dur-fast), color var(--nx-dur-fast), background-color var(--nx-dur-fast);
   .ic { margin: 0; }
   &:hover, &:focus-visible { color: #ef4444; background: rgba(239, 68, 68, 0.1); opacity: 1; }
 }
@@ -201,7 +201,7 @@
   color: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background-color var(--nx-dur-fast);
   &:hover { background: color-mix(in srgb, currentColor 13%, transparent); }
   &:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
 }

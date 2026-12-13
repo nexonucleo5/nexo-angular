@@ -109,7 +109,7 @@
   background-color: var(--nx-field, #FFFFFF);
   border: 1px solid var(--nx-line, #B2A8CC);
   color: var(--nx-text, #1A1030);
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color var(--nx-dur-fast);
 
   &::placeholder { color: var(--nx-muted, #4B4566); }
 
@@ -153,7 +153,7 @@
   border: 1px solid var(--nx-line, #B2A8CC);
   border-radius: var(--nx-radius-control, 10px);
   cursor: pointer;
-  transition: border-color 0.2s;
+  transition: border-color var(--nx-dur-fast);
 
   &:hover { border-color: var(--nx-brand, #6D28D9); }
   &:focus-visible { outline: 3px solid var(--nx-brand, #6D28D9); outline-offset: 2px; }
@@ -183,7 +183,7 @@
   border: none;
   background: var(--nx-brand-deep, #5B21B6);
   color: #FFFFFF;
-  transition: transform 0.2s, filter 0.2s;
+  transition: transform var(--nx-dur-fast), filter var(--nx-dur-fast);
 
   &:hover:not(:disabled) { color: #FFFFFF; filter: brightness(0.88); transform: translateY(-1px); }
   &:active:not(:disabled) { transform: none; }
@@ -194,8 +194,8 @@
 /* Animações novas */
 @keyframes nx-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
-.login-form { animation: nx-rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.alert { animation: nx-rise 0.3s ease both; }
+.login-form { animation: nx-rise var(--nx-dur-slow) var(--nx-ease) both; }
+.alert { animation: nx-rise var(--nx-dur-base) var(--nx-ease) both; }
 
 
 /* Animações desligadas (classe no html ou preferência do sistema): o conteúdo já nasce visível */

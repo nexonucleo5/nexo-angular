@@ -49,6 +49,12 @@ Conferência feita em `C:\nexo-angular-31\nexo\src` antes de redigir os requisit
 | SPEC 21 | Opções visíveis | Menu do diretor tem 11 itens e o do professor 9 (`menu-itens.ts`); aluno 6; admin 6. Catálogo e Meus Conteúdos só têm troca de matéria, sem filtros. Formulário de criar conteúdo tem 5 campos. | Agrupar o excedente de 7 do menu em "Mais"; sem criar filtros. |
 | Orçamento | Budgets | `angular.json`: `anyComponentStyle` com aviso em 7.766 bytes e erro em 8.472 bytes; `initial` com aviso em 543.373 bytes e erro em 592.770 bytes. | Respeitar; qualquer aumento fica limitado a 20% sobre o medido. |
 
+| Execução, grupo 1 | Transições do Bootstrap | `$x: null` não vale para variável com `!default` (o Bootstrap sobrescreve). Havia `box-shadow`, `width` e `height` vindos de `$btn-transition`, `$input-transition`, `$transition-collapse` e `$progress-bar-transition`. | Sobrescritos em `bootstrap-enxuto.scss` com tokens ou `none`. |
+| Execução, grupo 1 | Recuo do conteúdo com a barra aberta | `.main-content` (`styles.scss`) e o contêiner de `app.scss` ainda animam `margin-left`, `width` e `max-width`. | Mantidos com tokens até a tarefa 4.1; `animacao-tokens.spec.ts` os lista em `PENDENTE_GRUPO_4`. |
+| Execução, grupo 1 | Barras de dados | `transition` de `width` e `height` em `dashboards`, `dashboard-professor`, `monitoramento-docente`, `relatorios-diretor` e `perfil-base`. | Removido (layout). As barras com `nx-draw` seguem animando por `scaleX`; as demais passam a mudar sem transição. |
+| Execução, grupo 1 | Sombra dos cards | `transition` de `box-shadow` em `nexo-tokens.scss`, `login` e `meus-niveis-notas`. | Removido. A sombra troca no hover sem transição até a Camada_de_Sombra do grupo 4. |
+| Execução, grupo 1 | Atrasos literais | `0,15 s`, `0,2 s` e `25 ms * i` em `animation`. | Tokens novos `--nx-atraso-entrada` (150 ms) e `--nx-atraso-barra-item` (25 ms). |
+
 Divergências que só podem ser confirmadas na implementação são acrescentadas a esta tabela durante a execução.
 
 ## Glossary

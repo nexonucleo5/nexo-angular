@@ -22,7 +22,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  transition: color 0.2s;
+  transition: color var(--nx-dur-fast);
   &:hover { color: var(--nx-brand, #6D28D9); }
 }
 
@@ -48,7 +48,7 @@
     padding: 12px 14px;
     font-size: 14px;
     outline: none;
-    transition: border-color 0.2s;
+    transition: border-color var(--nx-dur-fast);
     &:focus { border-color: var(--nx-brand, #6D28D9); }
     &::placeholder { color: var(--text-muted); }
   }
@@ -78,7 +78,7 @@
   padding: 13px;
   font-weight: 700;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: opacity var(--nx-dur-fast);
   margin-top: 8px;
   &:hover { opacity: 0.9; }
   &:disabled { opacity: 0.6; cursor: default; }

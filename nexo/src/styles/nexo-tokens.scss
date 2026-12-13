@@ -9,6 +9,26 @@
   --nx-radius-card: 14px;
   --nx-radius-control: 10px;
   --nx-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Tokens de animacao (SPEC 19): toda duracao, atraso e easing vem daqui. */
+  --nx-dur-feedback: 40ms;
+  --nx-dur-antecipacao: 100ms;
+  --nx-dur-fast: 150ms;
+  --nx-dur-base: 250ms;
+  --nx-dur-slow: 350ms;
+  --nx-dur-loading: 1200ms;
+  --nx-ease-elastic: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --nx-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --nx-dist-1: 4px;
+  --nx-dist-2: 8px;
+  --nx-dist-3: 16px;
+  --nx-escala-pressionado: 0.97;
+  --nx-escala-exagero: 1.25;
+  --nx-escala-achatar-x: 1.05;
+  --nx-escala-achatar-y: 0.92;
+  --nx-atraso-item: 40ms;
+  --nx-atraso-secundario: 60ms;
+  --nx-atraso-entrada: 150ms;
+  --nx-atraso-barra-item: 25ms;
 
   --nx-bg: #E9E6F1;
   --nx-card: #FFFFFF;
@@ -169,7 +189,7 @@ $nx-anel: 0 0 0 3px color-mix(in srgb, var(--nx-brand, #6D28D9) 35%, transparent
   border: 1px solid var(--nx-line, #B2A8CC);
   border-radius: var(--nx-radius-card, 14px);
   box-shadow: 0 6px 20px var(--nx-shadow-soft, rgba(26, 16, 48, 0.08));
-  transition: transform 0.25s var(--nx-ease, ease), box-shadow 0.25s var(--nx-ease, ease), border-color 0.2s;
+  transition: transform var(--nx-dur-base) var(--nx-ease), border-color var(--nx-dur-fast);
 }
 #{$nx-escopo} :is(.metric-card, .stat-card, .quick-card, .student-row-card):hover {
   transform: translateY(-2px);
@@ -185,7 +205,7 @@ $nx-anel: 0 0 0 3px color-mix(in srgb, var(--nx-brand, #6D28D9) 35%, transparent
   border: none;
   border-radius: var(--nx-radius-control, 10px);
   opacity: 1;
-  transition: background-color 0.2s, transform 0.2s;
+  transition: background-color var(--nx-dur-fast), transform var(--nx-dur-fast);
 
   &:hover:not(:disabled) {
     opacity: 1;
@@ -221,7 +241,7 @@ html[data-theme='dark'] #{$nx-escopo} .btn-hamburguer span { background: var(--n
 #{$nx-escopo} .progress { background-color: color-mix(in srgb, var(--nx-line, #B2A8CC) 55%, transparent); }
 #{$nx-escopo} .progress-bar {
   background: var(--nx-accent, #0FA3C2);
-  animation: nx-draw 0.6s var(--nx-ease, ease) both;
+  animation: nx-draw var(--nx-dur-slow) var(--nx-ease) both;
   transform-origin: left center;
 }
 
@@ -238,11 +258,11 @@ html[data-theme='dark'] #{$nx-escopo} .btn-hamburguer span { background: var(--n
 
 /* Entrada dos cards: colunas da grade sobem em sequência (70ms entre itens) */
 #{$nx-escopo} .main-content .row > [class*='col'] {
-  animation: nx-rise 0.5s var(--nx-ease, ease) both;
+  animation: nx-rise var(--nx-dur-slow) var(--nx-ease) both;
 }
 @for $i from 2 through 8 {
   #{$nx-escopo} .main-content .row > [class*='col']:nth-child(#{$i}) {
-    animation-delay: #{($i - 1) * 70}ms;
+    animation-delay: calc(#{$i - 1} * var(--nx-atraso-item));
   }
 }
 /* Dentro de modais e formulários a grade é layout, não lista de cards */
@@ -250,7 +270,7 @@ html[data-theme='dark'] #{$nx-escopo} .btn-hamburguer span { background: var(--n
 
 /* Destaque dos ícones dos cards */
 #{$nx-escopo} :is(.icon-square, .icon-box) {
-  animation: nx-pop 0.4s var(--nx-ease, ease) 0.15s both;
+  animation: nx-pop var(--nx-dur-slow) var(--nx-ease) var(--nx-atraso-entrada) both;
 }
 
 /* "Animações da interface" desligada ou sistema com movimento reduzido:
@@ -265,25 +285,14 @@ html[data-theme='dark'] #{$nx-escopo} .btn-hamburguer span { background: var(--n
 }
 
 /* ==========================================================================
-   Mobile (até 768 px): sem animação de entrada e sombras suaves
+   Mobile (até 768 px): sombras suaves
    ==========================================================================
-   Entradas (subir, aparecer, preencher barras) custam quadros num celular de
-   entrada e não informam nada: o elemento já nasce no estado final. Vale para
-   todos os perfis, inclusive o diretor. Spinners,
-   pulsos de gravação e conexão e o esqueleto de carregamento continuam, pois
-   comunicam estado; o esqueleto já fica estático com `.sem-animacoes` e com
-   prefers-reduced-motion (styles.scss). Acima de 768 px nada muda, e o
-   `.sem-animacoes` e o movimento reduzido seguem desligando as mesmas
-   animações pelos blocos acima e pelos de cada tela. */
+   As animações de entrada rodam também no celular (SPEC 19, decisão 2): só
+   transform e opacity, com durações dos tokens. `.sem-animacoes` e
+   prefers-reduced-motion desligam tudo (styles.scss). No mobile fica a sombra
+   estática de 6 px, que é barata de pintar. */
 :root { --nx-shadow-mobile: 0 2px 6px var(--nx-shadow-soft, rgba(26, 16, 48, 0.08)); }
 @media (max-width: 767.98px) {
-  :is(
-    .main-content .row > [class*='col'], .icon-square, .icon-box, .progress-bar,
-    .ocupacao-barra span, .subject-line-fill, .summary-progress-fill,
-    .login-form, .alert, .borda, .box-icone, .bloco.cheio
-  ) {
-    animation: none !important;
-  }
   /* Uma sombra só, com blur de 6 px, no lugar das de 20 a 50 px. */
   :is(
     .card-custom, .content-card, .main-card, .metric-card, .stat-card, .quick-card, .student-row-card,
@@ -292,7 +301,6 @@ html[data-theme='dark'] #{$nx-escopo} .btn-hamburguer span { background: var(--n
   ):not(:focus-visible) {
     box-shadow: var(--nx-shadow-mobile) !important;
   }
-  :is(.metric-card, .stat-card, .quick-card, .student-row-card, .borda):hover { transform: none !important; }
 }
 
 /* ==========================================================================

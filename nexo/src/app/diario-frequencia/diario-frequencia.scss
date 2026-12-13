@@ -2,7 +2,7 @@
 .btn-export {
   background: #06d25e; color: white; font-weight: bold;
   border: none; padding: 10px 20px; border-radius: 12px; font-size: 14px;
-  transition: opacity 0.2s; cursor: pointer;
+  transition: opacity var(--nx-dur-fast); cursor: pointer;
   &:hover { opacity: 0.9; }
 }
 .btn-light-custom {
@@ -11,7 +11,7 @@
   border: 1px solid var(--border-color);
   font-weight: bold; border-radius: 12px;
   padding: 10px 20px; font-size: 13px;
-  transition: background 0.2s; cursor: pointer;
+  transition: background-color var(--nx-dur-fast); cursor: pointer;
   &:hover { border-color: var(--nx-brand, #6D28D9); }
 }
 .table-custom {
@@ -40,7 +40,7 @@
 .btn-presence {
   width: 32px; height: 32px; border-radius: 50%; border: none;
   background: var(--bg-input); color: var(--text-muted); font-size: 14px;
-  transition: all 0.2s; cursor: pointer;
+  transition: background-color var(--nx-dur-fast), border-color var(--nx-dur-fast), color var(--nx-dur-fast), transform var(--nx-dur-fast), opacity var(--nx-dur-fast); cursor: pointer;
   &.correct:hover, &.correct.active { background: #06d25e; color: white; }
   &.wrong:hover,   &.wrong.active   { background: #ff3d00; color: white; }
 }

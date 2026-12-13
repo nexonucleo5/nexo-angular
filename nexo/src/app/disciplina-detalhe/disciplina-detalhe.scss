@@ -6,7 +6,7 @@
   color: var(--text-muted);
   text-decoration: none;
   font-weight: 600;
-  transition: color 0.2s;
+  transition: color var(--nx-dur-fast);
   &:hover { color: var(--nx-brand, #6D28D9); }
 }
 
@@ -22,7 +22,7 @@
 .card-theme {
   background: var(--bg-card) !important;
   border: 1px solid var(--border-color);
-  transition: transform 0.2s;
+  transition: transform var(--nx-dur-fast);
   &:hover { transform: translateY(-3px); }
 }
 
@@ -56,7 +56,7 @@
   font-size: 0.85rem;
   font-weight: 700;
   color: var(--text-muted);
-  transition: color 0.2s, gap 0.2s;
+  transition: color var(--nx-dur-fast);
 }
 
 /* Etiqueta de tempo: promessa curta é o que faz o aluno começar. */
@@ -132,7 +132,7 @@
   font-size: 0.92rem;
   padding: 10px 16px;
   cursor: pointer;
-  transition: border-color 0.2s, opacity 0.2s;
+  transition: border-color var(--nx-dur-fast), opacity var(--nx-dur-fast);
   /* O título do próximo tópico entra no rótulo; sem limite ele estica o botão
      para fora do card em tela estreita. */
   max-width: 100%;
@@ -193,7 +193,7 @@
   color: var(--text-muted);
   cursor: pointer;
   flex-shrink: 0;
-  transition: color 0.2s, transform 0.15s;
+  transition: color var(--nx-dur-fast), transform var(--nx-dur-fast);
 
   &:hover { color: #06d25e; transform: scale(1.1); }
   &.marcado { color: #06d25e; }

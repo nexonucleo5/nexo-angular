@@ -4,7 +4,7 @@
 
 .stat-card {
   background: var(--bg-card); border: 1px solid var(--border-color);
-  border-radius: 18px; padding: 22px; transition: transform 0.2s;
+  border-radius: 18px; padding: 22px; transition: transform var(--nx-dur-fast);
   &:hover { transform: translateY(-2px); }
   h2 { color: var(--text-main); font-size: 36px; font-weight: 800; margin: 4px 0 0; }
 }
@@ -19,7 +19,7 @@
 .search-box {
   display: flex; align-items: center;
   background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 14px; padding: 8px 14px;
-  transition: border-color 0.2s;
+  transition: border-color var(--nx-dur-fast);
   &:focus-within { border-color: var(--nx-brand, #6D28D9); }
   :is(i, .ic) { color: var(--text-muted); margin-right: 8px; }
   input { background: transparent; border: none; color: var(--text-main); width: 100%;
@@ -34,18 +34,18 @@
 .gradient-btn {
   background: var(--nx-brand-deep, #5B21B6);
   color: white; border: none; border-radius: 12px;
-  font-weight: 600; padding: 10px 20px; cursor: pointer; transition: opacity 0.2s;
+  font-weight: 600; padding: 10px 20px; cursor: pointer; transition: opacity var(--nx-dur-fast);
   &:hover { opacity: 0.9; }
 }
 .btn-export {
   background: var(--bg-input); border: 1px solid var(--border-color);
   color: var(--text-main); border-radius: 12px; padding: 10px 20px;
-  font-weight: 600; cursor: pointer; transition: border-color 0.2s;
+  font-weight: 600; cursor: pointer; transition: border-color var(--nx-dur-fast);
   &:hover { border-color: var(--nx-brand, #6D28D9); }
 }
 .student-card {
   background: var(--bg-card); border: 1px solid var(--border-color);
-  border-radius: 20px; transition: transform 0.2s;
+  border-radius: 20px; transition: transform var(--nx-dur-fast);
   &:hover { transform: translateY(-2px); }
 }
 .student-avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
@@ -59,12 +59,12 @@
 .gradient-btn-blue {
   background: #1976D2; color: white; border: none;
   border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
-  transition: opacity 0.2s; &:hover { opacity: 0.9; }
+  transition: opacity var(--nx-dur-fast); &:hover { opacity: 0.9; }
 }
 .btn-dark-custom {
   background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main);
   border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
-  transition: border-color 0.2s; &:hover { border-color: var(--nx-brand, #6D28D9); }
+  transition: border-color var(--nx-dur-fast); &:hover { border-color: var(--nx-brand, #6D28D9); }
 }
 
 /* Rótulo de botão não quebra no meio: "Ver Detalhes" virava duas linhas quando
