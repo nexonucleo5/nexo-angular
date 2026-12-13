@@ -108,7 +108,7 @@
                 </div>
 
                 <span class="badge-compliance" [nxExagero]="c.publicado" [ngClass]="c.publicado ? 'status-ok' : 'status-danger'">
-                  <span class="nx-elastico" [class.ic-off]="!c.publicado"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-eye"></use></svg></span>
+                  <span class="nx-elastico" [class.ic-off]="!c.publicado"><app-troca-icone a="eye" b="x" [estado]="!c.publicado" /></span>
                   {{ c.publicado ? 'No ar' : 'Fora do ar' }}
                 </span>
 

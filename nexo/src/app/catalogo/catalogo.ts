@@ -21,10 +21,11 @@ import { NxExagero } from '../core/nx-exagero';
  * quem já o concluiu, e é justamente esse registro que mede a retenção.
  */
 import { NxPulso } from '../core/nx-pulso';
+import { TrocaIcone } from '../icone/troca-icone';
 @Component({
   selector: 'app-catalogo',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, NxRipple, NxExagero, NxPulso, Confirmacao],
+  imports: [CommonModule, FormsModule, RouterLink, NxRipple, NxExagero, NxPulso, TrocaIcone, Confirmacao],
   templateUrl: './catalogo.html',
   styleUrl: './catalogo.scss',
 })

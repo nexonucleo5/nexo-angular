@@ -10,10 +10,11 @@ import { DesafioAdminDTO } from '../core/api.models';
  */
 import { NxExagero } from '../core/nx-exagero';
 import { NxPulso } from '../core/nx-pulso';
+import { TrocaIcone } from '../icone/troca-icone';
 @Component({
   selector: 'app-catalogo-desafios',
   standalone: true,
-  imports: [NgClass, RouterLink, NxExagero, NxPulso],
+  imports: [NgClass, RouterLink, NxExagero, NxPulso, TrocaIcone],
   templateUrl: './catalogo-desafios.html',
   styleUrl: './catalogo-desafios.scss',
 })

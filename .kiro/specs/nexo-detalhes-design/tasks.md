@@ -52,25 +52,25 @@ Implementa o Bloco D (D-1 a D-6) depois de `nexo-animacoes`, reaproveitando os t
   - `npm run test:ci`, `npm run build`, documentar em `DOCUMENTACAO-PROJETO-APLICADO.md`; commit `FEAT: pulso de confirmação ao salvar e publicar (D-1)`
   - _Requirements: 9.1, 9.2, 9.3_
 
-- [ ] 5. D-2 Ícone com desfoque
-  - [ ] 5.1 Implementar `app-troca-icone`
+- [x] 5. D-2 Ícone com desfoque
+  - [x] 5.1 Implementar `app-troca-icone`
     - Duas camadas na mesma caixa fixa, `opacity` + `filter: blur` (máx. 4 px) + `scale` (0,9 a 1) em `--nx-dur-curta`, interrompível (transição CSS)
     - _Requirements: 3.5, 3.6, 3.7, 3.8_
 
-  - [ ] 5.2 Aplicar nos lugares que existem
+  - [x] 5.2 Aplicar nos lugares que existem
     - Selo publicado/despublicado (Catálogo e Catálogo de Desafios, mantendo `ic-off`), `app-config-switch`, `tab-btn`, `filtro-aba`, filtros do Catálogo e item ativo do menu (`menu.html`)
     - Registrar na documentação que lido/não lido, favorito e olho de senha são NÃO APLICÁVEL
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.9_
 
-  - [ ]* 5.3 Escrever testes unitários
+  - [x]* 5.3 Escrever testes unitários
     - Alterna estados, tamanho constante, troca instantânea com movimento reduzido
     - _Requirements: 3.5, 3.6, 3.8_
 
-  - [ ] 5.4 Verificação CDP do D-2
+  - [x] 5.4 Verificação CDP do D-2
     - Script `detalhes-design-d2.mjs`: estilos computados em 0, 100 e 250 ms, caixa de tamanho constante, 3 trocas rápidas terminam no estado certo, claro/escuro, 390 px e desktop, movimento reduzido
     - _Requirements: 3.5, 3.7, 8.1, 8.2, 8.3, 8.7_
 
-- [ ] 6. Checkpoint D-2 - testes, build e commit
+- [x] 6. Checkpoint D-2 - testes, build e commit
   - Ensure all tests pass, ask the user if questions arise.
   - `npm run test:ci`, `npm run build`, documentação; commit `FEAT: troca de ícone com desfoque (D-2)`
   - _Requirements: 9.1, 9.2, 9.3_

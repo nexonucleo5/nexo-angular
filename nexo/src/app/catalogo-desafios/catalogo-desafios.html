@@ -36,7 +36,7 @@
             </small>
           </div>
           <span class="badge-compliance" [nxExagero]="d.publicado" [ngClass]="d.publicado ? 'status-ok' : 'status-danger'">
-            <span [class.ic-off]="!d.publicado"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-eye"></use></svg></span>
+            <span [class.ic-off]="!d.publicado"><app-troca-icone a="eye" b="x" [estado]="!d.publicado" /></span>
             {{ d.publicado ? 'No ar' : 'Fora do ar' }}
           </span>
           <button class="btn-sm px-3 py-1"
