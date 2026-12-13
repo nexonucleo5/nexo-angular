@@ -42,7 +42,7 @@ img.nx-revela-ativa {
   clip-path: inset(0);
   transition: clip-path var(--nx-dur-slow) var(--nx-ease-out);
 }
-.nx-anexo-reserva { aspect-ratio: 4 / 3; background: var(--nx-soft); }
+.nx-anexo-reserva { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 3; background: var(--nx-soft); }
 /* D-6: uso frequente abre na hora. Sem entrada; no máximo um fade curto. */
 .nx-sem-entrada {
   animation: none !important;

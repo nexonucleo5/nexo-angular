@@ -181,7 +181,7 @@
   max-height: 280px;
   border-radius: 10px;
   cursor: pointer;
-  object-fit: cover;
+  object-fit: cover; aspect-ratio: 4 / 3;
 }
 
 .anexo-carregando {

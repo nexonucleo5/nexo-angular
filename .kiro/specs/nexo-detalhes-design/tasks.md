@@ -100,26 +100,26 @@ Implementa o Bloco D (D-1 a D-6) depois de `nexo-animacoes`, reaproveitando os t
   - `npm run test:ci`, `npm run build`, documentação (decisão D-3); commit `FEAT: fim de lista com overscroll controlado (D-3)`
   - _Requirements: 9.1, 9.2, 9.3_
 
-- [ ] 9. D-4 Revelar imagem com máscara
-  - [ ] 9.1 Implementar `NxRevelaDirective` e `RevelacaoRegistro`
+- [x] 9. D-4 Revelar imagem com máscara
+  - [x] 9.1 Implementar `NxRevelaDirective` e `RevelacaoRegistro`
     - `clip-path` de 100% a 0 em `--nx-dur-longa` no evento `load`, uma vez por URL, sem revelação em `error`, ignorada com movimento reduzido
     - _Requirements: 5.1, 5.6, 5.7, 5.8_
 
-  - [ ] 9.2 Reservar espaço e aplicar nas imagens reais da rede
+  - [x] 9.2 Reservar espaço e aplicar nas imagens reais da rede
     - Foto de perfil (`perfil.html`, `foto-perfil.html`, `menu-usuario.html`), avatares de lista e do chat, `anexo-img` do chat (placeholder com `aspect-ratio`)
     - Excluir logos, SVGs, `avatar-padrao.svg` e `assets/`; registrar NÃO APLICÁVEL para imagens do Catálogo e capa de matéria
     - Limitar a revelação às imagens visíveis em listas longas
     - _Requirements: 5.2, 5.3, 5.4, 5.5, 5.9, 5.10_
 
-  - [ ]* 9.3 Escrever testes unitários
+  - [x]* 9.3 Escrever testes unitários
     - Revela uma vez por URL, não revela em `error`, placeholder com dimensões, sem revelação com movimento reduzido
     - _Requirements: 5.1, 5.4, 5.6, 5.7, 5.8_
 
-  - [ ] 9.4 Verificação CDP do D-4
+  - [x] 9.4 Verificação CDP do D-4
     - Script `detalhes-design-d4.mjs`: rede lenta simulada, `clip-path` durante e depois, `layout-shift` somando 0, segunda exibição sem revelação, claro/escuro, 390 px e desktop, movimento reduzido
     - _Requirements: 5.1, 5.5, 5.6, 8.1, 8.2, 8.3_
 
-- [ ] 10. Checkpoint D-4 - testes, build e commit
+- [x] 10. Checkpoint D-4 - testes, build e commit
   - Ensure all tests pass, ask the user if questions arise.
   - `npm run test:ci`, `npm run build`, documentação (decisão D-4); commit `FEAT: revelação de imagem com máscara (D-4)`
   - _Requirements: 9.1, 9.2, 9.3_

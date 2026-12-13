@@ -14,10 +14,11 @@ const QUALIDADE_JPEG = 0.85;
  * A imagem é recortada em quadrado e reduzida aqui no navegador antes de subir —
  * o servidor recebe ~30 KB em vez do arquivo original de vários MB.
  */
+import { NxRevela } from '../core/nx-revela';
 @Component({
   selector: 'app-foto-perfil',
   standalone: true,
-  imports: [CommonModule, Icone],
+  imports: [NxRevela, CommonModule, Icone],
   templateUrl: './foto-perfil.html',
   styleUrl: './foto-perfil.scss',
 })

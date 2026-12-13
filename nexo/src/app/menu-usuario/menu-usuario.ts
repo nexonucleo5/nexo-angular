@@ -2,10 +2,11 @@ import { Component, ElementRef, HostListener, input, output, signal, viewChild, 
 import { RouterLink, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
+import { NxRevela } from '../core/nx-revela';
 @Component({
   selector: 'app-menu-usuario',
   standalone: true,
-  imports: [RouterLink],
+  imports: [NxRevela, RouterLink],
   templateUrl: './menu-usuario.html',
   styleUrl: './menu-usuario.scss',
 })

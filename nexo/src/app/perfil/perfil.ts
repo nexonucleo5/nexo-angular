@@ -9,10 +9,11 @@ import { FotoPerfil } from '../foto-perfil/foto-perfil';
 import { Icone } from '../icone/icone';
 
 import { NxPulso } from '../core/nx-pulso';
+import { NxRevela } from '../core/nx-revela';
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [CommonModule, NgComponentOutlet, FormsModule, FotoPerfil, Icone, NxPulso],
+  imports: [NxRevela, CommonModule, NgComponentOutlet, FormsModule, FotoPerfil, Icone, NxPulso],
   templateUrl: './perfil.html',
   styleUrl: './perfil.scss',
 })

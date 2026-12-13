@@ -19,10 +19,11 @@ interface AlunoFreqView {
 
 /** Chamada do dia: filtros de turma e data, estatísticas, marcação, salvar e exportar CSV. */
 import { NxPulso } from '../core/nx-pulso';
+import { NxRevela } from '../core/nx-revela';
 @Component({
   selector: 'app-diario-frequencia',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, Icone, NxPulso],
+  imports: [NxRevela, CommonModule, FormsModule, RouterLink, Icone, NxPulso],
   templateUrl: './diario-frequencia.html',
   styleUrl: './diario-frequencia.scss',
 })

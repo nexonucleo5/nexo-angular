@@ -14,7 +14,7 @@
   } @else {
     <div class="d-flex align-items-center gap-4 flex-wrap">
       <div class="previa-wrap">
-        <img [src]="imagemExibida()" class="previa-img" alt="Foto de perfil">
+        <img nxRevela [src]="imagemExibida()" class="previa-img" alt="Foto de perfil">
         @if (enviando()) {
           <div class="previa-carregando"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-refresh"></use></svg></div>
         }

@@ -32,7 +32,7 @@
                  (keydown.enter)="selecionar(c)"
                  (keydown.space)="$event.preventDefault(); selecionar(c)">
               <div class="d-flex align-items-center gap-3">
-                <img loading="lazy" decoding="async" width="42" height="42" [src]="fotoDe(c)" class="avatar-img" alt="Avatar">
+                <img nxRevela loading="lazy" decoding="async" width="42" height="42" [src]="fotoDe(c)" class="avatar-img" alt="Avatar">
                 <div>
                   <h4 class="small fw-bold text-main mb-0">{{ c.nome }}</h4>
                   <span class="text-soft extra-small">{{ papelLabel(c.papel) }}</span>
@@ -53,7 +53,7 @@
           @if (estreito()) {
             <button type="button" class="btn btn-secundario px-3" (click)="voltar()" aria-label="Voltar para os contatos">Voltar</button>
           }
-          <img loading="lazy" decoding="async" [src]="fotoDe(c)" class="avatar-img" alt="Avatar">
+          <img nxRevela loading="lazy" decoding="async" [src]="fotoDe(c)" class="avatar-img" alt="Avatar">
           <div>
             <h3 class="h6 text-main fw-bold mb-0">{{ c.nome }}</h3>
             <span class="text-soft extra-small">{{ papelLabel(c.papel) }} • tempo real</span>
@@ -78,9 +78,9 @@
                   @for (a of m.anexos ?? []; track a.id) {
                     @if (ehImagem(a)) {
                       @if (urlsAnexo()[a.id]; as url) {
-                        <img loading="lazy" decoding="async" [src]="url" class="anexo-img" [alt]="a.nome" (click)="baixar(a)" title="Baixar imagem">
+                        <img nxRevela loading="lazy" decoding="async" [src]="url" class="anexo-img" [alt]="a.nome" (click)="baixar(a)" title="Baixar imagem">
                       } @else {
-                        <div class="anexo-carregando">Carregando imagem…</div>
+                        <div class="anexo-carregando nx-anexo-reserva">Carregando imagem…</div>
                       }
                     } @else if (ehAudio(a)) {
                       @if (urlsAnexo()[a.id]; as url) {

@@ -66,7 +66,7 @@
       <p class="text-soft small" *ngIf="duvidas().length === 0">Nenhuma dúvida na fila.</p>
       <div class="duvida-row p-3 mb-3 border-custom d-flex justify-content-between align-items-center" *ngFor="let duvida of duvidas()">
         <div class="d-flex align-items-center gap-3">
-          <img loading="lazy" decoding="async" [src]="duvida.avatar" class="avatar-img" alt="Avatar">
+          <img nxRevela loading="lazy" decoding="async" [src]="duvida.avatar" class="avatar-img" alt="Avatar">
           <div>
             <div class="d-flex align-items-center gap-2 mb-1">
               <h4 class="small fw-bold text-main mb-0">{{duvida.aluno}}</h4>

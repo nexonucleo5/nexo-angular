@@ -46,10 +46,11 @@ interface ObservacaoView {
 }
 
 
+import { NxRevela } from '../core/nx-revela';
 @Component({
   selector: 'app-comunicacao',
   standalone: true,
-  imports: [CommonModule, FormsModule, Icone],
+  imports: [NxRevela, CommonModule, FormsModule, Icone],
   templateUrl: './comunicacao.html',
   styleUrl: './comunicacao.scss',
 })

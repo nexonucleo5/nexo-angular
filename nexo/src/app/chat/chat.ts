@@ -38,10 +38,11 @@ export function statusDaConexao(conectado: boolean, conectando: boolean): Status
   return conectando ? 'Conectando' : 'Desconectado';
 }
 
+import { NxRevela } from '../core/nx-revela';
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule, ScrollingModule, ChatAudio, NxRipple],
+  imports: [NxRevela, CommonModule, FormsModule, ScrollingModule, ChatAudio, NxRipple],
   templateUrl: './chat.html',
   styleUrl: './chat.scss',
   host: { '(document:keydown.escape)': 'fecharApagar()' },
