@@ -7,6 +7,7 @@ import { authInterceptor } from './core/auth.interceptor';
 import { errorInterceptor } from './core/error.interceptor';
 import { AuthService } from './services/auth.service';
 import { movimentoReduzido } from './core/nx-ripple';
+import { SeoService } from './core/seo/seo.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -28,6 +29,8 @@ export const appConfig: ApplicationConfig = {
     // em vez de tomar 401 e depender do retry do interceptor. O arranque espera esta
     // promise, e ela nunca rejeita — falha de renovação apenas começa deslogado.
     provideAppInitializer(() => inject(AuthService).restaurarSessao()),
+    // Metas de SEO (title, robots, canonical) a cada navegacao; rota sem data.seo vira noindex.
+    provideAppInitializer(() => inject(SeoService).iniciar()),
     // Guarda o shell (JS, CSS, ícones) e, em dataGroup com lista positiva de URLs, só o
     // conteúdo de matérias (igual para todo usuário autorizado). Autenticação, chat, fotos e
     // dados pessoais nunca entram no cache; o CacheDadosService apaga o cache de dados no

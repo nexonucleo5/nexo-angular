@@ -758,3 +758,42 @@ node C:\Users\olafe\Documents\nexo-31-evidencias\scripts\seg\verificar-seg.mjs
 ```
 
 Acrescente `--limites` para também esgotar os limites de taxa (21 envios de anexo e 11 de foto) e conferir o 429. O relatório vai para `C:\Users\olafe\Documents\nexo-31-evidencias\seg\resultado-seg.json`; as senhas nunca são impressas.
+
+## SEO do site público (branch 31)
+
+O site público é o próprio app Angular em `www.nexo-gestao-escolar.com.br`; não há landing separada. Só `/login` e `/esqueci-senha` são indexáveis.
+
+### Decisões
+- **D1 Fonte única:** `nexo/src/app/core/seo/seo.config.ts` (`ROTAS_SEO`) define title, description e se a rota é indexável. O `sitemap.xml` é igual a `gerarSitemap()` dessa tabela (teste compara).
+- **D2 Padrão seguro:** rota sem `data.seo` ou não indexável sai `noindex, nofollow` e sem canonical. `SeoService` aplica as metas a cada `NavigationEnd` com `Meta.updateTag` (não duplica tags).
+- **D3 robots.txt:** `Disallow: /` com `Allow` das duas rotas públicas e dos recursos estáticos. Não cita rotas internas, `/api`, `/ws` nem `h2-console` (o arquivo antigo funcionava como mapa das rotas por perfil). robots.txt não é controle de acesso.
+- **D4 Domínio:** canonical, sitemap e Open Graph usam `https://www.nexo-gestao-escolar.com.br`.
+- **D5 Open Graph:** `og-capa.png` nunca existiu. A referência foi removida e `og:image`/`twitter:image` usam `logo-nexo-v2-mark-512.png` (512x512), com `twitter:card=summary`. Esse PNG estava na lista de ignorados do `angular.json` (não iria para o build); foi retirado da lista.
+- **D6 404:** a rota `**` deixou de redirecionar para `/login` e mostra `NaoEncontrada` (h1, noindex, link para `/login` ou para o painel do perfil). Limitação: o status HTTP continua 200 (soft 404, inerente a SPA com fallback).
+- **D7 Demo fora do índice:** `X-Robots-Tag: noindex, nofollow` quando o Host não é de produção, e HSTS só em produção. Implementado no nginx (`docker/frontend`, três `map` + duas linhas em `security-headers.conf`) e no monolito Spring (`PoliticaSeoHost`, `CabecalhosSeoFilter`, propriedade `nexo.seo.hosts-producao`). Premissa: o proxy TLS preserva o `Host`; se reescrever, trocar `$host` por `$http_x_forwarded_host` no primeiro `map`.
+- **D8 JSON-LD:** `Organization` e `SoftwareApplication` em `@graph` no `index.html`, sem `offers`, `aggregateRating` nem `review`.
+- **Testes de propriedade:** `fast-check` não está no projeto e não foi adicionado. No frontend, gerador pseudoaleatório de semente fixa (200 iterações); no backend, `jqwik` (já existente).
+- Verificador sem dependências: `nexo/scripts/verificar-seo.mjs` (arquivos públicos; modo `--base --host` para cabeçalhos por Host). Evidências em `C:\Users\olafe\Documents\nexo-31-evidencias\seo\`.
+
+### Resultado por SEO
+| Item | Resultado | Evidência |
+|---|---|---|
+| SEO-1 sitemap e robots | OK | testes de propriedade e exemplo, `verificador-arquivos.txt`, arquivos servidos em 4310 |
+| SEO-2 indexação e canonical por rota | OK | testes (Propriedades 1 a 3); navegador a 390 px: `/login` e `/esqueci-senha` `index, follow` com canonical; `/redefinir-senha` e 404 `noindex` |
+| SEO-3 title, description e h1 | OK | title do `index.html` com 54 caracteres, description com 145; um `h1` por modo do Login (teste) |
+| SEO-4 imagens e Open Graph | OK (capa 1200x630 pendente) | `og:image` existe; logo do Login tem alt, width e height; sem raster nas páginas públicas |
+| SEO-5 JSON-LD | OK localmente / NÃO TESTADO em rich results | `JSON.parse` e campos no teste; console sem erros no navegador headless (o servidor 4310 não envia CSP; JSON-LD é dado e não é afetado por `script-src`) |
+| SEO-6 links internos e 404 | OK | testes da `NaoEncontrada`; links `/login` e `/esqueci-senha` entre si |
+| SEO-7 desempenho e rolagem | OK local | Lighthouse 12 mobile local: SEO 100 em `/login` e `/esqueci-senha`; desempenho 91, LCP 3,1 s, CLS 0, TBT 40 a 50 ms; sem rolagem horizontal a 390 px em `/login`, `/esqueci-senha`, `/redefinir-senha` e 404. gzip e cache imutável do nginx não foram alterados |
+| SEO-8 HTTPS, URLs limpas, demo fora do índice | OK no Spring / NÃO TESTADO no nginx | jqwik (Propriedade 7) e `MockMvc` (`CabecalhosSeoFilterTest`); sem `http://` no código público; Docker indisponível na máquina, então `nginx -t` e `curl -H "Host"` ficaram sem execução |
+
+Suítes: `npm run test:ci` 44 arquivos / 329 testes; `npm run build` bundle inicial 528,18 kB (aviso em 543.373 bytes); `mvnw test` 315 testes, 0 falhas.
+
+### Pendências humanas (NÃO TESTADO)
+- Google Search Console: enviar o sitemap e verificar a indexação de `/login` e `/esqueci-senha`.
+- PageSpeed Insights e Core Web Vitals de campo em produção (o Lighthouse acima é local).
+- Teste de resultados ricos para o JSON-LD.
+- Redirecionamento do domínio sem `www` para `www` e HTTPS no proxy/DNS.
+- Conferir `Host` recebido no proxy TLS e rodar `nginx -t` e `curl -I -H "Host: ..."` onde houver Docker.
+- Arte da capa 1200x630 para o preview social.
+- Reiniciar o backend para o filtro de Host passar a valer no processo em execução.

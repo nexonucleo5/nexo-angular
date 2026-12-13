@@ -2,6 +2,7 @@
 declare module 'node:fs' {
   export function readdirSync(caminho: string): string[];
   export function readFileSync(caminho: string, codificacao: 'utf8'): string;
+  export function existsSync(caminho: string): boolean;
   export function statSync(caminho: string): { isDirectory(): boolean };
 }
 declare module 'node:path' {

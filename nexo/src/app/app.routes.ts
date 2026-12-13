@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, perfilOuRedireciona, roleGuard, visitanteGuard } from './core/guards';
+import { ROTAS_SEO } from './core/seo/seo.config';
 
 /**
  * Rotas com lazy loading (loadComponent) por perfil + guards usando a role
@@ -16,6 +17,7 @@ export const routes: Routes = [
     // desenhar o formulário dentro do sistema (ver o comentário do guard).
     path: 'login',
     canActivate: [visitanteGuard],
+    data: { seo: ROTAS_SEO['login'] },
     loadComponent: () => import('./login/login').then((m) => m.Login),
   },
 
@@ -23,13 +25,13 @@ export const routes: Routes = [
     // Mesmo componente do login: reaproveita o visual e evita duplicar o SCSS (budget de 4KB).
     path: 'esqueci-senha',
     canActivate: [visitanteGuard],
-    data: { modo: 'esqueci' },
+    data: { modo: 'esqueci', seo: ROTAS_SEO['esqueci-senha'] },
     loadComponent: () => import('./login/login').then((m) => m.Login),
   },
   {
     path: 'redefinir-senha',
     canActivate: [visitanteGuard],
-    data: { modo: 'redefinir' },
+    data: { modo: 'redefinir', seo: ROTAS_SEO['redefinir-senha'] },
     loadComponent: () => import('./login/login').then((m) => m.Login),
   },
 
@@ -243,5 +245,10 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard('professor')],
     loadComponent: () => import('./meus-conteudos/meus-conteudos').then((m) => m.MeusConteudos),
   },
-  { path: '**', redirectTo: '/login' },
+  {
+    // Rota desconhecida: pagina 404 com noindex (o status HTTP segue 200, limitacao de SPA).
+    path: '**',
+    data: { seo: ROTAS_SEO['nao-encontrada'] },
+    loadComponent: () => import('./nao-encontrada/nao-encontrada').then((m) => m.NaoEncontrada),
+  },
 ];

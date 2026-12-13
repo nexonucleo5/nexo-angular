@@ -2,7 +2,7 @@
 <html lang="pt-br" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <title>Nexo - Gestão Escolar</title>
+  <title>Nexo - Gestão Escolar: notas, frequência e comunicação</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -14,36 +14,52 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Nexo">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-
-  <meta name="description" content="Plataforma de gestão escolar que conecta alunos, professores e direção: notas, frequência, diário de classe, comunicação e acompanhamento de evasão em um só lugar.">
-  <link rel="canonical" href="https://nexo-gestao-escolar.com.br/">
+  <meta name="description" content="Plataforma de gestão escolar que conecta alunos, professores e direção: notas, frequência, diário de classe, comunicação e evasão em um só lugar.">
+  <link rel="canonical" href="https://www.nexo-gestao-escolar.com.br/login">
   <meta name="theme-color" content="#6D28D9">
-
-  <!-- Open Graph — é o que o WhatsApp e o LinkedIn leem ao montar o preview -->
+  <!-- Open Graph — é o que o WhatsApp e o LinkedIn leem ao montar o preview.
+       A imagem é a logo quadrada 512x512; a capa 1200x630 depende de arte (pendência). -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Nexo">
   <meta property="og:locale" content="pt_BR">
-  <meta property="og:title" content="Nexo - Gestão Escolar">
-  <meta property="og:description" content="Plataforma de gestão escolar que conecta alunos, professores e direção: notas, frequência, diário de classe, comunicação e acompanhamento de evasão em um só lugar.">
-  <meta property="og:url" content="https://nexo-gestao-escolar.com.br/">
-  <!-- TODO: falta a imagem de capa. Gerar um PNG 1200x630 e salvar em
-       src/assets/imagensProjeto/og-capa.png. Sem ela o preview sai só com
-       texto — o caminho abaixo ainda aponta para um arquivo inexistente. -->
-  <meta property="og:image" content="https://nexo-gestao-escolar.com.br/assets/imagensProjeto/og-capa.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:title" content="Nexo - Gestão Escolar: notas, frequência e comunicação">
+  <meta property="og:description" content="Plataforma de gestão escolar que conecta alunos, professores e direção: notas, frequência, diário de classe, comunicação e evasão em um só lugar.">
+  <meta property="og:url" content="https://www.nexo-gestao-escolar.com.br/login">
+  <meta property="og:image" content="https://www.nexo-gestao-escolar.com.br/assets/imagensProjeto/logo-nexo-v2-mark-512.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
   <meta property="og:image:alt" content="Nexo - Gestão Escolar">
-
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Nexo - Gestão Escolar">
-  <meta name="twitter:description" content="Plataforma de gestão escolar que conecta alunos, professores e direção: notas, frequência, diário de classe, comunicação e acompanhamento de evasão em um só lugar.">
-  <meta name="twitter:image" content="https://nexo-gestao-escolar.com.br/assets/imagensProjeto/og-capa.png">
-
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Nexo - Gestão Escolar: notas, frequência e comunicação">
+  <meta name="twitter:description" content="Plataforma de gestão escolar que conecta alunos, professores e direção: notas, frequência, diário de classe, comunicação e evasão em um só lugar.">
+  <meta name="twitter:image" content="https://www.nexo-gestao-escolar.com.br/assets/imagensProjeto/logo-nexo-v2-mark-512.png">
+  <!-- Dados estruturados: bloco application/ld+json é dado, não script executável (CSP script-src 'self' não o bloqueia). -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://www.nexo-gestao-escolar.com.br/#organizacao",
+        "name": "Nexo",
+        "url": "https://www.nexo-gestao-escolar.com.br/",
+        "logo": "https://www.nexo-gestao-escolar.com.br/assets/imagensProjeto/logo-nexo-v2-mark-512.png"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Nexo - Gestão Escolar",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web",
+        "url": "https://www.nexo-gestao-escolar.com.br/",
+        "inLanguage": "pt-BR",
+        "publisher": { "@id": "https://www.nexo-gestao-escolar.com.br/#organizacao" }
+      }
+    ]
+  }
+  </script>
   <!-- Bootstrap e Bootstrap Icons vêm do bundle (angular.json → styles), não de CDN:
        o service worker só consegue guardar para uso offline o que é do próprio domínio. -->
-
 </head>
-
 <body>
   <app-root></app-root>
 </body>
