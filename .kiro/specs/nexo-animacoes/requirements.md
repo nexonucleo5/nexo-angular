@@ -24,6 +24,8 @@ Código de referência: `C:\nexo-angular-31`, branch `31`. O front-end fica em `
 Conferência feita em `C:\nexo-angular-31\nexo\src` antes de redigir os requisitos.
 
 | Item | O que foi conferido | Resultado | Adaptação |
+| SPEC 11 | Botão flutuante e arrastar e soltar | Não existem no Nexo (nenhum botão flutuante nem lista reordenável por arraste; a ordem do Catálogo usa as setas Subir e Descer). | NÃO APLICÁVEL. O movimento em curva (`nx-curva`) vai na entrada do menu e do cartão de detalhe. |
+| SPEC 15 | Arrastar card | Não existe arrastar card. | NÃO APLICÁVEL. Follow-through nos itens do menu e no ícone do selo. |
 |---|---|---|---|
 | SPEC 19 | Tokens de animação | Existe só `--nx-ease: cubic-bezier(0.2, 0.8, 0.2, 1)` em `nexo-tokens.scss` (linha 11). Durações são literais soltos: 22 ocorrências de `transition`/`animation` em `styles.scss`, 10 em `nexo-tokens.scss` e dezenas em SCSS de componentes (por exemplo 8 em `meus-niveis-notas.scss`, 7 em `login.scss` e em `chat.scss`). | Criar a escala de tokens e migrar todos os literais (Requirement 1 e 2). |
 | SPEC 19 | `prefers-reduced-motion` | Existe só em trechos: `styles.scss` (esqueleto, linha 860) e `nexo-tokens.scss` (linha 261, apenas para o escopo do redesign). `.sem-animacoes` zera `transition-duration` e `animation-duration` globalmente (`styles.scss`, linha 569). | Criar regra global de movimento reduzido equivalente à `.sem-animacoes`. |

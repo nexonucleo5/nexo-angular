@@ -30,6 +30,7 @@
   --nx-atraso-secundario: 60ms;
   --nx-atraso-entrada: 150ms;
   --nx-atraso-barra-item: 25ms;
+  --nx-atraso-limite: 250ms;
 
   --nx-bg: #E9E6F1;
   --nx-card: #FFFFFF;
@@ -258,12 +259,15 @@ html[data-theme='dark'] #{$nx-escopo} .btn-hamburguer span { background: var(--n
 @keyframes nx-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* Entrada dos cards: colunas da grade sobem em sequência (70ms entre itens) */
+/* O atraso vem de --i (o indice do item) e nunca passa de --nx-atraso-limite (250 ms).
+   Sem [style.--i] no template, --i sai da posicao da coluna (ate 8 itens). */
 #{$nx-escopo} .main-content .row > [class*='col'] {
   animation: nx-rise var(--nx-dur-slow) var(--nx-ease) both;
+  animation-delay: min(calc(var(--i, 0) * var(--nx-atraso-item)), var(--nx-atraso-limite));
 }
 @for $i from 2 through 8 {
   #{$nx-escopo} .main-content .row > [class*='col']:nth-child(#{$i}) {
-    animation-delay: calc(#{$i - 1} * var(--nx-atraso-item));
+    --i: #{$i - 1};
   }
 }
 /* Dentro de modais e formulários a grade é layout, não lista de cards */

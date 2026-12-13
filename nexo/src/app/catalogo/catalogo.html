@@ -32,7 +32,7 @@
       <h5 class="text-main fw-bold mb-3">Matérias</h5>
       <div class="lista-materias">
         @for (m of materias(); track m.id) {
-          <button class="materia-item nx-destaque" nxRipple
+          <button class="materia-item nx-destaque nx-entrada" nxRipple [style.--i]="$index"
                   [class.selecionada]="m.id === materiaSelecionadaId()"
                   [attr.aria-current]="m.id === materiaSelecionadaId() ? 'true' : null"
                   (click)="selecionarMateria(m.id)">
@@ -76,7 +76,7 @@
         } @else {
           <div class="d-flex flex-column gap-2">
             @for (c of pagina().visiveis; track c.id; let i = $index) {
-              <div class="conteudo-row p-3 d-flex align-items-center gap-3 flex-wrap" nxRipple
+              <div class="conteudo-row nx-entrada p-3 d-flex align-items-center gap-3 flex-wrap" nxRipple [style.--i]="i"
                    [class.fora-do-ar]="!c.publicado">
 
                 <!-- Setas de ordem: a sequência é do conjunto, e o servidor

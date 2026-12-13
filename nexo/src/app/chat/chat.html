@@ -64,7 +64,7 @@
           @if (mensagens().length === 0) {
             <p class="text-soft small text-center mt-4">Nenhuma mensagem ainda. Diga olá! 👋</p>
           }
-          <div *ngFor="let m of mensagens()" class="bolha-wrap mb-2 d-flex align-items-center gap-1"
+          <div *ngFor="let m of mensagens()" class="bolha-wrap nx-entrada mb-2 d-flex align-items-center gap-1"
                [class.justify-content-end]="minha(m)">
             @if (minha(m) && m.id != null) {
               <button type="button" class="btn-apagar" (click)="abrirApagar(m)"

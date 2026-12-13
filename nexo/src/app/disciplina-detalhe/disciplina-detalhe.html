@@ -105,7 +105,7 @@
       @if (conteudos().length > 0) {
 
         <div class="row g-4">
-          <div class="col-md-6 col-xl-4" *ngFor="let c of conteudos(); let i = index">
+          <div class="col-md-6 col-xl-4" *ngFor="let c of conteudos(); let i = index" [style.--i]="i">
             <div class="topic-card card-theme p-4 rounded-4 h-100 d-flex flex-column align-items-start gap-2"
                  [class.concluido]="estaConcluido(c)">
               <div class="d-flex align-items-center gap-3 w-100">
@@ -145,7 +145,7 @@
 
         <!-- Sem conteúdo real cadastrado ainda: tópicos ilustrativos do mock -->
         <div class="row g-4">
-          <div class="col-md-6 col-xl-4" *ngFor="let topic of d.topics; let i = index">
+          <div class="col-md-6 col-xl-4" *ngFor="let topic of d.topics; let i = index" [style.--i]="i">
             <div class="topic-card card-theme p-4 rounded-4 h-100 d-flex align-items-center gap-3">
               <div [class]="'topic-number d-flex align-items-center justify-content-center rounded-3 ' + d.colorClass">
                 {{ i + 1 }}

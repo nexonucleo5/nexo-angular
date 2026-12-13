@@ -133,24 +133,24 @@ Convenções:
     - Registrar na Documentacao (SPEC 9, 14 e 16) e commit: `FEAT: entradas e saídas suaves, animações interrompíveis e profundidade`
     - _Requirements: 17.6, 22.1, 22.2, 22.8, 22.9, 22.10, 22.11_
 
-- [ ] 5. Grupo 5: SPEC 4 (escalonamento), SPEC 11 (movimento em curva) e SPEC 15 (ação secundária)
-  - [ ] 5.1 Escalonamento de listas
+- [x] 5. Grupo 5: SPEC 4 (escalonamento), SPEC 11 (movimento em curva) e SPEC 15 (ação secundária)
+  - [x] 5.1 Escalonamento de listas
     - Em `movimento.scss`, criar `.nx-entrada` e `@keyframes nx-entrada` (`opacity` e `translateY(var(--nx-dist-2))`), com `animation-delay: min(calc(var(--i) * var(--nx-atraso-item)), 250ms)` e `both`
     - Aplicar com `[style.--i]="$index"` e `track` por id em Meus Conteúdos, Catálogo, Alertas, mensagens do chat, matérias, conteúdos de `disciplina-detalhe` e listas de inscrições; só os itens novos de "Carregar mais" animam
     - Substituir a entrada `nx-rise` por colunas (70 ms por item) pelo token e pelo limite de 250 ms de atraso
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8_
-  - [ ] 5.2 Movimento em curva
+  - [x] 5.2 Movimento em curva
     - Criar keyframes de dois eixos (`translate` em X e Y com `scale` pequena) para a entrada do menu e de cards; usar os easings dos tokens
     - Registrar as divergências de botão flutuante e arrastar e soltar
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5_
-  - [ ] 5.3 Follow-through
+  - [x] 5.3 Follow-through
     - Itens do menu seguem o painel com `--nx-atraso-secundario` (50 a 80 ms) e o texto dos selos segue a escala do selo
     - Registrar a divergência "arrastar card"
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6_
-  - [ ] 5.4 Escrever os testes do grupo 5
+  - [x] 5.4 Escrever os testes do grupo 5
     - Testes de CSS (`--i` e o limite de atraso; durações de token) e de componente (item já exibido não reanima ao rolar; "Carregar mais" acrescenta apenas itens novos)
     - _Requirements: 6.2, 6.4, 6.5, 16.3_
-  - [ ] 5.5 Fechar o grupo 5
+  - [x] 5.5 Fechar o grupo 5
     - `npm run test:ci`, `npm run build`; Verificador_CDP (stagger de Meus Conteúdos e Catálogo em até 500 ms; FPS a 390 px com CPU 4x); evidências em `animacoes\grupo5\`
     - Registrar na Documentacao (SPEC 4, 11 e 15) e commit: `FEAT: escalonamento de listas, movimento em curva e ação secundária`
     - _Requirements: 3.9, 6.2, 22.1, 22.2, 22.8, 22.9, 22.10, 22.11_

@@ -63,7 +63,7 @@ describe('entradas e saídas (SPEC 9, Requirement 11)', () => {
     const corpo = movimento.slice(movimento.indexOf('@keyframes nx-entra'), movimento.indexOf('.nx-detalhe-entra'));
     expect(corpo).not.toMatch(/(width|height|margin|padding|top|left|box-shadow)\s*:/);
     expect(corpo).toContain('animation: nx-sai var(--nx-dur-base)');
-    expect(movimento).toContain('animation: nx-entra var(--nx-dur-slow)');
+    expect(movimento).toContain('animation: nx-curva var(--nx-dur-slow)');
   });
 });
 

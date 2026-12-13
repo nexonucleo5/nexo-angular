@@ -133,7 +133,7 @@
 .nx-fundo-entra { animation: nx-fundo-entra var(--nx-dur-base) var(--nx-ease-out) both; }
 .nx-fundo-sai { animation: nx-fundo-sai var(--nx-dur-base) var(--nx-ease) both; }
 /* Tela de detalhe: entrada um pouco mais calma (Duracao_Transicao). */
-.nx-detalhe-entra { animation: nx-entra var(--nx-dur-slow) var(--nx-ease-out) both; }
+.nx-detalhe-entra { animation: nx-curva var(--nx-dur-slow) var(--nx-ease-out) backwards; }
 /* --------------------------------------------------------------------------
    SPEC 16: profundidade por Camada_de_Sombra. A sombra grande vive num pseudo-elemento
    (::after) que só muda de opacity; o box-shadow nunca é animado e a sombra não some de
@@ -190,4 +190,45 @@ html.sem-animacoes :is(.metric-card, .stat-card, .quick-card, .student-row-card,
 .app-layout.menu-aberto .menu-camada-sombra { opacity: 1; }
 @media (max-width: 767.98px) {
   .menu-camada-sombra { display: none; }
+}
+/* --------------------------------------------------------------------------
+   SPEC 4: escalonamento de listas. .nx-entrada sobe e aparece com atraso de
+   --i * --nx-atraso-item, limitado a --nx-atraso-limite (250 ms). --i vem do template
+   ([style.--i]="$index"). O @for com track por id mantem o no existente, entao so itens
+   novos (inclusive os de "Carregar mais") animam. O preenchimento "backwards" aplica o
+   estado inicial so durante o atraso e solta a propriedade no fim: translate e opacity
+   voltam a ser do componente (elevacao ao pressionar, hover). Duracao 250 ms + atraso
+   de ate 250 ms: a lista inteira termina em 500 ms.
+   -------------------------------------------------------------------------- */
+@keyframes nx-entrada {
+  from { opacity: 0; translate: 0 var(--nx-dist-2); }
+  to { opacity: 1; translate: 0 0; }
+}
+.nx-entrada {
+  animation: nx-entrada var(--nx-dur-base) var(--nx-ease-out) backwards;
+  animation-delay: min(calc(var(--i, 0) * var(--nx-atraso-item)), var(--nx-atraso-limite));
+}
+/* --------------------------------------------------------------------------
+   SPEC 11: movimento em curva. Dois eixos (X e Y) mais uma escala pequena, com os
+   easings dos tokens. Usado na entrada do menu e dos cards de detalhe.
+   -------------------------------------------------------------------------- */
+@keyframes nx-curva {
+  from { opacity: 0; translate: calc(var(--nx-dist-3) * -1) var(--nx-dist-2); scale: 0.96; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+/* --------------------------------------------------------------------------
+   SPEC 15: acao secundaria (follow-through). Os itens do menu seguem o painel com
+   --nx-atraso-secundario (60 ms). O icone do selo segue a escala do selo, um pouco
+   depois e menor. Remover .menu-aberto cancela a animacao (nao prende estado).
+   -------------------------------------------------------------------------- */
+.app-layout.menu-aberto .sidebar-list > li {
+  animation: nx-curva var(--nx-dur-base) var(--nx-ease-out) var(--nx-atraso-secundario) backwards;
+}
+@keyframes nx-segue {
+  0% { scale: 1; }
+  40% { scale: 1.1; }
+  100% { scale: 1; }
+}
+.nx-exagero > .nx-elastico {
+  animation: nx-segue var(--nx-dur-fast) var(--nx-ease-out) var(--nx-atraso-secundario);
 }

@@ -42,7 +42,7 @@
       }
       <div class="d-flex flex-column gap-2">
         @for (p of pedidos(); track p.id) {
-          <div class="student-row-card p-3 d-flex align-items-center gap-3 flex-wrap">
+          <div class="student-row-card nx-entrada p-3 d-flex align-items-center gap-3 flex-wrap" [style.--i]="$index">
             <div class="flex-grow-1">
               <h6 class="text-main fw-bold mb-1">{{ p.nome }}</h6>
               <small class="text-soft">{{ p.turma }} • pedido de {{ p.solicitadoPor }}</small>
@@ -130,7 +130,7 @@
   } @else {
     <div class="d-flex flex-column gap-2">
       @for (i of inscricoesFiltradas(); track i.id) {
-        <div class="student-row-card p-3 d-flex align-items-center gap-3 flex-wrap"
+        <div class="student-row-card nx-entrada p-3 d-flex align-items-center gap-3 flex-wrap" [style.--i]="$index"
              [class.inscricao-inativa]="!i.ativo">
           <div class="avatar-placeholder-circle">{{ i.iniciais }}</div>
 

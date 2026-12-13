@@ -43,6 +43,21 @@ describe('Catálogo: paginação incremental', () => {
     expect(new Set(t).size).toBe(45);
     expect(botao(el)).toBeUndefined();
   });
+  it('"Carregar mais" mantém os nós já exibidos (não reanimam) e anima só os novos, com --i e a classe de entrada', () => {
+    const f = montar();
+    const el = f.nativeElement as HTMLElement;
+    const linhas = () => [...el.querySelectorAll<HTMLElement>('.conteudo-row')];
+    const antes = linhas();
+    expect(antes.length).toBe(20);
+    expect(antes.every((l) => l.classList.contains('nx-entrada'))).toBe(true);
+    expect(antes[3].style.getPropertyValue('--i')).toBe('3');
+    botao(el)!.click();
+    f.detectChanges();
+    const depois = linhas();
+    expect(depois.length).toBe(40);
+    antes.forEach((l, i) => expect(depois[i]).toBe(l));
+    expect(depois.slice(20).every((l) => l.classList.contains('nx-entrada'))).toBe(true);
+  });
 });
 
 describe('Catálogo: publicar e despublicar com estado otimista (SPEC 6)', () => {

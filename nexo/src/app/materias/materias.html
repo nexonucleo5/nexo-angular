@@ -66,7 +66,7 @@
             </div>
         }
         <div class="row g-4">
-            <div class="col-md-6 col-xl-4" *ngFor="let subject of filtradas()">
+            <div class="col-md-6 col-xl-4" *ngFor="let subject of filtradas(); let i = index" [style.--i]="i">
                 <div class="subject-card card-theme p-4 rounded-5 shadow-sm h-100 d-flex flex-column">
                     <div class="subject-header d-flex justify-content-between align-items-start gap-2 mb-4">
                         <div class="d-flex gap-3 subject-identity">

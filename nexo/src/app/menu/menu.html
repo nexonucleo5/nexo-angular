@@ -3,7 +3,7 @@
     <nav class="sidebar-menu">
       <ul class="sidebar-list">
         @for (item of itens(); track item.rota) {
-          <li>
+          <li [style.--i]="$index">
             <a [routerLink]="item.rota" routerLinkActive="active" ariaCurrentWhenActive="page" class="sidebar-link nx-destaque">
               <svg class="ic" aria-hidden="true"><use [attr.href]="'assets/icones/nexo-icons.svg#ic-' + item.icone"></use></svg>
               <span>{{ item.rotulo }}</span>
