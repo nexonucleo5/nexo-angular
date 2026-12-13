@@ -138,13 +138,15 @@ app-menu,
    mas a deixaria focável: o Tab cairia numa lista de links invisível. */
 app-menu {
   transform: translateX(-100%);
+  opacity: 0;
   visibility: hidden;
-  transition: transform var(--nx-dur-base) var(--nx-ease), visibility var(--nx-dur-base) var(--nx-ease), background-color var(--nx-dur-base), border-color var(--nx-dur-base);
-  will-change: transform;
+  transition: transform var(--nx-dur-base) var(--nx-ease), opacity var(--nx-dur-base) var(--nx-ease), visibility var(--nx-dur-base) var(--nx-ease), background-color var(--nx-dur-base), border-color var(--nx-dur-base);
+  will-change: transform, opacity;
 }
 
 .app-layout.menu-aberto app-menu {
   transform: translateX(0);
+  opacity: 1;
   visibility: visible;
 }
 
@@ -163,9 +165,10 @@ app-menu {
   max-width: 100%;
   box-sizing: border-box;
   overflow-x: hidden;
-  /* shortcut: margin-left, width e max-width ainda animam o recuo do conteudo; o grupo 4 (menu por transform) remove, ate la fica listado em animacao-tokens.spec.ts */
-  transition: margin-left var(--nx-dur-base) var(--nx-ease), width var(--nx-dur-base) var(--nx-ease), max-width var(--nx-dur-base) var(--nx-ease),
-    background-color var(--nx-dur-base);
+  /* O recuo (margin-left, width e max-width) não anima: reflow a cada quadro. A barra
+     desliza por transform e opacity (app-menu, acima) e o conteúdo muda de lugar de
+     uma vez. Só a cor de fundo acompanha a troca de tema. */
+  transition: background-color var(--nx-dur-base);
 }
 
 .app-layout.menu-aberto .main-content {

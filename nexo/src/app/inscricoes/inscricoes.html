@@ -154,8 +154,8 @@
 
   <!-- ── Detalhe ──────────────────────────────────────────── -->
   @if (detalhe(); as i) {
-    <div class="detalhe-overlay" (click)="fecharDetalhes()">
-      <div class="detalhe-modal" (click)="$event.stopPropagation()">
+    <div class="detalhe-overlay" animate.enter="nx-fundo-entra" animate.leave="nx-fundo-sai" (click)="fecharDetalhes()">
+      <div class="detalhe-modal nx-modal-entra" (click)="$event.stopPropagation()">
         <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
           <div class="d-flex align-items-center gap-3">
             <div class="avatar-placeholder-circle">{{ i.iniciais }}</div>

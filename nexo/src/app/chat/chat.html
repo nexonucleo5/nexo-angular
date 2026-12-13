@@ -182,8 +182,8 @@
       }
 
       @if (aApagar(); as alvo) {
-        <div class="apagar-fundo" (click)="fecharApagar()"></div>
-        <div class="apagar-janela" role="dialog" aria-modal="true" aria-labelledby="apagar-titulo">
+        <div class="apagar-fundo" animate.enter="nx-fundo-entra" animate.leave="nx-fundo-sai" (click)="fecharApagar()"></div>
+        <div class="apagar-janela" animate.enter="nx-modal-entra" animate.leave="nx-modal-sai" role="dialog" aria-modal="true" aria-labelledby="apagar-titulo">
           <h4 id="apagar-titulo" class="h6 fw-bold text-main mb-1">Apagar mensagem?</h4>
           <p class="small text-soft mb-3">
             @if (minha(alvo)) {

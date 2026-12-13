@@ -30,11 +30,6 @@ function semVar(v: string): string {
   return s;
 }
 
-/**
- * Declarações de recuo do conteúdo da barra lateral ainda animam margin-left e
- * width. O grupo 4 (menu por transform e opacity) as remove e esta lista some.
- */
-const PENDENTE_GRUPO_4 = ['styles.scss', 'app/app.scss'];
 
 describe('tokens de animação (SPEC 19 e 13)', () => {
   it('não há duração, atraso nem easing literal em transition e animation', () => {
@@ -59,9 +54,7 @@ describe('tokens de animação (SPEC 19 e 13)', () => {
         if (m[1] !== 'transition' || m[2]) continue;
         const props = semVar(m[3]).split(',').map((s) => s.trim().split(/\s+/)[0]);
         const proibidas = props.filter((p) => LAYOUT.test(p) || p === 'all');
-        if (proibidas.length === 0) continue;
-        const pendente = PENDENTE_GRUPO_4.includes(caminho) && proibidas.every((p) => ['margin-left', 'width', 'max-width'].includes(p));
-        if (!pendente) achados.push(`${caminho}: ${m[0].trim()}`);
+        if (proibidas.length > 0) achados.push(`${caminho}: ${m[0].trim()}`);
       }
     }
     expect(achados).toEqual([]);

@@ -1,11 +1,11 @@
 <div role="status" aria-live="polite">
   @if (atualizacao.falha()) {
-    <div class="aviso-versao">
+    <div class="aviso-versao" animate.enter="nx-modal-entra" animate.leave="nx-modal-sai">
       <span>Não foi possível atualizar. Recarregue a página.</span>
       <button type="button" class="btn btn-secundario" (click)="atualizacao.recarregar()">Recarregar</button>
     </div>
   } @else if (atualizacao.novaVersao()) {
-    <div class="aviso-versao">
+    <div class="aviso-versao" animate.enter="nx-modal-entra" animate.leave="nx-modal-sai">
       <span>Nova versão disponível.</span>
       <button type="button" class="btn gradient-btn" (click)="atualizacao.atualizarAgora()">Atualizar agora</button>
     </div>

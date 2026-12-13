@@ -10,10 +10,10 @@
   </div>
 
   @if (acaoErro(); as msg) {
-    <p class="text-danger small" role="alert"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-alert"></use></svg> {{ msg }}</p>
+    <p class="text-danger small" role="alert" animate.enter="nx-modal-entra" animate.leave="nx-modal-sai"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-alert"></use></svg> {{ msg }}</p>
   }
   @if (acaoSucesso(); as msg) {<!-- role=status: o leitor de tela anuncia a confirmação -->
-    <p class="text-success small" role="status"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-check"></use></svg> {{ msg }}</p>
+    <p class="text-success small" role="status" animate.enter="nx-modal-entra" animate.leave="nx-modal-sai"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-check"></use></svg> {{ msg }}</p>
   }
 
   @if (carregando()) {

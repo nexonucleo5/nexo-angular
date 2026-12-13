@@ -190,11 +190,11 @@ $nx-anel: 0 0 0 3px color-mix(in srgb, var(--nx-brand, #6D28D9) 35%, transparent
   border: 1px solid var(--nx-line, #B2A8CC);
   border-radius: var(--nx-radius-card, 14px);
   box-shadow: 0 6px 20px var(--nx-shadow-soft, rgba(26, 16, 48, 0.08));
-  transition: transform var(--nx-dur-base) var(--nx-ease), border-color var(--nx-dur-fast);
+  transition: transform var(--nx-dur-base) var(--nx-ease), translate var(--nx-dur-base) var(--nx-ease-out), border-color var(--nx-dur-fast);
 }
+/* A sombra maior do hover é a Camada_de_Sombra (.nx-camada-sombra em movimento.scss), que anima opacity. */
 #{$nx-escopo} :is(.metric-card, .stat-card, .quick-card, .student-row-card):hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px var(--nx-shadow-soft, rgba(26, 16, 48, 0.08));
 }
 #{$nx-escopo} .quick-card:hover { border-color: var(--nx-brand, #6D28D9); }
 

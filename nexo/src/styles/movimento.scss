@@ -20,7 +20,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   :is(button, .btn, .gradient-btn, [role='button']):not(:disabled, [aria-disabled='true']) {
-    transition: scale var(--nx-dur-feedback) var(--nx-ease), opacity var(--nx-dur-feedback) var(--nx-ease);
+    transition: scale var(--nx-dur-feedback) var(--nx-ease), opacity var(--nx-dur-feedback) var(--nx-ease), translate var(--nx-dur-base) var(--nx-ease-out);
   }
   html:not(.sem-animacoes) :is(button, .btn, .gradient-btn, [role='button']):not(:disabled, [aria-disabled='true']):is(:active, [data-pressionado]) {
     scale: var(--nx-escala-pressionado);
@@ -29,7 +29,7 @@
      o layout nem a área de toque: `scale` não altera a caixa de layout. A volta
      é mais lenta que a ida (--nx-dur-base) para o corpo "voltar" ao lugar. */
   :is(.nx-achatar, .gradient-btn, .btn-gradient, .btn-enviar, .custom-switch) {
-    transition: scale var(--nx-dur-base) var(--nx-ease-out), opacity var(--nx-dur-feedback) var(--nx-ease);
+    transition: scale var(--nx-dur-base) var(--nx-ease-out), opacity var(--nx-dur-feedback) var(--nx-ease), translate var(--nx-dur-base) var(--nx-ease-out);
   }
   html:not(.sem-animacoes) :is(.nx-achatar, .gradient-btn, .btn-gradient, .btn-enviar, .custom-switch):not(:disabled):is(:active, [data-pressionado]) {
     scale: var(--nx-escala-achatar-x) var(--nx-escala-achatar-y);
@@ -112,3 +112,82 @@
   transition: scale var(--nx-dur-base) var(--nx-ease-out);
 }
 .nx-destaque[aria-current]:not([aria-current='false'])::before { opacity: 1; transform: scaleY(1); }
+/* --------------------------------------------------------------------------
+   SPEC 9: entradas e saídas. Usadas com animate.enter e animate.leave do Angular:
+   o elemento fica no DOM até a saída acabar e só então é removido. Só opacity e as
+   propriedades individuais translate e scale (compõem com o transform de
+   centralização que o .apagar-janela já usa). Duração e easing de token.
+   -------------------------------------------------------------------------- */
+@keyframes nx-entra {
+  from { opacity: 0; translate: 0 var(--nx-dist-2); scale: 0.98; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes nx-sai {
+  from { opacity: 1; translate: 0 0; scale: 1; }
+  to { opacity: 0; translate: 0 var(--nx-dist-2); scale: 0.98; }
+}
+@keyframes nx-fundo-entra { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nx-fundo-sai { from { opacity: 1; } to { opacity: 0; } }
+.nx-modal-entra { animation: nx-entra var(--nx-dur-base) var(--nx-ease-out) both; }
+.nx-modal-sai { animation: nx-sai var(--nx-dur-base) var(--nx-ease) both; }
+.nx-fundo-entra { animation: nx-fundo-entra var(--nx-dur-base) var(--nx-ease-out) both; }
+.nx-fundo-sai { animation: nx-fundo-sai var(--nx-dur-base) var(--nx-ease) both; }
+/* Tela de detalhe: entrada um pouco mais calma (Duracao_Transicao). */
+.nx-detalhe-entra { animation: nx-entra var(--nx-dur-slow) var(--nx-ease-out) both; }
+/* --------------------------------------------------------------------------
+   SPEC 16: profundidade por Camada_de_Sombra. A sombra grande vive num pseudo-elemento
+   (::after) que só muda de opacity; o box-shadow nunca é animado e a sombra não some de
+   repente. Ao pressionar ou focar, o elemento sobe --nx-dist-1 (propriedade translate,
+   que compõe com o transform de hover) e a camada chega a 100%. A sombra estática do
+   mobile (--nx-shadow-mobile) continua no elemento. :where() mantém position: relative
+   sem vencer quem já é absolute ou fixed.
+   -------------------------------------------------------------------------- */
+:where(.metric-card, .stat-card, .quick-card, .student-row-card, .card-custom, .content-card, .main-card, .btn, .gradient-btn, .btn-gradient, .aviso-versao, .nx-camada-sombra) {
+  position: relative;
+}
+:is(.metric-card, .stat-card, .quick-card, .student-row-card, .card-custom, .content-card, .main-card, .btn, .gradient-btn, .btn-gradient, .aviso-versao, .nx-camada-sombra)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 12px 28px var(--nx-shadow-soft, rgba(26, 16, 48, 0.18));
+  opacity: 0;
+  transition: opacity var(--nx-dur-base) var(--nx-ease);
+}
+@media (hover: hover) {
+  :is(.metric-card, .stat-card, .quick-card, .student-row-card, .card-custom, .content-card, .main-card, .btn, .gradient-btn, .btn-gradient, .nx-camada-sombra):hover:not(:disabled)::after { opacity: 0.5; }
+}
+:is(.metric-card, .stat-card, .quick-card, .student-row-card, .card-custom, .content-card, .main-card, .btn, .gradient-btn, .btn-gradient, .aviso-versao, .nx-camada-sombra):is(:active, [data-pressionado], :focus-visible):not(:disabled)::after {
+  opacity: 1;
+}
+:is(.metric-card, .stat-card, .quick-card, .student-row-card, .card-custom, .content-card, .main-card, .btn, .gradient-btn, .btn-gradient, .aviso-versao, .nx-camada-sombra):is(:active, [data-pressionado], :focus-visible):not(:disabled) {
+  translate: 0 calc(var(--nx-dist-1) * -1);
+}
+.aviso-versao:focus-within::after { opacity: 1; }
+.aviso-versao:focus-within { translate: 0 calc(var(--nx-dist-1) * -1); }
+@media (prefers-reduced-motion: reduce) { .aviso-versao:focus-within { translate: none; } }
+html.sem-animacoes .aviso-versao:focus-within { translate: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.metric-card, .stat-card, .quick-card, .student-row-card, .card-custom, .content-card, .main-card, .btn, .gradient-btn, .btn-gradient, .aviso-versao, .nx-camada-sombra):is(:active, [data-pressionado], :focus-visible):not(:disabled) { translate: none; }
+}
+html.sem-animacoes :is(.metric-card, .stat-card, .quick-card, .student-row-card, .card-custom, .content-card, .main-card, .btn, .gradient-btn, .btn-gradient, .aviso-versao, .nx-camada-sombra):is(:active, [data-pressionado], :focus-visible):not(:disabled) { translate: none; }
+/* Menu lateral aberto: a sombra mora numa camada à parte (o menu rola e cortaria uma
+   sombra própria). No celular o menu ocupa a tela toda e a camada fica desligada. */
+.menu-camada-sombra {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--largura-sidebar, 300px);
+  height: 100vh;
+  height: 100dvh;
+  z-index: 999;
+  pointer-events: none;
+  box-shadow: 8px 0 28px var(--nx-shadow-soft, rgba(26, 16, 48, 0.18));
+  opacity: 0;
+  transition: opacity var(--nx-dur-base) var(--nx-ease);
+}
+.app-layout.menu-aberto .menu-camada-sombra { opacity: 1; }
+@media (max-width: 767.98px) {
+  .menu-camada-sombra { display: none; }
+}

@@ -107,28 +107,28 @@ Convenções:
     - Registrar na Documentacao (SPEC 2, 5 e 12) e commit: `FEAT: exagero, efeito elástico e destaque do item atual`
     - _Requirements: 14.7, 22.1, 22.2, 22.8, 22.9, 22.10, 22.11_
 
-- [ ] 4. Grupo 4: SPEC 9 (entradas e saídas), SPEC 14 (interrupção) e SPEC 16 (profundidade)
-  - [ ] 4.1 Menu lateral por `transform` e `opacity`
+- [x] 4. Grupo 4: SPEC 9 (entradas e saídas), SPEC 14 (interrupção) e SPEC 16 (profundidade)
+  - [x] 4.1 Menu lateral por `transform` e `opacity`
     - Em `styles.scss` (linhas 133 a 170) e `app.scss`, trocar a transição de `margin-left`, `width` e `max-width` por `transform` e `opacity` em `--nx-dur-base`, nos dois sentidos; o fundo escurecido anima `opacity`; desktop sem animar a margem do conteúdo (registrar a mudança de visual na Documentacao)
     - O estado vem de `menuAberto()` (signal já existente), sem temporizadores em cadeia
     - _Requirements: 3.5, 11.1, 15.1, 15.4, 15.5_
-  - [ ] 4.2 Modais, avisos, mensagens e dropdowns com entrada e saída
+  - [x] 4.2 Modais, avisos, mensagens e dropdowns com entrada e saída
     - Criar as classes `.nx-modal-entra` e `.nx-modal-sai` e aplicar `animate.enter` e `animate.leave` (ou classe por `signal`) em `apagar-janela`, `detalhe-modal`, `aviso-versao`, mensagens de sucesso e erro do Catálogo, `dropdown-menu-custom` e `menu-usuario`
     - Entrada de telas de detalhe por `opacity` e `transform` em `--nx-dur-slow`; remoção do DOM no fim da saída, com timeout de segurança de 600 ms
     - Registrar a divergência "toast não existe" e não criar componente
     - _Requirements: 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8_
-  - [ ] 4.3 Profundidade por camada de sombra
+  - [x] 4.3 Profundidade por camada de sombra
     - Criar `.nx-camada-sombra` e aplicar a cards, botões, ao menu aberto e ao `aviso-versao`: pressionar ou focar sobe `translateY(-4px)` e a `opacity` da camada; fundo escurecido em todo modal; sombra nunca some de repente
     - Substituir `transition` de `box-shadow` em `nexo-tokens.scss` (linha 172) e nos SCSS de componentes
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5_
-  - [ ] 4.4 Garantir interrupção das animações
+  - [x] 4.4 Garantir interrupção das animações
     - Revisar menu, interruptores e transições de lista: sem estados presos, no máximo uma animação ativa por elemento e propriedade
     - Criar `anim-interrupcao.mjs` (3 toques rápidos no menu, 5 no interruptor, navegação no meio da transição; `getAnimations().length === 0` em até 600 ms)
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6_
-  - [ ] 4.5 Escrever os testes do grupo 4
+  - [x] 4.5 Escrever os testes do grupo 4
     - Testes de CSS (sem `margin-left` nem `width` em `transition` da sidebar; sem `box-shadow` em `transition`), de componente (modal permanece até a saída terminar; foco) e do menu (alterna `menuAberto` três vezes e termina no estado do último toque)
     - _Requirements: 3.5, 11.6, 15.1, 17.6_
-  - [ ] 4.6 Fechar o grupo 4
+  - [x] 4.6 Fechar o grupo 4
     - `npm run test:ci`, `npm run build`; Verificador_CDP (abrir e fechar menu, modal e aviso; `transition-property` sem `box-shadow`; interrupção); claro e escuro, 390 px e 1280 px; evidências em `animacoes\grupo4\`
     - Registrar na Documentacao (SPEC 9, 14 e 16) e commit: `FEAT: entradas e saídas suaves, animações interrompíveis e profundidade`
     - _Requirements: 17.6, 22.1, 22.2, 22.8, 22.9, 22.10, 22.11_

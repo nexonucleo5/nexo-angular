@@ -13,7 +13,7 @@
   </button>
 
   @if (menuOpen()) {
-    <div class="dropdown-panel">
+    <div class="dropdown-panel" animate.enter="nx-modal-entra" animate.leave="nx-modal-sai">
       <div class="seletor-tema" role="radiogroup" aria-label="Tema"
            (keydown.arrowleft)="escolherTema(false)" (keydown.arrowright)="escolherTema(true)">
         <button type="button" role="radio" class="opcao-tema"

@@ -4,6 +4,7 @@
 
     @if (authService.usuarioLogado(); as usuario) {
       <app-menu [perfil]="usuario.role" />
+      <div class="menu-camada-sombra" aria-hidden="true"></div>
     }
 
     <main class="main-content"

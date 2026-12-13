@@ -35,7 +35,7 @@
   box-sizing: border-box;
   overflow-x: hidden;
   background-color: var(--bg-primary);
-  transition: margin-left var(--nx-dur-base) var(--nx-ease), width var(--nx-dur-base) var(--nx-ease), background-color var(--nx-dur-base);
+  transition: background-color var(--nx-dur-base);
 }
 
 .top-header {
