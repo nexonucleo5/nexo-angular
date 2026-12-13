@@ -12,6 +12,7 @@ import { TransicaoVisual } from '../core/transicao-visual';
 /** Filtros que a tela oferece — por progresso, que é o que o aluno usa para decidir. */
 type FiltroProgresso = 'todas' | 'em-andamento' | 'nao-iniciadas' | 'concluidas';
 
+import { carregandoComAtraso } from '../core/carregando-atraso';
 @Component({
   selector: 'app-materias',
   imports: [CommonModule, FormsModule, RouterLink, Icone, NxRipple],
@@ -27,6 +28,8 @@ export class Materias {
   readonly filtro = signal<FiltroProgresso>('todas');
 
   readonly carregando = signal(true);
+  /** Indicador só depois de 150 ms e por ao menos 300 ms (D-5). */
+  readonly carregandoVisivel = carregandoComAtraso(this.carregando);
   readonly erro = signal(false);
 
   /**

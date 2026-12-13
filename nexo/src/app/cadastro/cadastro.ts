@@ -27,6 +27,7 @@ interface AcessoGerado {
  * para lecionar continua sendo regra do servidor.
  */
 import { NxPulso } from '../core/nx-pulso';
+import { carregandoComAtraso } from '../core/carregando-atraso';
 @Component({
   selector: 'app-cadastro',
   standalone: true,
@@ -50,6 +51,8 @@ export class Cadastro {
   readonly editandoProfessorId = signal<number | null>(null);
   readonly materiasEdicao = signal<number[]>([]);
   readonly salvandoMaterias = signal(false);
+  /** Indicador só depois de 150 ms e por ao menos 300 ms (D-5). */
+  readonly salvandoMateriasVisivel = carregandoComAtraso(this.salvandoMaterias);
   readonly msgEdicaoErro = signal('');
   readonly msgEdicaoSucesso = signal('');
 

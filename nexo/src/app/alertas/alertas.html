@@ -7,7 +7,7 @@
   </div>
 
   @if (carregando()) {
-    <p class="text-soft">Carregando os alertas…</p>
+    @if (carregandoVisivel()) { <p class="text-soft">Carregando os alertas…</p> }
   } @else if (erro()) {
     <div class="d-flex align-items-center gap-3">
       <p class="text-soft mb-0">Não foi possível carregar os alertas.</p>

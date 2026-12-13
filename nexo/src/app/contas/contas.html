@@ -9,7 +9,7 @@
   </div>
 
   @if (carregando()) {
-    <p class="text-soft">Carregando as contas…</p>
+    @if (carregandoVisivel()) { <p class="text-soft">Carregando as contas…</p> }
   } @else if (erro()) {
     <div class="d-flex align-items-center gap-3">
       <p class="text-soft mb-0">Não foi possível carregar as contas.</p>

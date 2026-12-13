@@ -225,7 +225,7 @@
                   @if (msgEdicaoErro()) { <p class="text-danger small mt-2 mb-0" role="alert">{{ msgEdicaoErro() }}</p> }
                   <div class="d-flex gap-2 mt-3 flex-wrap">
                     <button type="button" class="btn btn-cadastro btn-sm px-4" [disabled]="salvandoMaterias()" (click)="salvarMaterias(p)">
-                      {{ salvandoMaterias() ? 'Salvando…' : 'Salvar matérias' }}
+                      {{ salvandoMaterias() && salvandoMateriasVisivel() ? 'Salvando…' : 'Salvar matérias' }}
                     </button>
                     <button type="button" class="btn btn-dark-custom btn-sm" [disabled]="salvandoMaterias()" (click)="cancelarEdicao()">Cancelar</button>
                   </div>

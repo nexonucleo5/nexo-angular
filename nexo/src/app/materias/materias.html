@@ -47,7 +47,7 @@
     </section>
 
     @if (carregando()) {
-        <p class="text-soft">Carregando suas matérias…</p>
+        @if (carregandoVisivel()) { <p class="text-soft">Carregando suas matérias…</p> }
     } @else if (erro()) {
         <div class="d-flex align-items-center gap-3 mb-4">
             <p class="text-soft mb-0">Não foi possível carregar suas matérias.</p>

@@ -11,6 +11,7 @@ import { DesafioAdminDTO } from '../core/api.models';
 import { NxExagero } from '../core/nx-exagero';
 import { NxPulso } from '../core/nx-pulso';
 import { TrocaIcone } from '../icone/troca-icone';
+import { carregandoComAtraso } from '../core/carregando-atraso';
 @Component({
   selector: 'app-catalogo-desafios',
   standalone: true,
@@ -23,6 +24,8 @@ export class CatalogoDesafios {
 
   readonly desafios = signal<DesafioAdminDTO[]>([]);
   readonly carregando = signal(true);
+  /** Indicador só depois de 150 ms e por ao menos 300 ms (D-5). */
+  readonly carregandoVisivel = carregandoComAtraso(this.carregando);
   readonly erro = signal(false);
   readonly acaoEmCurso = signal<number | null>(null);
   readonly acaoErro = signal<string | null>(null);

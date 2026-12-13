@@ -124,24 +124,24 @@ Implementa o Bloco D (D-1 a D-6) depois de `nexo-animacoes`, reaproveitando os t
   - `npm run test:ci`, `npm run build`, documentação (decisão D-4); commit `FEAT: revelação de imagem com máscara (D-4)`
   - _Requirements: 9.1, 9.2, 9.3_
 
-- [ ] 11. D-5 Limite de 400 ms
-  - [ ] 11.1 Implementar o carregamento com atraso
+- [x] 11. D-5 Limite de 400 ms
+  - [x] 11.1 Implementar o carregamento com atraso
     - Helper que liga o indicador após 150 ms e o mantém por pelo menos 300 ms; versão estática com movimento reduzido
     - _Requirements: 6.3, 6.4, 6.8_
 
-  - [ ] 11.2 Aplicar nos fluxos com rede
+  - [x] 11.2 Aplicar nos fluxos com rede
     - Publicar/despublicar, salvar perfil, salvar frequência, registrar conteúdo, abrir Matérias, Meus Conteúdos e Alertas, "carregar mais"; indicador no lugar da ação; erro com "Tentar novamente"
     - _Requirements: 6.1, 6.2, 6.5, 6.6_
 
-  - [ ]* 11.3 Escrever testes unitários
+  - [x]* 11.3 Escrever testes unitários
     - Relógio falso: não liga antes de 150 ms, fica ≥ 300 ms, erro troca o indicador pela mensagem
     - _Requirements: 6.3, 6.4, 6.5_
 
-  - [ ] 11.4 Verificação CDP do D-5
+  - [x] 11.4 Verificação CDP do D-5
     - Script `detalhes-design-d5.mjs`: `Network.emulateNetworkConditions` lenta; tempo do toque até resultado ou loading visível ≤ 400 ms em cada fluxo; sem piscada; desktop e 390 px, claro/escuro
     - _Requirements: 6.1, 6.7, 8.1, 8.2, 8.5_
 
-- [ ] 12. Checkpoint D-5 - testes, build e commit
+- [x] 12. Checkpoint D-5 - testes, build e commit
   - Ensure all tests pass, ask the user if questions arise.
   - `npm run test:ci`, `npm run build`, documentação (decisão D-5 com as medidas); commit `FEAT: resposta visível em até 400 ms (D-5)`
   - _Requirements: 9.1, 9.2, 9.3_

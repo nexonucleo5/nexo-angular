@@ -10,6 +10,7 @@ import { Icone } from '../icone/icone';
 
 import { NxPulso } from '../core/nx-pulso';
 import { NxRevela } from '../core/nx-revela';
+import { carregandoComAtraso } from '../core/carregando-atraso';
 @Component({
   selector: 'app-perfil',
   standalone: true,
@@ -29,6 +30,8 @@ export class Perfil {
   // ── Edição de perfil ───────────────────────────────────────────────
   readonly editando = signal(false);
   readonly salvando = signal(false);
+  /** Indicador só depois de 150 ms e por ao menos 300 ms (D-5). */
+  readonly salvandoVisivel = carregandoComAtraso(this.salvando);
   readonly mensagem = signal('');
   formNome = '';
 

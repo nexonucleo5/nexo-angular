@@ -22,6 +22,7 @@ import { NxExagero } from '../core/nx-exagero';
  */
 import { NxPulso } from '../core/nx-pulso';
 import { TrocaIcone } from '../icone/troca-icone';
+import { carregandoComAtraso } from '../core/carregando-atraso';
 @Component({
   selector: 'app-catalogo',
   standalone: true,
@@ -35,6 +36,8 @@ export class Catalogo {
 
 
   readonly carregando = signal(true);
+  /** Indicador só depois de 150 ms e por ao menos 300 ms (D-5). */
+  readonly carregandoVisivel = carregandoComAtraso(this.carregando);
   readonly erro = signal(false);
   readonly materias = signal<MateriaCatalogoDTO[]>([]);
   readonly materiaSelecionadaId = signal<number | null>(null);

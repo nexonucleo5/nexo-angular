@@ -8,6 +8,7 @@ import { NxRipple } from '../core/nx-ripple';
 import { NxExagero } from '../core/nx-exagero';
 
 /** Alertas críticos do diretor, antes uma coluna do painel. As regras são as do painel. */
+import { carregandoComAtraso } from '../core/carregando-atraso';
 @Component({
   selector: 'app-alertas',
   standalone: true,
@@ -20,6 +21,8 @@ export class Alertas {
   private readonly configuracao = inject(ConfiguracaoDiretorService);
 
   readonly carregando = signal(true);
+  /** Indicador só depois de 150 ms e por ao menos 300 ms (D-5). */
+  readonly carregandoVisivel = carregandoComAtraso(this.carregando);
   readonly erro = signal(false);
   private readonly risco = signal<AlunoRiscoDTO[]>([]);
   private readonly docentes = signal<ProfessorMonitorDTO[]>([]);

@@ -59,7 +59,7 @@
                 <div class="d-flex justify-content-end gap-2 mt-3">
                     <button class="btn-perfil-acao secundario" (click)="cancelarEdicao()">Cancelar</button>
                     <button class="btn-perfil-acao" (click)="salvarPerfil()" [disabled]="salvando()">
-                        {{ salvando() ? 'Salvando…' : 'Salvar' }}
+                        {{ salvandoVisivel() ? 'Salvando…' : 'Salvar' }}
                     </button>
                 </div>
             </div>

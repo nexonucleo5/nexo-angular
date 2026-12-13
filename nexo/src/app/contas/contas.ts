@@ -23,6 +23,7 @@ const PAPEL_LABEL: Record<PapelConta, string> = {
  * desativar.
  */
 import { NxPulso } from '../core/nx-pulso';
+import { carregandoComAtraso } from '../core/carregando-atraso';
 @Component({
   selector: 'app-contas',
   standalone: true,
@@ -36,6 +37,8 @@ export class Contas {
   private readonly route = inject(ActivatedRoute);
 
   readonly carregando = signal(true);
+  /** Indicador só depois de 150 ms e por ao menos 300 ms (D-5). */
+  readonly carregandoVisivel = carregandoComAtraso(this.carregando);
   readonly erro = signal(false);
   readonly contas = signal<ContaDTO[]>([]);
 
