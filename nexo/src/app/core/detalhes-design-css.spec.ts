@@ -63,3 +63,28 @@ describe('D-3: fim de lista com overscroll nativo contido', () => {
     expect(lerScss('chat/chat.scss')).not.toMatch(/cdk-virtual-scroll-viewport[^{]*\{[^}]*transform/);
   });
 });
+
+describe('D-6: uso frequente abre na hora (prevalece sobre as SPEC 4, 9, 11 e 15)', () => {
+  const movimento = readFileSync(join(process.cwd(), 'src', 'styles', 'movimento.scss'), 'utf8').replace(/\r/g, '');
+  const chatHtml = readFileSync(join(process.cwd(), 'src', 'app', 'chat', 'chat.html'), 'utf8');
+  it('o menu desliza em até 150 ms e faz fade de até 100 ms', () => {
+    const m = /app-menu \{[^}]*?transition:\s*([^;]+);/.exec(globais.replace(/\r/g, ''))?.[1] ?? '';
+    expect(m).toContain('transform var(--nx-dur-fast)');
+    expect(m).toContain('opacity var(--nx-dur-antecipacao)');
+  });
+  it('os itens do menu e o painel não têm animação de entrada nem recuo', () => {
+    expect(movimento).toContain('.app-layout.menu-aberto .sidebar-list > li {\n  animation: none;');
+    expect(movimento).toContain('.app-layout.menu-abrindo .sidebar {\n  animation: none;');
+  });
+  it('a lista "Mais" abre só por fade de até 100 ms', () => {
+    expect(movimento).toContain('.nx-mais-entra { animation: nx-fundo-entra var(--nx-dur-antecipacao)');
+  });
+  it('a bolha enviada no chat entra sem animação', () => {
+    expect(chatHtml).toContain('bolha-wrap nx-entrada nx-sem-entrada');
+  });
+  it('nenhuma classe de uso frequente passa de 100 ms nem tem transform de entrada', () => {
+    const regra = css.slice(css.indexOf('.nx-sem-entrada'));
+    expect(regra).not.toMatch(/translate|scale|transform:\s*(?!none)\S/);
+    expect(regra).toContain('var(--nx-dur-antecipacao)');
+  });
+});

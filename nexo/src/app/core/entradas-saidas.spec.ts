@@ -31,7 +31,7 @@ describe('menu lateral por transform e opacity (SPEC 9)', () => {
 
   it('a barra anima transform e opacity com token de duração, nos dois sentidos', () => {
     const fechada = regra(globais, 'app-menu');
-    expect(fechada).toMatch(/transition:[^;]*transform var\(--nx-dur-base\)[^;]*opacity var\(--nx-dur-base\)/);
+    expect(fechada).toMatch(/transition:[^;]*transform var\(--nx-dur-fast\)[^;]*opacity var\(--nx-dur-antecipacao\)/);
     expect(fechada).toContain('opacity: 0');
     expect(regra(globais, '.app-layout.menu-aberto app-menu', 'opacity')).toContain('opacity: 1');
   });

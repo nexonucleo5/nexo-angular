@@ -92,7 +92,7 @@ Implementa o Bloco D (D-1 a D-6) depois de `nexo-animacoes`, reaproveitando os t
 
   - [x] 7.4 Verificação CDP do D-3
     - Script `detalhes-design-d3.mjs`: gesto além do fim em Catálogo, Meus Conteúdos, Alertas e mensagens do chat; `scrollTop` segue rolando; viewport do chat sem `transform`; fps ≥ 50 em 390 px; claro/escuro e movimento reduzido
-    - Registrar divergências: notificações (usar Alertas) e puxar para atualizar (inexistente)
+    - Registrar divergências: notificações (usar Alertas) e puxar para atualizar (inexistente). NÃO TESTADO no navegador (exige login); cobertura por teste de CSS
     - _Requirements: 4.4, 4.5, 4.6, 4.7, 4.9, 8.1, 8.2, 8.3_
 
 - [x] 8. Checkpoint D-3 - testes, build e commit
@@ -146,22 +146,22 @@ Implementa o Bloco D (D-1 a D-6) depois de `nexo-animacoes`, reaproveitando os t
   - `npm run test:ci`, `npm run build`, documentação (decisão D-5 com as medidas); commit `FEAT: resposta visível em até 400 ms (D-5)`
   - _Requirements: 9.1, 9.2, 9.3_
 
-- [ ] 13. D-6 Uso frequente abre na hora
-  - [ ] 13.1 Retirar animação de entrada do uso frequente
+- [x] 13. D-6 Uso frequente abre na hora
+  - [x] 13.1 Retirar animação de entrada do uso frequente
     - Menu abrir/fechar (`menu.scss`, `styles.scss`), troca de abas (`avaliacoes`, `cadastro`, `materias`), abertura do chat, mensagem enviada e volta para a lista: sem entrada ou fade ≤ 100 ms
     - Registrar o conflito com SPEC 4, 9, 11 e 15 e a regra que prevalece
     - _Requirements: 7.1, 7.2, 7.4, 7.5, 7.6_
 
-  - [ ]* 13.2 Escrever testes de CSS
+  - [x]* 13.2 Escrever testes de CSS
     - Classes de uso frequente sem duração acima de 100 ms e sem `transform` de entrada
     - _Requirements: 7.1, 7.2, 7.4_
 
-  - [ ] 13.3 Verificação CDP do D-6 e da rodada final
+  - [x] 13.3 Verificação CDP do D-6 e da rodada final
     - Script `detalhes-design-d6.mjs`: menu, aba, chat, envio e volta com `getAnimations()` vazio ou `opacity` ≤ 100 ms; 3 toques rápidos terminam no estado certo; alvos ≥ 44 x 44 px em 390 px
     - Rodada final de D-1 a D-6 com resultado OK / FALHOU / NÃO TESTADO por item em `detalhes-design\resumo.json`
     - _Requirements: 7.1, 7.3, 8.5, 8.6, 8.7_
 
-- [ ] 14. Checkpoint final - testes, build, documentação e commit
+- [x] 14. Checkpoint final - testes, build, documentação e commit
   - Ensure all tests pass, ask the user if questions arise.
   - `npm run test:ci`, `npm run build`, `DOCUMENTACAO-PROJETO-APLICADO.md` completo (itens, tokens, divergências, decisões D-3 a D-6, resultados); commit `FEAT: uso frequente sem espera e fechamento do bloco D (D-6)`
   - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6_

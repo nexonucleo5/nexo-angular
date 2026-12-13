@@ -141,7 +141,8 @@ app-menu {
   transform: translateX(-100%);
   opacity: 0;
   visibility: hidden;
-  transition: transform var(--nx-dur-base) var(--nx-ease), opacity var(--nx-dur-base) var(--nx-ease), visibility var(--nx-dur-base) var(--nx-ease), background-color var(--nx-dur-base), border-color var(--nx-dur-base);
+  /* D-6: o menu é uso frequente e abre na hora: deslize de 150 ms e fade de 100 ms. */
+  transition: transform var(--nx-dur-fast) var(--nx-ease), opacity var(--nx-dur-antecipacao) var(--nx-ease), visibility var(--nx-dur-fast) var(--nx-ease), background-color var(--nx-dur-base), border-color var(--nx-dur-base);
   will-change: transform, opacity;
 }
 

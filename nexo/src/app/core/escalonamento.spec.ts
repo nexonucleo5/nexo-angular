@@ -74,9 +74,9 @@ describe('movimento em curva (SPEC 11) e ação secundária (SPEC 15)', () => {
     expect(bloco(movimento, '.nx-detalhe-entra {')).toContain('nx-curva var(--nx-dur-slow) var(--nx-ease-out)');
   });
 
-  it('os itens do menu seguem o painel com --nx-atraso-secundario (50 a 80 ms)', () => {
+  it('o atraso secundário (50 a 80 ms) segue no token; no menu a sequência foi retirada pela D-6', () => {
     const regra = bloco(movimento, '.app-layout.menu-aberto .sidebar-list > li {');
-    expect(regra).toContain('var(--nx-atraso-secundario)');
+    expect(regra).toContain('animation: none');
     expect(Number(/--nx-atraso-secundario:\s*(\d+)ms/.exec(tokens)?.[1])).toBeGreaterThanOrEqual(50);
     expect(Number(/--nx-atraso-secundario:\s*(\d+)ms/.exec(tokens)?.[1])).toBeLessThanOrEqual(80);
   });

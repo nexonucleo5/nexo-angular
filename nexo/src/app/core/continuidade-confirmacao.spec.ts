@@ -68,7 +68,7 @@ describe('menu: antecipação (SPEC 7)', () => {
     const k = movimento.slice(i, movimento.indexOf('}\n}', i) + 3).replace(/\r/g, '');
     expect(k).toContain('translate: calc(var(--nx-dist-1) * -1) 0');
     expect(k).not.toMatch(/margin|width|height|left|top|box-shadow/);
-    expect(movimento).toContain('animation: nx-antecipa var(--nx-dur-antecipacao) var(--nx-ease-out)');
+    expect(movimento).toContain('.app-layout.menu-abrindo .sidebar {\n  animation: none;');
     expect(ler('app', 'app.html')).toContain('[class.menu-abrindo]="menuAbrindo()"');
   });
 });

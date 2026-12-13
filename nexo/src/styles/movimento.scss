@@ -221,8 +221,9 @@ html.sem-animacoes :is(.metric-card, .stat-card, .quick-card, .student-row-card,
    --nx-atraso-secundario (60 ms). O icone do selo segue a escala do selo, um pouco
    depois e menor. Remover .menu-aberto cancela a animacao (nao prende estado).
    -------------------------------------------------------------------------- */
+/* D-6 prevalece sobre a SPEC 15 no menu: uso frequente abre na hora, sem os itens entrarem em sequência. */
 .app-layout.menu-aberto .sidebar-list > li {
-  animation: nx-curva var(--nx-dur-base) var(--nx-ease-out) var(--nx-atraso-secundario) backwards;
+  animation: none;
 }
 @keyframes nx-segue {
   0% { scale: 1; }
@@ -244,8 +245,9 @@ html.sem-animacoes :is(.metric-card, .stat-card, .quick-card, .student-row-card,
   40% { translate: calc(var(--nx-dist-1) * -1) 0; }
   100% { translate: 0 0; }
 }
+/* D-6 prevalece sobre a SPEC 7 no painel do menu: sem recuo antes de abrir (o recuo do item movido segue valendo). */
 .app-layout.menu-abrindo .sidebar {
-  animation: nx-antecipa var(--nx-dur-antecipacao) var(--nx-ease-out);
+  animation: none;
 }
 @keyframes nx-antecipa-item {
   0% { translate: 0 0; }
@@ -268,7 +270,8 @@ html.sem-animacoes :is(.metric-card, .stat-card, .quick-card, .student-row-card,
    usa nx-pico: so opacity, translate e scale, --nx-dur-base. Movimento reduzido e
    .sem-animacoes zeram a duracao (styles.scss) e a confirmacao continua com texto e icone.
    -------------------------------------------------------------------------- */
-.nx-mais-entra { animation: nx-entra var(--nx-dur-base) var(--nx-ease-out) both; }
+/* D-6: a lista "Mais" abre por fade curto (até 100 ms), sem translate nem escala. */
+.nx-mais-entra { animation: nx-fundo-entra var(--nx-dur-antecipacao) var(--nx-ease) both; }
 @keyframes nx-pico {
   from { opacity: 0; translate: 0 var(--nx-dist-2); scale: 0.92; }
   to { opacity: 1; translate: 0 0; scale: 1; }
