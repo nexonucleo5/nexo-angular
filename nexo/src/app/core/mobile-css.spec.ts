@@ -36,4 +36,11 @@ describe('mobile até 768 px (SPEC 19, revisada pela spec de animações)', () =
     expect(css).toContain(':is(html, body).sem-animacoes');
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
   });
+  it('o "Mostrar senha" tem área de toque de 44 px que cobre o checkbox e o rótulo', () => {
+    const m = estilos.match(/\.form-check:has\(> \.form-check-input\[type="checkbox"\]\) \{([^}]*)\}/)?.[1] ?? '';
+    expect(m).toContain('min-height: 44px');
+    expect(m).toContain('position: relative');
+    expect(estilos).toMatch(/\.form-check-label::after \{[^}]*position: absolute;[^}]*inset: 0;/);
+    expect(m).not.toContain('transition');
+  });
 });

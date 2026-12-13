@@ -668,7 +668,7 @@ Rodada completa no Chrome sem interface (`C:\Program Files\Google\Chrome\Applica
 | 5 | Efeito elástico | OK |
 | 6 | Resposta rápida (40 ms) | OK |
 | 7 | Antecipação | OK |
-| 8 | Lei de Fitts | OK a 390 px (1280 px informativo: 5 de 6) |
+| 8 | Lei de Fitts | OK a 390 px (1280 px informativo: 5 de 6). Correção posterior: o "Mostrar senha" do login (checkbox 18×18 e rótulo 89×21, só o bloco com 44 px) ganhou área clicável de 44 px de altura que cobre a linha toda (`.form-check` com `min-height: 44px` e `::after` do rótulo com `inset: 0`, em `styles.scss`); medido a 390 e 1280 px: `elementFromPoint` nos 4 cantos e no centro cai no rótulo ou no checkbox, e o clique troca a senha de `password` para `text` |
 | 9 | Entradas e saídas | OK |
 | 10 | Continuidade | OK (volta em fade; morph de volta NÃO TESTADO; Safari NÃO TESTADO) |
 | 11 | Movimento em curva | OK |

@@ -866,6 +866,20 @@ button, a, select, label, summary, [role="button"], input:not([type="text"]):not
   .form-check-input { width: 1.4em; height: 1.4em; }
 }
 
+/* Alvo de 44x44 px no 'Mostrar senha' (SPEC 8, Fitts): o rotulo estica uma
+   camada transparente sobre a linha toda; o desenho do checkbox nao muda e nada
+   anima. O foco continua no input. */
+.form-check:has(> .form-check-input[type="checkbox"]) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.form-check:has(> .form-check-input[type="checkbox"]) > .form-check-label::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
 /* ==========================================================================
    ESQUELETO DE CARREGAMENTO
    ==========================================================================
