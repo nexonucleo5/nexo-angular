@@ -40,6 +40,7 @@
 
 .chat-body {
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   max-height: 60vh;
   min-height: 240px;
   padding-right: 6px;

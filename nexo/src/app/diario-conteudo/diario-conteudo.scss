@@ -1,6 +1,6 @@
 /* Inputs, cartões e botão gradiente são globais (styles.scss). */
 .text-area-custom { resize: none; }
-.history-list { max-height: 360px; overflow-y: auto; }
+.history-list { max-height: 360px; overflow-y: auto; overscroll-behavior-y: contain; }
 .history-item {
   background: var(--bg-input);
   border-radius: 12px;

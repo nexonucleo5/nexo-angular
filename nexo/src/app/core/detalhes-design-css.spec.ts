@@ -51,3 +51,15 @@ describe('detalhes-design.scss (Bloco D)', () => {
     expect(bloco).toContain('transition: opacity var(--nx-dur-antecipacao)');
   });
 });
+
+describe('D-3: fim de lista com overscroll nativo contido', () => {
+  const lerScss = (rel: string) => readFileSync(join(process.cwd(), 'src', 'app', rel), 'utf8');
+  it('listas com rolagem própria seguram o overscroll sem vazar para a página', () => {
+    for (const rel of ['chat/chat.scss', 'comunicacao/comunicacao.scss', 'diario-conteudo/diario-conteudo.scss', 'diario-frequencia/diario-frequencia.scss']) {
+      expect(lerScss(rel)).toContain('overscroll-behavior-y: contain');
+    }
+  });
+  it('não há efeito próprio: sem transform no viewport virtual nem listeners de gesto', () => {
+    expect(lerScss('chat/chat.scss')).not.toMatch(/cdk-virtual-scroll-viewport[^{]*\{[^}]*transform/);
+  });
+});

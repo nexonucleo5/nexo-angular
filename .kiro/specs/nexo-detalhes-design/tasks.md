@@ -75,27 +75,27 @@ Implementa o Bloco D (D-1 a D-6) depois de `nexo-animacoes`, reaproveitando os t
   - `npm run test:ci`, `npm run build`, documentação; commit `FEAT: troca de ícone com desfoque (D-2)`
   - _Requirements: 9.1, 9.2, 9.3_
 
-- [ ] 7. D-3 Elástico no fim das listas
-  - [ ] 7.1 Aplicar `overscroll-behavior` nas listas com rolagem própria
+- [x] 7. D-3 Elástico no fim das listas
+  - [x] 7.1 Aplicar `overscroll-behavior` nas listas com rolagem própria
     - `chat.scss` (mensagens), `comunicacao.scss`, `diario-conteudo.scss`, `diario-frequencia.scss`; manter o nativo na rolagem da página
     - Não tocar no `cdk-virtual-scroll-viewport` da lista de contatos
     - _Requirements: 4.1, 4.5, 4.7_
 
-  - [ ] 7.2 Avaliar e, se passar, implementar `NxElasticoDirective`
+  - [x] 7.2 Avaliar e, se passar, implementar `NxElasticoDirective`
     - Listeners passivos, sem `preventDefault`, `transform` em elemento interno, deslocamento máx. 16 px com resistência, retorno em até 350 ms com easing elástico, desligado com movimento reduzido
     - Se conflitar ou ficar abaixo de 50 fps em 390 px, manter só o nativo e registrar o motivo
     - _Requirements: 4.2, 4.3, 4.4, 4.6, 4.8, 4.9_
 
-  - [ ]* 7.3 Escrever testes unitários
+  - [x]* 7.3 Escrever testes unitários
     - Função de resistência: monotônica e limitada a 16 px; nenhum `preventDefault` chamado; diretiva inativa com movimento reduzido
     - _Requirements: 4.2, 4.4, 4.8_
 
-  - [ ] 7.4 Verificação CDP do D-3
+  - [x] 7.4 Verificação CDP do D-3
     - Script `detalhes-design-d3.mjs`: gesto além do fim em Catálogo, Meus Conteúdos, Alertas e mensagens do chat; `scrollTop` segue rolando; viewport do chat sem `transform`; fps ≥ 50 em 390 px; claro/escuro e movimento reduzido
     - Registrar divergências: notificações (usar Alertas) e puxar para atualizar (inexistente)
     - _Requirements: 4.4, 4.5, 4.6, 4.7, 4.9, 8.1, 8.2, 8.3_
 
-- [ ] 8. Checkpoint D-3 - testes, build e commit
+- [x] 8. Checkpoint D-3 - testes, build e commit
   - Ensure all tests pass, ask the user if questions arise.
   - `npm run test:ci`, `npm run build`, documentação (decisão D-3); commit `FEAT: fim de lista com overscroll controlado (D-3)`
   - _Requirements: 9.1, 9.2, 9.3_

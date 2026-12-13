@@ -32,6 +32,7 @@
 .chat-list, .student-list {
   max-height: 400px;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
 }
 
 .chat-item {
