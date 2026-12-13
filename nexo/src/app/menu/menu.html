@@ -2,12 +2,34 @@
   <div>
     <nav class="sidebar-menu">
       <ul class="sidebar-list">
-        @for (item of itens(); track item.rota) {
+        @for (item of grupos().principais; track item.rota) {
           <li [style.--i]="$index">
             <a [routerLink]="item.rota" routerLinkActive="active" ariaCurrentWhenActive="page" class="sidebar-link nx-destaque">
               <svg class="ic" aria-hidden="true"><use [attr.href]="'assets/icones/nexo-icons.svg#ic-' + item.icone"></use></svg>
               <span>{{ item.rotulo }}</span>
             </a>
+          </li>
+        }
+        @if (grupos().mais.length > 0) {
+          <li [style.--i]="grupos().principais.length">
+            <button type="button" class="sidebar-link sidebar-mais" (click)="alternarMais()"
+                    [attr.aria-expanded]="maisAberto()" aria-controls="menu-mais">
+              <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-grid"></use></svg>
+              <span>Mais</span>
+              <svg class="ic sidebar-mais-seta" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-chev"></use></svg>
+            </button>
+            @if (maisAberto()) {
+              <ul id="menu-mais" class="sidebar-list sidebar-sublista nx-mais-entra">
+                @for (item of grupos().mais; track item.rota) {
+                  <li>
+                    <a [routerLink]="item.rota" routerLinkActive="active" ariaCurrentWhenActive="page" class="sidebar-link nx-destaque">
+                      <svg class="ic" aria-hidden="true"><use [attr.href]="'assets/icones/nexo-icons.svg#ic-' + item.icone"></use></svg>
+                      <span>{{ item.rotulo }}</span>
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
           </li>
         }
       </ul>

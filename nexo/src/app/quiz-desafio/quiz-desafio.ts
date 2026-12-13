@@ -123,7 +123,7 @@ export class QuizDesafio implements OnInit {
         this.desafio.set(d);
         this.tentativas.set(d.tentativas ?? 0);
       },
-      error: () => this.erro.set('Não foi possível carregar este desafio.'),
+      error: () => this.erro.set('Não foi possível carregar este desafio. Volte para Desafios e abra-o de novo.'),
     });
     this.api.listarPerguntas(desafioId).subscribe({
       next: (perguntas) => {
@@ -131,7 +131,7 @@ export class QuizDesafio implements OnInit {
         this.carregando.set(false);
       },
       error: () => {
-        this.erro.set('Não foi possível carregar as perguntas do quiz.');
+        this.erro.set('Não foi possível carregar as perguntas do quiz. Atualize a página ou tente de novo em instantes.');
         this.carregando.set(false);
       },
     });
@@ -207,7 +207,7 @@ export class QuizDesafio implements OnInit {
       },
       error: () => {
         this.enviando.set(false);
-        this.erro.set('Não foi possível enviar o quiz. Tente novamente.');
+        this.erro.set('Não foi possível enviar suas respostas, talvez por falha de conexão. Elas continuam marcadas: toque em "Enviar respostas" de novo.');
       },
     });
   }

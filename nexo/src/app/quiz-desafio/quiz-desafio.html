@@ -8,7 +8,7 @@
 
   <ng-container *ngIf="!carregando()">
 
-    <div *ngIf="erro() && perguntas().length === 0" class="alert alert-danger">{{ erro() }}</div>
+    <div *ngIf="erro() && perguntas().length === 0" class="alert alert-danger" role="alert">{{ erro() }}</div>
 
     <ng-container *ngIf="desafio() as d">
       <header class="dashboard-header mb-4">
@@ -21,14 +21,14 @@
       </header>
 
       <!-- Gabaritou: parabéns + XP + gabarito liberado abaixo -->
-      <div *ngIf="placar() as p" class="main-card p-4 mb-4 banner-sucesso">
+      <div *ngIf="placar() as p" class="main-card p-4 mb-4 banner-sucesso nx-pico" role="status">
         <div class="d-flex align-items-center gap-3 flex-wrap justify-content-between">
           <div>
             <h2 class="fw-bold mb-1 text-main">
               <svg class="ic me-2 icone-sucesso" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-trophy"></use></svg>Parabéns, você acertou tudo!
             </h2>
-            <p class="text-soft mb-0">{{ p.acertos }} de {{ p.total }} corretas.</p>
-            <p class="text-soft mb-0 xp-ganho" *ngIf="p.xpGanho > 0">+{{ p.xpGanho }} XP creditado no seu perfil</p>
+            <p class="text-soft mb-0 nx-pico-item placar">{{ p.acertos }} de {{ p.total }} corretas.</p>
+            <p class="text-soft mb-0 xp-ganho nx-pico-item" *ngIf="p.xpGanho > 0">+{{ p.xpGanho }} XP creditado no seu perfil</p>
             <p class="text-soft mb-0" *ngIf="p.xpGanho === 0">Desafio já concluído anteriormente</p>
           </div>
           <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -57,7 +57,7 @@
         </div>
       </div>
 
-      <div *ngIf="erro() && perguntas().length > 0" class="alert alert-danger">{{ erro() }}</div>
+      <div *ngIf="erro() && perguntas().length > 0" class="alert alert-danger" role="alert">{{ erro() }}</div>
 
       <!-- Perguntas -->
       <div class="main-card p-4 mb-3" *ngFor="let pergunta of perguntas(); let i = index">

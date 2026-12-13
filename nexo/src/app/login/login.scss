@@ -136,6 +136,12 @@
   &:checked { background-color: var(--nx-brand-deep, #5B21B6); border-color: var(--nx-brand-deep, #5B21B6); }
 }
 .form-check-label { font-size: 14px; color: var(--nx-muted, #4B4566); }
+/* Alvo de toque de 44 px (SPEC 8): a linha inteira do "Mostrar senha" aciona a caixa, sem mudar o tamanho visual. */
+.form-check {
+  position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; padding-left: 0;
+  .form-check-input { float: none; margin: 0; flex: 0 0 auto; }
+  .form-check-label::after { content: ''; position: absolute; inset: 0; }
+}
 
 /* Alternar tema (a tela de login não tem o header do app) */
 .btn-tema {
@@ -215,4 +221,4 @@
   .login-form { padding: 28px 22px; }
 }
 
-.link-recuperar { font-size: 14px; font-weight: 600; color: var(--nx-brand, #6D28D9); text-decoration: underline; &:hover { color: var(--nx-brand-deep, #5B21B6); } &:focus-visible { outline: 3px solid var(--nx-brand, #6D28D9); outline-offset: 2px; } }
+.link-recuperar { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 14px; font-weight: 600; color: var(--nx-brand, #6D28D9); text-decoration: underline; &:hover { color: var(--nx-brand-deep, #5B21B6); } &:focus-visible { outline: 3px solid var(--nx-brand, #6D28D9); outline-offset: 2px; } }

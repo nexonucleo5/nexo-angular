@@ -177,25 +177,25 @@ Convenções:
     - Registrar na Documentacao (SPEC 7, 10 e 17) e commit: `FEAT: antecipação, continuidade entre telas e confirmação de ações raras`
     - _Requirements: 12.4, 12.6, 22.1, 22.2, 22.8, 22.9, 22.10, 22.11_
 
-- [ ] 7. Grupo 7: SPEC 8 (Lei de Fitts), SPEC 18 (regra do pico e do fim) e SPEC 21 (Lei de Hick)
-  - [ ] 7.1 Auditar e garantir alvos de 44 px
+- [x] 7. Grupo 7: SPEC 8 (Lei de Fitts), SPEC 18 (regra do pico e do fim) e SPEC 21 (Lei de Hick)
+  - [x] 7.1 Auditar e garantir alvos de 44 px
     - Criar `anim-alvos44.mjs` e medir menu, chat e Meus Conteúdos a 390 px; corrigir qualquer alvo menor com padding ou pseudo-elemento; conferir que feedback, achatar e exagero não reduzem a área; manter 8 px entre alvos adjacentes
     - Registrar as posições do botão de enviar e do menu em relação ao polegar sem mover elementos
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6_
-  - [ ] 7.2 Pico e fim dos fluxos
+  - [x] 7.2 Pico e fim dos fluxos
     - Publicar conteúdo (`meus-conteudos`): confirmação com ícone e animação em `--nx-dur-base`; desafio (`quiz-desafio`): placar e XP animados; chat: mensagem enviada com entrada curta; login: confirmação visual em até 400 ms sem tela vazia; erros com causa e ação possível
     - `role="status"` na confirmação e `role="alert"` no erro; sem animação sob movimento reduzido
     - Registrar "onboarding" como NÃO APLICÁVEL
     - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7, 19.8, 19.9_
-  - [ ] 7.3 Menu com poucas opções e formulário com "Mais opções"
+  - [x] 7.3 Menu com poucas opções e formulário com "Mais opções"
     - `menu-itens.ts`: criar `MENU_AGRUPADO` (6 principais e o restante em "Mais" para diretor e professor); `menu.html`: item "Mais" com `aria-expanded` e `aria-controls`, expansão por `opacity` e `transform`
     - `meus-conteudos.html`: título e conteúdo visíveis; "Resumo", "Na prática" e "Tempo de leitura" em "Mais opções"
     - Sem criar filtros no Catálogo nem em Meus Conteúdos (registrar a divergência)
     - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 21.6_
-  - [ ] 7.4 Escrever os testes do grupo 7
+  - [x] 7.4 Escrever os testes do grupo 7
     - Atualizar `menu-itens.spec.ts` e `menu.spec.ts` (principais até 7, união igual à lista original, "Mais" acessível por teclado), testes de `quiz-desafio` e `meus-conteudos` (confirmação com `role="status"`, erro com `role="alert"`)
     - _Requirements: 19.6, 21.7, 21.8_
-  - [ ] 7.5 Fechar o grupo 7
+  - [x] 7.5 Fechar o grupo 7
     - `npm run test:ci`, `npm run build`; Verificador_CDP (alvos de 44 px, itens do menu por perfil e rotas alcançáveis por "Mais", fluxos de publicar, desafio e chat); evidências em `animacoes\grupo7\`
     - Registrar na Documentacao (SPEC 8, 18 e 21) e commit: `FEAT: alvos de toque, fim de fluxo marcante e menus com menos opções`
     - _Requirements: 21.7, 22.1, 22.2, 22.8, 22.9, 22.10, 22.11_

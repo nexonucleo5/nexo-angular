@@ -263,6 +263,19 @@ html.sem-animacoes :is(.metric-card, .stat-card, .quick-card, .student-row-card,
 .nx-confirmacao-entra { animation: nx-entra var(--nx-dur-slow) var(--nx-ease-out) both; }
 .bolha-wrap.nx-entrada { animation-duration: var(--nx-dur-fast); }
 /* --------------------------------------------------------------------------
+   SPEC 21 e SPEC 18: lista secundaria do menu ("Mais") e "Mais opcoes" do formulario entram
+   por opacity e translate (reuso de nx-entra). O pico dos fluxos (publicar, desafio, login)
+   usa nx-pico: so opacity, translate e scale, --nx-dur-base. Movimento reduzido e
+   .sem-animacoes zeram a duracao (styles.scss) e a confirmacao continua com texto e icone.
+   -------------------------------------------------------------------------- */
+.nx-mais-entra { animation: nx-entra var(--nx-dur-base) var(--nx-ease-out) both; }
+@keyframes nx-pico {
+  from { opacity: 0; translate: 0 var(--nx-dist-2); scale: 0.92; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+.nx-pico { animation: nx-pico var(--nx-dur-base) var(--nx-ease-out) both; }
+.nx-pico-item { animation: nx-pico var(--nx-dur-base) var(--nx-ease-out) var(--nx-atraso-secundario) both; }
+/* --------------------------------------------------------------------------
    SPEC 10: View Transitions. Duracao e easing de token; html.vt-rapida (ligada por
    TransicaoVisual) usa --nx-dur-fast em acoes frequentes. O desligamento com
    movimento reduzido e .sem-animacoes vem da regra global de styles.scss; aqui o

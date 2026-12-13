@@ -55,6 +55,8 @@ export class MeusConteudos {
   readonly mensagemErro = signal<string | null>(null);
   readonly mensagemSucesso = signal<string | null>(null);
   readonly errosCampo = signal<Record<string, string>>({});
+  /** "Mais opções" do formulário (Resumo, Na prática e Tempo de leitura); abre sozinho se algum já tem valor ou erro. */
+  readonly maisOpcoes = signal(false);
 
   form: FormularioConteudo = this.formularioVazio();
 
@@ -100,7 +102,7 @@ export class MeusConteudos {
       },
       error: () => {
         this.carregandoLista.set(false);
-        this.mensagemErro.set('Não foi possível carregar os conteúdos desta matéria.');
+        this.mensagemErro.set('Não foi possível carregar os conteúdos desta matéria. Confira a conexão e escolha a matéria de novo.');
       },
     });
   }
@@ -113,6 +115,7 @@ export class MeusConteudos {
     this.limparMensagens();
     this.editandoId.set(null);
     this.form = this.formularioVazio();
+    this.maisOpcoes.set(false);
     this.formularioAberto.set(true);
   }
 
@@ -126,9 +129,13 @@ export class MeusConteudos {
       exemplo: c.exemplo ?? '',
       minutos: c.minutos || null,
     };
+    this.maisOpcoes.set(!!(c.resumo || c.exemplo || c.minutos));
     this.formularioAberto.set(true);
   }
 
+  alternarMaisOpcoes(): void {
+    this.maisOpcoes.update((v) => !v);
+  }
   fecharFormulario(): void {
     this.formularioAberto.set(false);
     this.editandoId.set(null);
@@ -141,6 +148,7 @@ export class MeusConteudos {
 
     const erros = this.validar();
     this.errosCampo.set(erros);
+    if (erros['resumo'] || erros['exemplo'] || erros['minutos']) this.maisOpcoes.set(true);
     if (Object.keys(erros).length > 0) return;
 
     const dados: ConteudoProfessorRequest = { materiaId, ...this.form };
@@ -161,7 +169,8 @@ export class MeusConteudos {
       error: (erro: ApiErro) => {
         this.salvando.set(false);
         this.errosCampo.set(erro.fields ?? {});
-        this.mensagemErro.set(erro.message || 'Não foi possível salvar o conteúdo.');
+        if (erro.fields?.['resumo'] || erro.fields?.['exemplo'] || erro.fields?.['minutos']) this.maisOpcoes.set(true);
+        this.mensagemErro.set(erro.message || 'Não foi possível salvar o conteúdo. Confira a conexão e toque em salvar de novo.');
       },
     });
   }
@@ -180,7 +189,7 @@ export class MeusConteudos {
       },
       error: (erro: ApiErro) => {
         this.agindoEm.set(null);
-        this.mensagemErro.set(erro.message || 'Não foi possível alterar a publicação.');
+        this.mensagemErro.set(erro.message || 'Não foi possível alterar a publicação. Confira a conexão e tente de novo.');
       },
     });
   }

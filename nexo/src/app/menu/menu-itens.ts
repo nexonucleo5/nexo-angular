@@ -53,3 +53,40 @@ export const ITENS_DO_MENU: Record<RoleCliente, readonly ItemMenu[]> = {
     { rota: '/logs', rotulo: 'Logs', icone: 'clock' },
   ],
 };
+/** Quantos itens ficam visíveis antes do grupo "Mais" (Lei de Hick: no máximo 7 escolhas). */
+export const LIMITE_PRINCIPAIS = 6;
+/** Rotas que ficam sempre à vista, por Perfil (as mais usadas). O que não está aqui vai para "Mais". */
+const ROTAS_PRINCIPAIS: Partial<Record<RoleCliente, readonly string[]>> = {
+  professor: [
+    '/professor-dashboard',
+    '/diario-classe/frequencia',
+    '/diario-classe/conteudo',
+    '/avaliacao',
+    '/correcoes-pendentes',
+    '/mensagens',
+  ],
+  diretor: ['/diretor-dashboards', '/alertas', '/evasao', '/monitoramento', '/mensagens', '/inscricoes'],
+};
+export interface MenuAgrupado {
+  principais: readonly ItemMenu[];
+  /** Itens sob o item "Mais"; vazio quando o Perfil cabe nos principais. */
+  mais: readonly ItemMenu[];
+}
+/**
+ * Menu como a tela o mostra: até 6 principais e o resto em "Mais". Nenhum item é removido:
+ * principais + mais = ITENS_DO_MENU do Perfil, na ordem original.
+ */
+export const MENU_AGRUPADO: Record<RoleCliente, MenuAgrupado> = Object.fromEntries(
+  (Object.keys(ITENS_DO_MENU) as RoleCliente[]).map((perfil) => {
+    const itens = ITENS_DO_MENU[perfil];
+    if (itens.length <= LIMITE_PRINCIPAIS + 1) return [perfil, { principais: itens, mais: [] }];
+    const rotas = ROTAS_PRINCIPAIS[perfil] ?? itens.slice(0, LIMITE_PRINCIPAIS).map((i) => i.rota);
+    return [
+      perfil,
+      {
+        principais: itens.filter((i) => rotas.includes(i.rota)),
+        mais: itens.filter((i) => !rotas.includes(i.rota)),
+      },
+    ];
+  }),
+) as Record<RoleCliente, MenuAgrupado>;

@@ -10,7 +10,8 @@
 
 /* A logo saiu daqui e virou fundo do sistema (styles.scss) */
 .sidebar-menu { padding: 28px 14px 16px; flex-grow: 1; }
-.sidebar-list { list-style: none; margin: 0; padding: 0; li { margin-bottom: 6px; } }
+/* 10 px: sobram 8 px ou mais entre alvos vizinhos mesmo com o item atual a 103% (SPEC 8). */
+.sidebar-list { list-style: none; margin: 0; padding: 0; li { margin-bottom: 10px; } }
 
 .sidebar-link {
   --nx-destaque-barra: #fff;
@@ -33,6 +34,13 @@
     &:hover { background: color-mix(in srgb, var(--nx-brand-deep, #5B21B6) 85%, #000000); }
   }
 }
+/* "Mais" (Lei de Hick): botão com a mesma cara dos links; a lista secundária entra por opacity e translate. */
+.sidebar-mais {
+  width: 100%; border: 0; background: none; text-align: left; font-family: inherit;
+  .sidebar-mais-seta { margin-left: auto; transition: transform var(--nx-dur-base) var(--nx-ease-out); }
+  &[aria-expanded='true'] .sidebar-mais-seta { transform: rotate(180deg); }
+}
+.sidebar-sublista { margin-top: 10px; padding-left: 14px; }
 .sidebar-footer {
   padding: 8px 20px; border-top: 1px solid var(--border-color);
   display: flex; align-items: center; justify-content: flex-start; gap: 12px;
