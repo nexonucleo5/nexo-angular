@@ -687,3 +687,74 @@ Rodada completa no Chrome sem interface (`C:\Program Files\Google\Chrome\Applica
 - [ ] Celular Android real: conferir 60 fps na rolagem de listas, no menu e nas transições, com o aparelho de entrada de gama (o CPU 4x do Chrome é só indicador).
 - [ ] Preferência de movimento do sistema operacional real: ligar "Reduzir movimento" (Android, iOS, Windows ou macOS) e conferir que o Nexo para de animar sem a opção do próprio app.
 - [ ] Conferir a sensação do toque em tela real (os 40 ms medidos por `Input.dispatchTouchEvent` são indicador auxiliar).
+
+## Segurança de upload (branch 31)
+
+Spec: `.kiro/specs/nexo-seguranca-upload` (SEG-1 a SEG-7). Todo arquivo enviado por usuário (foto de perfil e anexos do chat) passa por um único ponto, o pacote `com.nexo.upload` do backend.
+
+### Regras
+
+- **Allowlist pelo conteúdo real (magic bytes).** Aceitos: JPEG, PNG, WebP, PDF e áudio (WebM, Ogg, MP3, MP4/M4A, WAV, AAC). O `Content-Type` e a extensão enviados pelo cliente não entram na decisão; o tipo gravado é o detectado. Foto de perfil aceita só imagem.
+- **Recusados:** SVG e qualquer marcação (HTML, XML, script, com ou sem BOM), GIF, BMP, TIFF, ICO, executáveis (MZ, ELF, `#!`, Mach-O), ZIP, RAR, 7z, GZIP, BZIP2, XZ, TAR e os formatos Office (DOCX, XLSX e PPTX são ZIP). Extensões bloqueadas por nome (inclui extensão dupla e maiúsculas): svg, svgz, html, htm, xhtml, js, mjs, exe, dll, bat, cmd, sh, ps1, jar, apk, zip, rar, 7z, gz, tgz, bz2, xz, tar, docx, xlsx, pptx, gif. O arquivo compactado nunca é aberto: a recusa vem só da assinatura.
+- **Imagem sempre regravada.** O servidor lê as dimensões pelo cabeçalho (sem decodificar), confere os limites, decodifica e grava de novo: JPEG volta JPEG (qualidade 0,85), PNG volta PNG, WebP vira PNG (com transparência) ou JPEG. Some EXIF, GPS, XMP, comentários e bytes depois do fim da imagem (poliglotas). A orientação do EXIF é aplicada aos pixels antes de ser descartada.
+- **PDF:** começa com `%PDF-`, tem `%%EOF` nos últimos 1024 bytes e não contém `/Launch`, `/JavaScript`, `/JS` nem `/EmbeddedFile` em texto claro.
+- **Nome e chave:** o nome de exibição perde caminho, caracteres de controle, aspas, `<` e `>`, fica com até 200 caracteres e termina na extensão do tipo real. A chave de armazenamento é um UUID hexadecimal de 32 caracteres, sem relação com o nome.
+- **Entrega:** anexos saem como `attachment` com `filename*` (RFC 6266), `X-Content-Type-Options: nosniff`, `Content-Security-Policy: sandbox` e o tipo redetectado nos bytes. Dado gravado antes desta validação (por exemplo `text/html`) sai como `application/octet-stream`. A foto sai com os mesmos cabeçalhos, sem `attachment`.
+- **Fotos de perfil continuam públicas** (`/api/fotos/{id}` é `permitAll`, porque `<img>` não envia `Authorization`). Compensações: 403 para `Sec-Fetch-Site: cross-site`, `Cross-Origin-Resource-Policy: same-site`, nenhum `Access-Control-Allow-Origin`, cache `private` (365 dias, imutável) e limite de leituras por IP.
+- **Novo `DELETE /api/chat/anexos/{id}`:** 204 ao remetente da mensagem, 404 aos demais. Se a mensagem fica sem texto e sem anexos, ela também some. O servidor avisa os dois lados pelo WebSocket (`ANEXO_APAGADO` ou `APAGADA`).
+- **nginx:** `client_max_body_size 16m` (o chat aceita 3 anexos de 5 MB) e CSP com `img-src 'self' data: blob:` e `media-src 'self' blob:`, igual ao `SecurityConfig`.
+
+### Limites (`nexo.upload.*` no `application.yml`)
+
+| Limite | Valor |
+|---|---|
+| Foto de perfil | 2 MB |
+| Anexo do chat | 5 MB por arquivo, 3 por mensagem |
+| Imagem | até 4096 px no maior lado e 12.000.000 de pixels (lidos do cabeçalho, em `long`) |
+| Decodificações simultâneas | 2; a terceira recebe 429 com `Retry-After` |
+| Cota por usuário | 50 MB somando anexos de chat; acima disso 413 e nada é gravado |
+| Envios de anexo no chat | 20 por minuto e 100 por hora por usuário |
+| Envios de foto | 10 por 10 minutos por usuário |
+| Leituras de `/api/fotos/{id}` | 300 por minuto por IP (`ClienteIp`) |
+| Saneamento de fotos antigas | `nexo.upload.sanear-legados=true` (desligado por padrão) |
+
+### Decisões
+
+- **WebP:** dependência `com.twelvemonkeys.imageio:imageio-webp:3.15.3` (resolveu no Maven Central). O plugin só lê; por isso o WebP é regravado como PNG ou JPEG. Se o plugin não estiver disponível, o WebP é recusado com 400 (falha segura; há teste com o plugin desligado).
+- **Testes de propriedade:** `net.jqwik:jqwik:1.9.3` (escopo test), com `@Property(tries = 100)`. A versão 1.10.x foi evitada por ser mais nova que o JUnit Platform 1.12 do Spring Boot 3.5.
+- **Limite de pixels vence o limite de lado:** 4096 x 4096 tem 16,7 milhões de pixels e é recusado; uma imagem de 4096 x 2900 (11,9 MP) é aceita. 4097 x 1 é recusada pelo lado.
+- **Índice em `chat_mensagens(remetente_id)`:** não foi criado; o índice composto `(remetente_id, destinatario_id)` já cobre a consulta da cota pelo prefixo.
+- **Anexos antigos:** continuam no banco e são entregues com o tipo redetectado. GIF antigo vira cartão de download (o front deixou de tratá-lo como imagem).
+- **Mensagem de erro:** a foto de perfil lia `e.error.message`, mas o interceptor já normaliza o erro em `e.message`; o motivo do servidor (400, 413, 429) passou a aparecer.
+- **Arquivos hostis só nos testes:** `ArquivosMaliciososDeTeste` gera tudo em memória (SVG, executável `.jpg`, JPEG poliglota, zip bomb aninhada, PNG de 20.000 x 20.000 px em streaming, JPEG com EXIF e GPS, HTML `.pdf`). Nenhum binário malicioso está versionado.
+
+### Limites conhecidos
+
+- Marcadores de PDF escritos com escape hexadecimal no nome (`/J#53`) não são vistos pelo detector; o PDF nunca é aberto no servidor e sai como download com CSP `sandbox`.
+- Os limites de taxa ficam em memória (por instância): reiniciam com o servidor e, com várias réplicas, o teto efetivo é multiplicado.
+- DOCX, XLSX e PPTX deixam de ser aceitos (são ZIP). Nada no Nexo dependia deles.
+- Fotos e anexos gravados antes desta mudança só perdem EXIF/GPS com `nexo.upload.sanear-legados=true` (fotos de perfil); anexos antigos do chat não são reprocessados.
+- Pode haver 429 legítimo para uma escola inteira atrás de um mesmo IP público na leitura de fotos (300 por minuto); o navegador cacheia a foto por 365 dias, o que reduz o risco.
+
+### Resultado por requisito
+
+Testes automatizados: `mvnw test` 310 testes verdes (eram 262), `npm run test:ci` 42 arquivos e 307 testes verdes (eram 41 e 299), `npm run build` verde (bundle inicial 523,63 kB, igual ao anterior). A verificação contra o servidor em execução (HTTP e navegador) não foi feita nesta etapa: o backend rodando ainda tem o código antigo. O script `verificar-seg.mjs` está pronto para rodar depois do reinício.
+
+| Item | Testes automatizados | Servidor em execução (script) |
+|---|---|---|
+| SEG-1 SVG não executa código | OK | NÃO TESTADO |
+| SEG-2 Conteúdo real, nome aleatório, servidor decide o tipo | OK | NÃO TESTADO |
+| SEG-3 Zip bomb e compactados | OK | NÃO TESTADO |
+| SEG-4 Image bomb | OK | NÃO TESTADO |
+| SEG-5 EXIF e GPS removidos | OK | NÃO TESTADO |
+| SEG-6 Cota, taxa, hotlink, exclusão pelo dono | OK | NÃO TESTADO |
+| SEG-7 PDF e anexo não viram phishing | OK | NÃO TESTADO |
+
+Para rodar a verificação contra o backend reiniciado:
+
+```
+$env:NEXO_SENHAS='<caminho do JSON do seed>'
+node C:\Users\olafe\Documents\nexo-31-evidencias\scripts\seg\verificar-seg.mjs
+```
+
+Acrescente `--limites` para também esgotar os limites de taxa (21 envios de anexo e 11 de foto) e conferir o 429. O relatório vai para `C:\Users\olafe\Documents\nexo-31-evidencias\seg\resultado-seg.json`; as senhas nunca são impressas.
