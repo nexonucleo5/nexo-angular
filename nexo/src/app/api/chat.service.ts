@@ -38,6 +38,15 @@ export interface ChatMensagemApagada {
   para: number;
 }
 
+/** Evento do WebSocket quando só um anexo some e a mensagem continua. */
+export interface ChatAnexoApagado {
+  tipo: 'ANEXO_APAGADO';
+  mensagemId: number;
+  anexoId: string;
+  de: number;
+  para: number;
+}
+
 /** Limites espelhados do backend (ChatService). */
 export const CHAT_MAX_ANEXOS = 3;
 export const CHAT_TAMANHO_MAXIMO_ANEXO = 5 * 1024 * 1024;
@@ -70,6 +79,11 @@ export class ChatService {
   /** Apaga a mensagem para os dois lados (só o autor pode). */
   apagar(mensagemId: number): Observable<void> {
     return this.http.delete<void>(`${this.api}/mensagens/${mensagemId}`);
+  }
+
+  /** Apaga um anexo isolado (só quem enviou a mensagem; os demais recebem 404). */
+  apagarAnexo(anexoId: string): Observable<void> {
+    return this.http.delete<void>(`${this.api}/anexos/${anexoId}`);
   }
 
   /** Apaga só para mim (mensagem própria ou recebida); o outro continua vendo. */

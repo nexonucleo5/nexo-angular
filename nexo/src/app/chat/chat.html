@@ -155,8 +155,10 @@
             </button>
           </div>
         } @else {
+          <div class="extra-small text-soft mb-1">Anexos: JPG, PNG, WebP, PDF ou áudio, até 5 MB cada.</div>
           <div class="chat-input d-flex gap-2">
-            <input #seletorArquivo type="file" multiple class="d-none" (change)="arquivosEscolhidos($event)">
+            <input #seletorArquivo type="file" multiple class="d-none" accept=".jpg,.jpeg,.png,.webp,.pdf,audio/*"
+                   (change)="arquivosEscolhidos($event)">
             <button type="button" class="btn btn-secundario px-3" (click)="abrirSeletor()"
                     [disabled]="pendentes().length >= maxAnexos || enviando()"
                     title="Anexar arquivos (até 3, 5 MB cada)" aria-label="Anexar arquivos">

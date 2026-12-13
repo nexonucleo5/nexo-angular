@@ -48,7 +48,7 @@ describe('Chat em telas separadas', () => {
           provide: ChatSocketService,
           useValue: {
             conectar: () => undefined, conectado: signal(true), conectando: signal(false),
-            mensagens$: new Subject(), apagadas$: new Subject(),
+            mensagens$: new Subject(), apagadas$: new Subject(), anexosApagados$: new Subject(),
           },
         },
         { provide: AuthService, useValue: { usuarioLogado: () => ({ id: 1 }) } },

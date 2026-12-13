@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthService } from '../services/auth.service';
-import { ChatMensagem, ChatMensagemApagada, ChatService } from './chat.service';
+import { ChatAnexoApagado, ChatMensagem, ChatMensagemApagada, ChatService } from './chat.service';
 
 /**
  * Cliente WebSocket nativo do chat em tempo real. O navegador não envia header
@@ -34,6 +34,8 @@ export class ChatSocketService {
   readonly mensagens$ = new Subject<ChatMensagem>();
   /** Emite quando uma mensagem sai da conversa (apagada para todos ou só para mim). */
   readonly apagadas$ = new Subject<ChatMensagemApagada>();
+  /** Emite quando um anexo isolado é apagado e a mensagem continua na conversa. */
+  readonly anexosApagados$ = new Subject<ChatAnexoApagado>();
 
   conectar(): void {
     const usuario = this.auth.usuarioLogado();
@@ -89,6 +91,7 @@ export class ChatSocketService {
       try {
         const dado = JSON.parse(ev.data);
         if (dado?.tipo === 'APAGADA' || dado?.tipo === 'OCULTADA') this.apagadas$.next(dado as ChatMensagemApagada);
+        else if (dado?.tipo === 'ANEXO_APAGADO') this.anexosApagados$.next(dado as ChatAnexoApagado);
         else this.mensagens$.next(dado as ChatMensagem);
       } catch {
         /* payload inesperado: ignora */

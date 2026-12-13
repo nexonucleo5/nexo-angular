@@ -157,7 +157,8 @@ export class FotoPerfil implements OnDestroy {
       error: (e) => {
         this.enviando.set(false);
         this.previa.set(null);
-        this.erro.set(e?.error?.message ?? 'Falha ao enviar a foto.');
+        // O interceptor já normaliza o erro: a mensagem do servidor (400, 413, 429) fica em e.message.
+        this.erro.set(e?.message ?? 'Falha ao enviar a foto.');
       },
     });
   }

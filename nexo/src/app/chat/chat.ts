@@ -172,6 +172,13 @@ export class Chat implements OnInit, OnDestroy {
       if (!this.daConversaAberta(ev.de, ev.para)) return;
       this.removerDaLista(ev.id);
     }));
+    this.subs.push(this.socket.anexosApagados$.subscribe((ev) => {
+      if (!this.daConversaAberta(ev.de, ev.para)) return;
+      const url = this.urlsAnexo()[ev.anexoId];
+      if (url) URL.revokeObjectURL(url);
+      this.mensagens.update((lista) => lista.map((m) =>
+        m.id === ev.mensagemId ? { ...m, anexos: (m.anexos ?? []).filter((a) => a.id !== ev.anexoId) } : m));
+    }));
   }
 
   ngOnDestroy(): void {
@@ -275,7 +282,8 @@ export class Chat implements OnInit, OnDestroy {
   }
 
   ehImagem(a: { tipo: string }): boolean {
-    return ['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(a.tipo);
+    // GIF e SVG ficam de fora: o servidor não os aceita mais, e anexos antigos viram cartão de download.
+    return ['image/png', 'image/jpeg', 'image/webp'].includes(a.tipo);
   }
 
   ehAudio(a: { tipo: string }): boolean {
