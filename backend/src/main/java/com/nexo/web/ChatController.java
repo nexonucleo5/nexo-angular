@@ -5,7 +5,9 @@ import com.nexo.security.JanelaDeTentativas;
 import com.nexo.security.UsuarioAutenticado;
 import com.nexo.security.WsTicketService;
 import com.nexo.service.ChatService;
-import org.springframework.http.ContentDisposition;
+import com.nexo.upload.CabecalhosDeEntrega;
+import com.nexo.upload.NomeDeArquivo;
+import com.nexo.upload.UploadConfig;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -14,11 +16,9 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Histórico e contatos do chat direto. Mensagem só de texto vai pelo WebSocket;
@@ -30,23 +30,17 @@ import java.util.Set;
 @PreAuthorize("hasAnyRole('ALUNO','PROFESSOR','DIRETOR')")
 public class ChatController {
 
-    /**
-     * Tipos que o navegador pode exibir direto (imagem, áudio, PDF). Qualquer outro é
-     * servido como binário genérico. SVG fica de fora de propósito: pode carregar script.
-     */
-    private static final Set<String> TIPOS_EXIBIVEIS = Set.of(
-            "image/png", "image/jpeg", "image/gif", "image/webp",
-            "audio/webm", "audio/ogg", "audio/mpeg", "audio/mp4", "audio/wav", "audio/x-wav", "audio/aac",
-            "application/pdf");
-
-    /** Limita gravações multipart, que armazenam bytes no banco. */
-    private final JanelaDeTentativas enviosMultipart = new JanelaDeTentativas(20, Duration.ofMinutes(1));
-
+    /** Limita gravações multipart, que armazenam bytes no banco e decodificam imagem. */
+    private final JanelaDeTentativas enviosPorMinuto;
+    private final JanelaDeTentativas enviosPorHora;
     private final ChatService chat;
     private final WsTicketService wsTickets;
     private final ChatWebSocketHandler ws;
 
-    public ChatController(ChatService chat, WsTicketService wsTickets, ChatWebSocketHandler ws) {
+    public ChatController(ChatService chat, WsTicketService wsTickets, ChatWebSocketHandler ws,
+                          UploadConfig uploadConfig) {
+        this.enviosPorMinuto = new JanelaDeTentativas(uploadConfig.chatEnviosPorMinuto, Duration.ofMinutes(1));
+        this.enviosPorHora = new JanelaDeTentativas(uploadConfig.chatEnviosPorHora, Duration.ofHours(1));
         this.chat = chat;
         this.wsTickets = wsTickets;
         this.ws = ws;
@@ -71,12 +65,13 @@ public class ChatController {
                                                        @RequestPart(value = "arquivos", required = false)
                                                        List<MultipartFile> arquivos) {
         String chave = String.valueOf(principal.id());
-        long espera = enviosMultipart.segundosDeBloqueio(chave);
+        long espera = Math.max(enviosPorMinuto.segundosDeBloqueio(chave), enviosPorHora.segundosDeBloqueio(chave));
         if (espera > 0) {
             throw ApiException.tooManyRequests("CHAT_LIMITE_UPLOAD",
                     "Muitos envios com anexos. Aguarde antes de tentar novamente.", espera);
         }
-        enviosMultipart.registrarFalha(chave);
+        enviosPorMinuto.registrarFalha(chave);
+        enviosPorHora.registrarFalha(chave);
         ChatService.ChatMensagemDTO salva =
                 chat.salvarComAnexos(principal.id(), principal.nome(), outroId, texto, arquivos);
         ws.distribuir(salva.de(), salva.para(), salva);
@@ -103,25 +98,34 @@ public class ChatController {
 
     /**
      * Download de um anexo, só para os participantes da conversa. Sempre como
-     * "attachment" e com nosniff: abrir a URL direto nunca renderiza o arquivo na
-     * origem da aplicação. A tela busca os bytes via HttpClient (com o token) e
-     * exibe imagem/áudio a partir de um blob.
+     * "attachment", com nosniff e CSP sandbox: abrir a URL direto nunca renderiza o
+     * arquivo na origem da aplicação. O tipo é redetectado nos bytes (dado gravado antes
+     * da validação, ou adulterado no banco, nunca vira tipo ativo) e a tela busca os bytes
+     * via HttpClient (com o token) e exibe imagem/áudio a partir de um blob.
      */
     @GetMapping("/anexos/{id}")
     public ResponseEntity<byte[]> anexo(@AuthenticationPrincipal UsuarioAutenticado principal,
                                         @PathVariable String id) {
         ChatService.ConteudoAnexo a = chat.anexo(principal.id(), id);
-        MediaType tipo = TIPOS_EXIBIVEIS.contains(a.tipo())
-                ? MediaType.parseMediaType(a.tipo()) : MediaType.APPLICATION_OCTET_STREAM;
+        String mime = CabecalhosDeEntrega.mimeDeEntrega(a.dados());
         return ResponseEntity.ok()
-                .contentType(tipo)
-                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
-                        .filename(a.nome(), StandardCharsets.UTF_8).build().toString())
-                .header("X-Content-Type-Options", "nosniff")
+                .headers(CabecalhosDeEntrega.para(mime, NomeDeArquivo.sanitizarSemTipo(a.nome()), true))
                 .header(HttpHeaders.CACHE_CONTROL, "private, max-age=86400")
                 .body(a.dados());
     }
 
+    /** Apaga um anexo isolado. Só o remetente da mensagem; os demais recebem 404. */
+    @DeleteMapping("/anexos/{id}")
+    public ResponseEntity<Void> apagarAnexo(@AuthenticationPrincipal UsuarioAutenticado principal,
+                                            @PathVariable String id) {
+        Object evento = chat.apagarAnexo(principal.id(), id);
+        if (evento instanceof ChatService.MensagemApagadaDTO e) {
+            ws.distribuir(e.de(), e.para(), e);
+        } else if (evento instanceof ChatService.AnexoApagadoDTO e) {
+            ws.distribuir(e.de(), e.para(), e);
+        }
+        return ResponseEntity.noContent().build();
+    }
     /** Ticket de uso único (30s) para o handshake do WebSocket — ver WsTicketService. */
     @GetMapping("/ws-ticket")
     public Map<String, String> wsTicket(@AuthenticationPrincipal UsuarioAutenticado principal) {

@@ -359,9 +359,7 @@ class SegurancaF26Test extends TesteApiBase {
     @Test
     @DisplayName("a foto é servida com CSP que impede qualquer conteúdo ativo")
     void fotoVemComCspRestritivo() throws Exception {
-        byte[] png = new byte[72];
-        byte[] assinatura = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
-        System.arraycopy(assinatura, 0, png, 0, assinatura.length);
+        byte[] png = com.nexo.upload.ArquivosMaliciososDeTeste.png(8, 8);
 
         String url = json.readTree(mvc.perform(multipart("/api/usuarios/me/foto")
                         .file(new MockMultipartFile("arquivo", "x.png", "image/png", png))

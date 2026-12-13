@@ -105,6 +105,20 @@
             <artifactId>poi-ooxml</artifactId>
             <version>5.5.1</version>
         </dependency>
+        <!-- Leitura de WebP (o JDK não decodifica). Usado só pelo upload: a imagem é
+             decodificada e regravada como PNG/JPEG. Sem o plugin, WebP é recusado. -->
+        <dependency>
+            <groupId>com.twelvemonkeys.imageio</groupId>
+            <artifactId>imageio-webp</artifactId>
+            <version>3.15.3</version>
+        </dependency>
+        <!-- Testes de propriedade da validação de upload. -->
+        <dependency>
+            <groupId>net.jqwik</groupId>
+            <artifactId>jqwik</artifactId>
+            <version>1.9.3</version>
+            <scope>test</scope>
+        </dependency>
 
         <!-- Gera os acessores triviais das entidades em @Entity. optional=true: é
              ferramenta de compilação, não vai para o classpath de quem consome o jar,

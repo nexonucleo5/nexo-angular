@@ -162,5 +162,20 @@ nexo:
     max-pedidos-por-login: ${RECUPERACAO_MAX_PEDIDOS_LOGIN:3}
   email:
     remetente: ${EMAIL_REMETENTE:nexo@localhost}
+  upload:
+    # Limites e regras de arquivos enviados por usuário (foto de perfil e anexos do chat).
+    # O tipo é decidido pelos bytes (JPEG, PNG, WebP, PDF e áudio); imagem é regravada sem EXIF/GPS.
+    foto-max-bytes: ${UPLOAD_FOTO_MAX_BYTES:2097152}          # 2 MB
+    anexo-max-bytes: ${UPLOAD_ANEXO_MAX_BYTES:5242880}        # 5 MB por arquivo
+    lado-max-px: 4096
+    pixels-max: 12000000
+    decodificacoes-simultaneas: 2                             # acima disso: 429
+    cota-bytes-por-usuario: ${UPLOAD_COTA_BYTES:52428800}     # 50 MB de anexos por usuário
+    chat-envios-por-minuto: 20
+    chat-envios-por-hora: 100
+    foto-envios-por-janela: 10                                # por 10 minutos, por usuário
+    foto-leituras-por-minuto-ip: 300                          # GET /api/fotos/{id}, por IP
+    # Reprocessa as fotos de perfil antigas (remove EXIF/GPS) na próxima inicialização.
+    sanear-legados: ${UPLOAD_SANEAR_LEGADOS:false}
   seed:
     enabled: true

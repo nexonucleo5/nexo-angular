@@ -10,6 +10,11 @@ import com.nexo.repository.ChatAnexoRepository;
 import com.nexo.repository.ChatMensagemOcultaRepository;
 import com.nexo.repository.ChatMensagemRepository;
 import com.nexo.repository.UsuarioRepository;
+import com.nexo.upload.ArquivoValidado;
+import com.nexo.upload.CotaUpload;
+import com.nexo.upload.Politica;
+import com.nexo.upload.UploadConfig;
+import com.nexo.upload.ValidadorUpload;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,7 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
+import com.nexo.upload.NomeDeArquivo;
 import java.util.stream.Collectors;
 
 /** Chat direto em tempo real entre usuários de papéis diferentes. Persiste o histórico. */
@@ -34,8 +39,6 @@ public class ChatService {
 
     /** Anexos aceitos por mensagem (arquivos e/ou áudio gravado). */
     public static final int MAX_ANEXOS = 3;
-    /** Tamanho máximo de cada anexo. O teto do multipart no application.yml acompanha este valor. */
-    public static final long TAMANHO_MAXIMO_ANEXO = 5L * 1024 * 1024; // 5 MB
     /**
      * Tamanho máximo do texto de uma mensagem — o mesmo de {@code ChatMensagem.texto}
      * ({@code @Column(length = 2000)}). Sem o teto aqui, uma mensagem maior que a coluna
@@ -80,6 +83,16 @@ public class ChatService {
         }
     }
 
+    /**
+     * Evento enviado pelo WebSocket aos dois lados quando um anexo é apagado e a mensagem
+     * continua (tem texto ou outros anexos). Se era o último conteúdo, vai {@link MensagemApagadaDTO}.
+     */
+    public record AnexoApagadoDTO(String tipo, Long mensagemId, String anexoId, Long de, Long para) {
+        AnexoApagadoDTO(Long mensagemId, String anexoId, Long de, Long para) {
+            this("ANEXO_APAGADO", mensagemId, anexoId, de, para);
+        }
+    }
+
     /** Bytes de um anexo prontos para o download. */
     public record ConteudoAnexo(String nome, String tipo, byte[] dados) {}
 
@@ -88,15 +101,19 @@ public class ChatService {
     private final ChatMensagemOcultaRepository ocultas;
     private final UsuarioRepository usuarios;
     private final ConfiguracaoService configuracoes;
+    private final ValidadorUpload validador;
+    private final UploadConfig uploadConfig;
 
     public ChatService(ChatMensagemRepository mensagens, ChatAnexoRepository anexos,
                        ChatMensagemOcultaRepository ocultas, UsuarioRepository usuarios,
-                       ConfiguracaoService configuracoes) {
+                       ConfiguracaoService configuracoes, ValidadorUpload validador, UploadConfig uploadConfig) {
         this.mensagens = mensagens;
         this.anexos = anexos;
         this.ocultas = ocultas;
         this.usuarios = usuarios;
         this.configuracoes = configuracoes;
+        this.validador = validador;
+        this.uploadConfig = uploadConfig;
     }
 
     /**
@@ -221,26 +238,37 @@ public class ChatService {
         if (limpo.length() > TAMANHO_MAXIMO_MENSAGEM) {
             throw ApiException.badRequest("A mensagem deve ter no máximo " + TAMANHO_MAXIMO_MENSAGEM + " caracteres.");
         }
+        // Valida tudo antes de gravar a mensagem: o tipo vem dos bytes, a imagem sai sem
+        // EXIF/GPS e o nome é o sanitizado. Uma recusa cancela o envio inteiro.
+        List<ArquivoValidado> prontos = new ArrayList<>(validos.size());
+        long novoTotal = 0;
         for (MultipartFile a : validos) {
-            if (a.getSize() > TAMANHO_MAXIMO_ANEXO) {
-                throw ApiException.badRequest("Cada arquivo deve ter no máximo 5 MB.");
+            if (a.getSize() > uploadConfig.anexoMaxBytes) {
+                throw ApiException.badRequest("Cada arquivo deve ter no máximo "
+                        + uploadConfig.anexoMaxBytes / (1024 * 1024) + " MB.");
             }
-        }
-
-        Instant agora = Instant.now();
-        ChatMensagem m = mensagens.save(new ChatMensagem(remetenteId, remetenteNome, destinatarioId, limpo, agora));
-
-        List<AnexoDTO> salvos = new ArrayList<>(validos.size());
-        for (MultipartFile a : validos) {
             byte[] dados;
             try {
                 dados = a.getBytes();
             } catch (Exception e) {
                 throw ApiException.badRequest("Não foi possível ler o arquivo enviado.");
             }
-            String id = UUID.randomUUID().toString().replace("-", "");
-            ChatAnexo anexo = new ChatAnexo(id, m.getId(), nomeSeguro(a.getOriginalFilename()),
-                    tipoSeguro(a.getContentType()), dados, agora);
+            ArquivoValidado v = validador.validar(remetenteId, dados, a.getOriginalFilename(), a.getContentType(),
+                    Politica.ANEXO_CHAT);
+            novoTotal += v.bytes().length;
+            prontos.add(v);
+        }
+        if (novoTotal > 0 && !CotaUpload.cabe(anexos.somaTamanhoPorRemetente(remetenteId), novoTotal,
+                uploadConfig.cotaBytesPorUsuario)) {
+            throw ApiException.payloadTooLarge(
+                    "Cota de arquivos esgotada. Apague mensagens com anexos para liberar espaço.");
+        }
+        Instant agora = Instant.now();
+        ChatMensagem m = mensagens.save(new ChatMensagem(remetenteId, remetenteNome, destinatarioId, limpo, agora));
+        List<AnexoDTO> salvos = new ArrayList<>(prontos.size());
+        for (ArquivoValidado v : prontos) {
+            ChatAnexo anexo = new ChatAnexo(NomeDeArquivo.novaChave(), m.getId(), v.nomeExibicao(),
+                    v.tipo().mime(), v.bytes(), agora);
             salvos.add(AnexoDTO.of(anexos.save(anexo)));
         }
         return ChatMensagemDTO.of(m, salvos);
@@ -279,6 +307,28 @@ public class ChatService {
         return new MensagemOcultadaDTO(m.getId(), m.getRemetenteId(), m.getDestinatarioId());
     }
 
+    /**
+     * Apaga um anexo isolado. Só o remetente da mensagem pode; os demais (inclusive o
+     * destinatário) recebem 404, como em {@link #apagar}. Se a mensagem fica sem texto e
+     * sem anexos, ela some também.
+     */
+    @Transactional
+    public Object apagarAnexo(Long usuarioId, String anexoId) {
+        ChatAnexoRepository.Conteudo c = anexos.findConteudoById(anexoId)
+                .orElseThrow(() -> ApiException.notFound("Arquivo não encontrado."));
+        ChatMensagem m = mensagens.findById(c.getMensagemId())
+                .filter(x -> x.getRemetenteId().equals(usuarioId))
+                .orElseThrow(() -> ApiException.notFound("Arquivo não encontrado."));
+        anexos.deleteById(anexoId);
+        anexos.flush();
+        boolean semTexto = m.getTexto() == null || m.getTexto().isBlank();
+        if (semTexto && !anexos.existsByMensagemId(m.getId())) {
+            ocultas.deleteByMensagemId(m.getId());
+            mensagens.delete(m);
+            return new MensagemApagadaDTO(m.getId(), m.getRemetenteId(), m.getDestinatarioId());
+        }
+        return new AnexoApagadoDTO(m.getId(), anexoId, m.getRemetenteId(), m.getDestinatarioId());
+    }
     /** Bytes do anexo, se quem pede participa da conversa. */
     @Transactional(readOnly = true)
     public ConteudoAnexo anexo(Long usuarioId, String anexoId) {
@@ -294,22 +344,5 @@ public class ChatService {
 
     private static boolean participa(Long usuarioId, ChatMensagem m) {
         return usuarioId.equals(m.getRemetenteId()) || usuarioId.equals(m.getDestinatarioId());
-    }
-
-    /** Sem caminho (alguns navegadores mandam C:\fakepath\...), sem caracteres de controle e com tamanho limitado. */
-    private static String nomeSeguro(String original) {
-        String nome = original == null ? "" : original.replace('\\', '/');
-        nome = nome.substring(nome.lastIndexOf('/') + 1).replaceAll("[\\p{Cntrl}\"]", "").trim();
-        if (nome.isEmpty()) nome = "arquivo";
-        return nome.length() > 200 ? nome.substring(nome.length() - 200) : nome;
-    }
-
-    /** Tipo declarado pelo cliente, só se tiver formato de MIME; senão, binário genérico. */
-    private static String tipoSeguro(String declarado) {
-        if (declarado == null) return "application/octet-stream";
-        String tipo = declarado.toLowerCase().trim();
-        int pv = tipo.indexOf(';');
-        if (pv >= 0) tipo = tipo.substring(0, pv).trim(); // "audio/webm;codecs=opus" → "audio/webm"
-        return tipo.matches("[a-z0-9.+-]+/[a-z0-9.+-]+") ? tipo : "application/octet-stream";
     }
 }

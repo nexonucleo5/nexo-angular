@@ -6,3 +6,5 @@ data/
 .vscode/
 
 application-test.yml
+# banco de seeds do jqwik (testes de propriedade)
+.jqwik-database

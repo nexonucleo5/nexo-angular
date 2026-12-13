@@ -19,6 +19,10 @@ import com.nexo.security.JanelaDeTentativas;
 import com.nexo.security.PoliticaSenha;
 import com.nexo.security.RefreshTokenCookie;
 import com.nexo.security.UsuarioAutenticado;
+import com.nexo.upload.ArquivoValidado;
+import com.nexo.upload.Politica;
+import com.nexo.upload.UploadConfig;
+import com.nexo.upload.ValidadorUpload;
 import com.nexo.service.AuditoriaService;
 import com.nexo.service.AuthService;
 import com.nexo.service.RecuperacaoSenhaService;
@@ -40,32 +44,6 @@ import java.util.UUID;
 @RequestMapping("/api/usuarios")
 public class UsuariosController {
 
-    private static final long TAMANHO_MAXIMO = 2 * 1024 * 1024; // 2 MB
-
-    /**
-     * Assinatura dos únicos formatos que o navegador exibe direto em &lt;img&gt;, lida dos
-     * primeiros bytes do arquivo. Devolve {@code null} para qualquer outra coisa.
-     *
-     * <p>Os bytes voltam depois em /api/fotos/{id} com o tipo declarado aqui, servidos
-     * da mesma origem da aplicação — por isso o formato precisa ser confirmado no
-     * conteúdo, e não aceito do cabeçalho que o cliente enviou junto.
-     */
-    private static String detectarTipoImagem(byte[] b) {
-        if (b.length >= 3 && (b[0] & 0xFF) == 0xFF && (b[1] & 0xFF) == 0xD8 && (b[2] & 0xFF) == 0xFF) {
-            return "image/jpeg";
-        }
-        if (b.length >= 8 && (b[0] & 0xFF) == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G'
-                && b[4] == 0x0D && b[5] == 0x0A && b[6] == 0x1A && b[7] == 0x0A) {
-            return "image/png";
-        }
-        // RIFF....WEBP
-        if (b.length >= 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F'
-                && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P') {
-            return "image/webp";
-        }
-        return null;
-    }
-
     /** Erros de "senha atual" por usuário na troca de senha — ver {@link #trocarSenha}. */
     private final JanelaDeTentativas senhaAtualIncorreta = new JanelaDeTentativas(5, Duration.ofMinutes(15));
 
@@ -78,11 +56,16 @@ public class UsuariosController {
     private final PoliticaSenha politicaSenha;
     private final AuthService authService;
     private final RedefinicaoSenhaRepository redefinicoes;
+    private final ValidadorUpload validadorUpload;
+    private final UploadConfig uploadConfig;
+    /** Envios de foto por usuário numa janela de 10 minutos (cada envio decodifica e regrava a imagem). */
+    private final JanelaDeTentativas enviosDeFoto;
 
     public UsuariosController(UsuarioRepository usuarios, FotoPerfilRepository fotos, AlunoRepository alunos,
                               ProfessorRepository professores, PasswordEncoder passwordEncoder,
                               AuditoriaService auditoria, PoliticaSenha politicaSenha, AuthService authService,
-                              RedefinicaoSenhaRepository redefinicoes) {
+                              RedefinicaoSenhaRepository redefinicoes, ValidadorUpload validadorUpload,
+                              UploadConfig uploadConfig) {
         this.usuarios = usuarios;
         this.fotos = fotos;
         this.alunos = alunos;
@@ -92,6 +75,9 @@ public class UsuariosController {
         this.politicaSenha = politicaSenha;
         this.authService = authService;
         this.redefinicoes = redefinicoes;
+        this.validadorUpload = validadorUpload;
+        this.uploadConfig = uploadConfig;
+        this.enviosDeFoto = new JanelaDeTentativas(uploadConfig.fotoEnviosPorJanela, Duration.ofMinutes(10));
     }
 
     @GetMapping("/me")
@@ -132,10 +118,17 @@ public class UsuariosController {
         if (arquivo.isEmpty()) {
             throw ApiException.badRequest("Nenhuma imagem enviada.");
         }
-        if (arquivo.getSize() > TAMANHO_MAXIMO) {
+        if (arquivo.getSize() > uploadConfig.fotoMaxBytes) {
             throw ApiException.badRequest("A imagem deve ter no máximo 2 MB.");
         }
 
+        String chaveLimite = String.valueOf(principal.id());
+        long espera = enviosDeFoto.segundosDeBloqueio(chaveLimite);
+        if (espera > 0) {
+            throw ApiException.tooManyRequests("FOTO_LIMITE_UPLOAD",
+                    "Muitos envios de foto. Aguarde antes de tentar novamente.", espera);
+        }
+        enviosDeFoto.registrarFalha(chaveLimite);
         byte[] dados;
         try {
             dados = arquivo.getBytes();
@@ -143,13 +136,11 @@ public class UsuariosController {
             throw ApiException.badRequest("Não foi possível ler a imagem enviada.");
         }
 
-        // O tipo sai do conteúdo do arquivo, não do cabeçalho que o cliente mandou.
-        // Antes bastava rotular qualquer arquivo como image/png para guardá-lo e
-        // fazer /api/fotos/{id} devolvê-lo com esse tipo, na mesma origem da aplicação.
-        String tipo = detectarTipoImagem(dados);
-        if (tipo == null) {
-            throw ApiException.badRequest("Formato inválido. Envie uma imagem JPEG, PNG ou WebP.");
-        }
+        // O tipo sai do conteúdo do arquivo, não do cabeçalho que o cliente mandou, e a
+        // imagem é regravada sem EXIF/GPS (ver ValidadorUpload). Os bytes gravados são os
+        // do validador, nunca os recebidos.
+        ArquivoValidado validado = validadorUpload.validar(principal.id(), dados, arquivo.getOriginalFilename(),
+                arquivo.getContentType(), Politica.FOTO_PERFIL);
 
         Usuario usuario = carregar(principal);
         // Uma foto por usuário: a anterior sai junto com o id antigo, invalidando o cache.
@@ -157,7 +148,7 @@ public class UsuariosController {
         fotos.flush();
 
         String id = UUID.randomUUID().toString().replace("-", "");
-        fotos.save(new FotoPerfil(id, usuario.getId(), tipo, dados, Instant.now()));
+        fotos.save(new FotoPerfil(id, usuario.getId(), validado.tipo().mime(), validado.bytes(), Instant.now()));
 
         usuario.setFoto("/api/fotos/" + id);
         usuarios.save(usuario);

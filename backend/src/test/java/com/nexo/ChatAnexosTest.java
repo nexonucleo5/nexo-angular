@@ -1,13 +1,13 @@
 package com.nexo;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.nexo.upload.ArquivosMaliciososDeTeste;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.TestPropertySource;
 
-import java.nio.charset.StandardCharsets;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -29,7 +29,11 @@ class ChatAnexosTest extends TesteApiBase {
     }
 
     private static MockMultipartFile arquivo(String nome, String tipo) {
-        return new MockMultipartFile("arquivos", nome, tipo, ("conteudo de " + nome).getBytes(StandardCharsets.UTF_8));
+        // Conteúdo real de cada tipo: o servidor decide pelos bytes, não pelo nome nem pelo tipo declarado.
+        byte[] dados = tipo.startsWith("audio/") ? ArquivosMaliciososDeTeste.audioWebm()
+                : tipo.equals("image/png") ? ArquivosMaliciososDeTeste.png(8, 8)
+                : ArquivosMaliciososDeTeste.pdfMinimo();
+        return new MockMultipartFile("arquivos", nome, tipo, dados);
     }
 
     private JsonNode enviar(String login, long para, String texto, MockMultipartFile... arquivos) throws Exception {
@@ -71,8 +75,8 @@ class ChatAnexosTest extends TesteApiBase {
     void limiteDeTresArquivos() throws Exception {
         long diretor = idDe("diretor");
         mvc.perform(multipart("/api/chat/" + diretor + "/mensagens")
-                        .file(arquivo("1.txt", "text/plain")).file(arquivo("2.txt", "text/plain"))
-                        .file(arquivo("3.txt", "text/plain")).file(arquivo("4.txt", "text/plain"))
+                        .file(arquivo("1.pdf", "application/pdf")).file(arquivo("2.pdf", "application/pdf"))
+                        .file(arquivo("3.pdf", "application/pdf")).file(arquivo("4.pdf", "application/pdf"))
                         .header(HttpHeaders.AUTHORIZATION, bearer("professor")))
                 .andExpect(status().isBadRequest());
     }
@@ -81,7 +85,7 @@ class ChatAnexosTest extends TesteApiBase {
     @DisplayName("quem não participa da conversa não baixa o anexo")
     void anexoSoParaParticipantes() throws Exception {
         long diretor = idDe("diretor");
-        JsonNode msg = enviar("professor", diretor, null, arquivo("x.txt", "text/plain"));
+        JsonNode msg = enviar("professor", diretor, null, arquivo("x.pdf", "application/pdf"));
         String anexoId = msg.get("anexos").get(0).get("id").asText();
 
         mvc.perform(get("/api/chat/anexos/" + anexoId).header(HttpHeaders.AUTHORIZATION, bearer("aluno")))
@@ -93,7 +97,7 @@ class ChatAnexosTest extends TesteApiBase {
     void apagarParaMim() throws Exception {
         long diretor = idDe("diretor");
         long professor = idDe("professor");
-        JsonNode msg = enviar("professor", diretor, "só o diretor vai esconder", arquivo("y.txt", "text/plain"));
+        JsonNode msg = enviar("professor", diretor, "só o diretor vai esconder", arquivo("y.pdf", "application/pdf"));
         long id = msg.get("id").asLong();
 
         // O diretor recebeu a mensagem e apaga para si.
@@ -137,7 +141,7 @@ class ChatAnexosTest extends TesteApiBase {
     void apagarMensagem() throws Exception {
         long diretor = idDe("diretor");
         long professor = idDe("professor");
-        JsonNode msg = enviar("professor", diretor, "vou apagar", arquivo("x.txt", "text/plain"));
+        JsonNode msg = enviar("professor", diretor, "vou apagar", arquivo("x.pdf", "application/pdf"));
         long id = msg.get("id").asLong();
 
         mvc.perform(delete("/api/chat/mensagens/" + id).header(HttpHeaders.AUTHORIZATION, bearer("diretor")))
