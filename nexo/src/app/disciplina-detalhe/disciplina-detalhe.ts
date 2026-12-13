@@ -8,6 +8,7 @@ import { ConteudoMateriaDTO } from '../core/api.models';
 import { BotaoOuvir } from '../botao-ouvir/botao-ouvir';
 import { Icone } from '../icone/icone';
 import { NxRipple } from '../core/nx-ripple';
+import { NxExagero } from '../core/nx-exagero';
 
 /**
  * Detalhe de uma disciplina.
@@ -22,7 +23,7 @@ export const NOME_SEM_LISTA = 'Disciplina';
 @Component({
   selector: 'app-disciplina-detalhe',
   standalone: true,
-  imports: [CommonModule, RouterLink, BotaoOuvir, Icone, NxRipple],
+  imports: [CommonModule, RouterLink, BotaoOuvir, Icone, NxRipple, NxExagero],
   templateUrl: './disciplina-detalhe.html',
   styleUrl: './disciplina-detalhe.scss',
 })

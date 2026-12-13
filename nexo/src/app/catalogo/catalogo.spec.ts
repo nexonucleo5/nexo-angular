@@ -110,3 +110,34 @@ describe('Catálogo: publicar e despublicar com estado otimista (SPEC 6)', () =>
     expect(el.querySelector('[role="alert"]')).toBeNull();
   });
 });
+
+describe('Catálogo: destaque da matéria selecionada (SPEC 12)', () => {
+  it('só uma matéria tem aria-current, a selecionada, e a troca move o destaque', () => {
+    TestBed.configureTestingModule({
+      imports: [Catalogo],
+      providers: [
+        {
+          provide: AdminService,
+          useValue: {
+            catalogo: () => of([
+              { id: 1, nome: 'A', conteudos: 1, conteudosPublicados: 1 },
+              { id: 2, nome: 'B', conteudos: 1, conteudosPublicados: 1 },
+            ]),
+            conteudosDaMateria: () => of([]),
+          },
+        },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
+      ],
+    });
+    const f = TestBed.createComponent(Catalogo);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.selecionada[aria-current]').length).toBe(1);
+    expect(el.querySelectorAll('[aria-current]').length).toBe(1);
+    (el.querySelectorAll('.materia-item')[1] as HTMLButtonElement).click();
+    f.detectChanges();
+    const atual = el.querySelectorAll('[aria-current]');
+    expect(atual.length).toBe(1);
+    expect(atual[0].textContent).toContain('B');
+  });
+});

@@ -32,17 +32,18 @@
       <h5 class="text-main fw-bold mb-3">Matérias</h5>
       <div class="lista-materias">
         @for (m of materias(); track m.id) {
-          <button class="materia-item" nxRipple
+          <button class="materia-item nx-destaque" nxRipple
                   [class.selecionada]="m.id === materiaSelecionadaId()"
+                  [attr.aria-current]="m.id === materiaSelecionadaId() ? 'true' : null"
                   (click)="selecionarMateria(m.id)">
             <div class="d-flex justify-content-between align-items-center gap-2">
               <span class="text-main fw-semibold">{{ m.nome }}</span>
               @if (m.conteudos === 0) {
-                <span class="badge-compliance status-vazio" title="Nenhum conteúdo cadastrado nesta matéria ainda">
+                <span class="badge-compliance status-vazio" [nxExagero]="m.conteudos" title="Nenhum conteúdo cadastrado nesta matéria ainda">
                   Sem conteúdo
                 </span>
               } @else {
-                <span class="badge-compliance"
+                <span class="badge-compliance" [nxExagero]="m.conteudosPublicados + '/' + m.conteudos"
                       [ngClass]="m.conteudosPublicados === 0 ? 'status-danger' : 'status-ok'"
                       [title]="m.conteudosPublicados + ' de ' + m.conteudos + ' conteúdos no ar'">
                   {{ m.conteudosPublicados }}/{{ m.conteudos }} no ar
@@ -104,8 +105,8 @@
                   </small>
                 </div>
 
-                <span class="badge-compliance" [ngClass]="c.publicado ? 'status-ok' : 'status-danger'">
-                  <span [class.ic-off]="!c.publicado"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-eye"></use></svg></span>
+                <span class="badge-compliance" [nxExagero]="c.publicado" [ngClass]="c.publicado ? 'status-ok' : 'status-danger'">
+                  <span class="nx-elastico" [class.ic-off]="!c.publicado"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-eye"></use></svg></span>
                   {{ c.publicado ? 'No ar' : 'Fora do ar' }}
                 </span>
 

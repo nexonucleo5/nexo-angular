@@ -5,9 +5,9 @@
     </aside>
 
     <section class="login-lado">
-        <button type="button" class="btn-tema" (click)="alternarTema()"
+        <button type="button" class="btn-tema nx-elastico-gatilho" (click)="alternarTema()"
             [attr.aria-label]="temaEscuro() ? 'Mudar para o tema claro' : 'Mudar para o tema escuro'">
-            <svg class="ic" aria-hidden="true"><use [attr.href]="'assets/icones/nexo-icons.svg#ic-' + (temaEscuro() ? 'sun' : 'moon')"></use></svg>
+            <svg class="ic nx-elastico" aria-hidden="true"><use [attr.href]="'assets/icones/nexo-icons.svg#ic-' + (temaEscuro() ? 'sun' : 'moon')"></use></svg>
         </button>
         @if (modo === 'login') {
         <form class="login-form" [formGroup]="loginForm" (ngSubmit)="realizarLogin()">

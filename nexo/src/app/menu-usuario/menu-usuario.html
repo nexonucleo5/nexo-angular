@@ -19,13 +19,13 @@
         <button type="button" role="radio" class="opcao-tema"
                 [attr.aria-checked]="!temaEscuro()" [attr.tabindex]="temaEscuro() ? -1 : 0"
                 (click)="escolherTema(false)">
-          <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-sun"></use></svg>
+          <svg class="ic nx-elastico" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-sun"></use></svg>
           Claro
         </button>
         <button type="button" role="radio" class="opcao-tema"
                 [attr.aria-checked]="temaEscuro()" [attr.tabindex]="temaEscuro() ? 0 : -1"
                 (click)="escolherTema(true)">
-          <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-moon"></use></svg>
+          <svg class="ic nx-elastico" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-moon"></use></svg>
           Escuro
         </button>
       </div>

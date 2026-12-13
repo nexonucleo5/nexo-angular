@@ -13,6 +13,7 @@
 .sidebar-list { list-style: none; margin: 0; padding: 0; li { margin-bottom: 6px; } }
 
 .sidebar-link {
+  --nx-destaque-barra: #fff;
   display: flex; align-items: center; gap: 16px;
   padding: 18px 22px; border-radius: var(--nx-radius-card, 14px);
   color: var(--text-main); font-size: 17px; font-weight: 600;

@@ -63,3 +63,52 @@
   [nxRipple]:is(:active, [data-pressionado]) { filter: brightness(0.94); }
 }
 .sem-animacoes [nxRipple]:is(:active, [data-pressionado]) { filter: brightness(0.94); }
+/* --------------------------------------------------------------------------
+   SPEC 2: exagero. A diretiva nxExagero (core/nx-exagero.ts) liga a classe quando
+   o valor muda. Só transform, token de duração e easing de saída. Movimento
+   reduzido e .sem-animacoes zeram a duração (styles.scss).
+   -------------------------------------------------------------------------- */
+@keyframes nx-exagero {
+  0% { transform: scale(1); }
+  40% { transform: scale(var(--nx-escala-exagero)); }
+  100% { transform: scale(1); }
+}
+.nx-exagero { animation: nx-exagero var(--nx-dur-base) var(--nx-ease-out); }
+.priority-tag.nx-exagero { display: inline-block; }
+/* --------------------------------------------------------------------------
+   SPEC 5: efeito elástico. O ícone passa do ponto e volta (overshoot do
+   --nx-ease-elastic) por transition de transform: interrompível, parte do valor
+   atual a cada toque. O estado final se lê também pela posição e por aria-checked.
+   -------------------------------------------------------------------------- */
+.nx-elastico {
+  display: inline-flex;
+  transition: transform var(--nx-dur-slow) var(--nx-ease-elastic);
+}
+.nx-elastico.ic-off { transform: scale(0.8); }
+[aria-checked='true'] > .nx-elastico { transform: scale(1.2); }
+.nx-elastico-gatilho:is(:active, [data-pressionado]) .nx-elastico { transform: rotate(-30deg) scale(0.8); }
+/* --------------------------------------------------------------------------
+   SPEC 12: destaque do diferente. Um por grupo (o HTML liga aria-current só no
+   item atual). Cor da marca, escala leve e barra lateral (marca não cromática).
+   A elevação por camada de sombra entra com o grupo 4.
+   -------------------------------------------------------------------------- */
+.nx-destaque { position: relative; }
+.nx-destaque::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12%;
+  bottom: 12%;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--nx-destaque-barra, var(--nx-brand, #6D28D9));
+  opacity: 0;
+  transform: scaleY(0);
+  pointer-events: none;
+  transition: transform var(--nx-dur-base) var(--nx-ease-out), opacity var(--nx-dur-fast) var(--nx-ease);
+}
+.nx-destaque:not(.nx-destaque-fixo)[aria-current]:not([aria-current='false']) {
+  scale: var(--nx-escala-destaque);
+  transition: scale var(--nx-dur-base) var(--nx-ease-out);
+}
+.nx-destaque[aria-current]:not([aria-current='false'])::before { opacity: 1; transform: scaleY(1); }

@@ -20,7 +20,8 @@ export interface ItemSwitch<T> {
         <small>{{ descricao() }}</small>
         <ng-content />
       </div>
-      <input type="checkbox" class="custom-switch" [checked]="marcado()"
+      <input type="checkbox" role="switch" class="custom-switch" [checked]="marcado()"
+        [attr.aria-checked]="marcado()"
         (change)="alterou.emit($any($event.target).checked)">
     </div>
   `,

@@ -59,6 +59,14 @@ Conferência feita em `C:\nexo-angular-31\nexo\src` antes de redigir os requisit
 | Execução, grupo 2 | SPEC 6, interruptores | O interruptor já mudava no toque e o PATCH (adiado em 600 ms) só registrava falha em `console.warn`. | `settings-store.ts` reverte a seção ao valor anterior e `configuracoes.html` mostra o erro em `role="alert"`. |
 | Execução, grupo 2 | SPEC 6, chat | Mensagem de texto vai por WebSocket e aparece no eco; só anexos usam `enviando`. | Feedback do botão pelo `:active`; `aria-busy` ligado a `enviando()`. |
 | Execução, grupo 2 | SPEC 3, lista de notificações | Não existe; o equivalente é a lista de Alertas do diretor. | `nxRipple` em `alert-card`. |
+| Execução, grupo 3 | SPEC 2, curtir e favoritar | Não existe. | Exagero (`core/nx-exagero.ts`, `[nxExagero]`) no selo de estado do Publicar e Despublicar, em `btn-concluir`, em `badge-compliance` e em `priority-tag`. |
+| Execução, grupo 3 | SPEC 2, selo de notificação | Não existe selo numérico. | Exagero no `badge-compliance` (contagem "N/M no ar" e estado "No ar") e no `priority-tag`. |
+| Execução, grupo 3 | SPEC 5, troca de tema | O botão `.btn-tema` (login) e os dois botões de `menu-usuario` trocam o tema; não há interruptor de tema. | Ícones com `.nx-elastico`: o do login recua ao pressionar e volta com overshoot; o do tema ativo no menu cresce com overshoot. As cores da página seguem sem transição (`trocando-tema`). |
+| Execução, grupo 3 | SPEC 5, `.custom-switch` | É um `<input type="checkbox">`, não um botão. | `role="switch"` e `aria-checked` no `config-switch.ts`; o botão interno (`::before`) usa `--nx-ease-elastic` em `--nx-dur-slow`. |
+| Execução, grupo 3 | SPEC 12, Meus Conteúdos | A matéria é escolhida num `<select>`, sem lista de matérias. | Matéria selecionada: NÃO APLICÁVEL. O destaque vai à linha de conteúdo em edição (`aria-current`). |
+| Execução, grupo 3 | SPEC 12, conteúdo atual do leitor | O leitor mostra um só conteúdo (`article.reading-card`). | `aria-current="true"` e barra lateral, sem escala (cartão largo). Linhas largas (Meus Conteúdos) também ficam sem escala (`.nx-destaque-fixo`). |
+| Execução, grupo 3 | SPEC 12, destaque recomendado e badge "novo" | Não existem. | NÃO APLICÁVEL. |
+| Execução, grupo 3 | Verificação CDP | O ambiente bloqueou subir o backend e o servidor de arquivos (processos que abrem portas locais). | Grupos 3 e 4 sem medição no Chrome: NÃO TESTADO. Cobertos por testes de unidade e CSS. |
 | Execução, grupo 2 | SPEC 20, cards e selos | Esticar um card largo em 5% desloca a borda dezenas de pixels; selos não são tocáveis. | Achatar completo nas ações e interruptores; cards `[role=button]` só com o feedback genérico. |
 
 Divergências que só podem ser confirmadas na implementação são acrescentadas a esta tabela durante a execução.

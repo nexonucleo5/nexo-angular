@@ -85,24 +85,24 @@ Convenções:
     - Registrar na Documentacao (SPEC 6, 20 e 3) e commit: `FEAT: feedback imediato, achatar e esticar e ripple no toque`
     - _Requirements: 8.8, 8.9, 22.1, 22.2, 22.8, 22.9, 22.10, 22.11, 23.5_
 
-- [ ] 3. Grupo 3: SPEC 2 (exagero), SPEC 5 (efeito elástico) e SPEC 12 (destaque do diferente)
-  - [ ] 3.1 Exagero
+- [x] 3. Grupo 3: SPEC 2 (exagero), SPEC 5 (efeito elástico) e SPEC 12 (destaque do diferente)
+  - [x] 3.1 Exagero
     - Em `movimento.scss`, criar `@keyframes nx-exagero` e `.nx-exagero` (`--nx-escala-exagero`, `--nx-dur-base`, `--nx-ease-out`, até 300 ms)
     - Aplicar ao selo de estado de Publicar e Despublicar, ao marcador de `btn-concluir` em `disciplina-detalhe` e aos selos `badge-compliance` e `priority-tag` quando o valor muda (classe reaplicada por `signal`, reiniciando a animação)
     - Registrar as divergências de curtir e favoritar e de selo de notificação
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
-  - [ ] 3.2 Efeito elástico
+  - [x] 3.2 Efeito elástico
     - Em `movimento.scss`, criar `.nx-elastico` com `--nx-ease-elastic` e `--nx-dur-slow`, aplicar ao botão de `.custom-switch` (`settings-base.scss`, passando a `role="switch"` e `aria-checked`), ao selo de estado do Publicar e ao controle de troca de tema, sem animar as cores da página
     - Garantir resposta a toques rápidos
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6_
-  - [ ] 3.3 Destaque do diferente
+  - [x] 3.3 Destaque do diferente
     - Criar `.nx-destaque` e aplicar ao item ativo do menu, à matéria selecionada (Catálogo e Meus Conteúdos) e ao conteúdo atual do leitor; um por grupo, com barra lateral e `aria-current`
     - Registrar as divergências "destaque recomendado" e "badge novo" como NÃO APLICÁVEL
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6_
-  - [ ] 3.4 Escrever os testes do grupo 3
+  - [x] 3.4 Escrever os testes do grupo 3
     - Testes de CSS (exagero com `transform`, 300 ms ou menos, `aria-checked`) e dos componentes (um único `aria-current` por grupo; três acionamentos seguidos terminam no estado final)
     - _Requirements: 4.4, 4.5, 7.5, 14.3, 14.5_
-  - [ ] 3.5 Fechar o grupo 3
+  - [x] 3.5 Fechar o grupo 3
     - `npm run test:ci`, `npm run build`; Verificador_CDP: favoritar 3x seguidas (equivalente: publicar e despublicar), ligar e desligar 3x o interruptor, `.selecionada[aria-current]` único no Catálogo; claro e escuro, 390 px e 1280 px; evidências em `animacoes\grupo3\`
     - Registrar na Documentacao (SPEC 2, 5 e 12) e commit: `FEAT: exagero, efeito elástico e destaque do item atual`
     - _Requirements: 14.7, 22.1, 22.2, 22.8, 22.9, 22.10, 22.11_

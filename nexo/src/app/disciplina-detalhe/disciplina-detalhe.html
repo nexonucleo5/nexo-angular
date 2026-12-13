@@ -52,7 +52,7 @@
         <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-arrowl"></use></svg> Voltar aos conteúdos
       </button>
 
-      <article class="reading-card card-theme p-4 rounded-4">
+      <article class="reading-card card-theme p-4 rounded-4 nx-destaque nx-destaque-fixo" aria-current="true">
         <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
           @if (topico.minutos) {
             <span class="leitura-tempo"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-clock"></use></svg> {{ topico.minutos }} min de leitura</span>
@@ -120,7 +120,7 @@
                 </div>
                 <!-- Marcar fica separado de abrir: um clique só teria de adivinhar
                      qual das duas coisas o aluno queria. -->
-                <button type="button" class="btn-concluir"
+                <button type="button" class="btn-concluir" [nxExagero]="estaConcluido(c)"
                         [class.marcado]="estaConcluido(c)"
                         [disabled]="salvandoId() === c.id"
                         (click)="alternarConcluido(c)"

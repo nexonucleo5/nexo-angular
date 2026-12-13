@@ -7,6 +7,7 @@ import { ConteudoAdminDTO, MateriaCatalogoDTO } from '../core/api.models';
 import { executarOtimista } from '../core/acao-otimista';
 import { TAMANHO_LOTE, fatiar } from '../core/paginacao-incremental';
 import { NxRipple } from '../core/nx-ripple';
+import { NxExagero } from '../core/nx-exagero';
 
 /**
  * Catálogo de conteúdo: o que está no ar para o aluno, e em que ordem.
@@ -21,7 +22,7 @@ import { NxRipple } from '../core/nx-ripple';
 @Component({
   selector: 'app-catalogo',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, NxRipple],
+  imports: [CommonModule, FormsModule, RouterLink, NxRipple, NxExagero],
   templateUrl: './catalogo.html',
   styleUrl: './catalogo.scss',
 })

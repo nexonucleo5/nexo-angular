@@ -79,7 +79,7 @@
     top: 3px; left: 3px;
     background: white;
     box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-    transition: transform var(--nx-dur-base);
+    transition: transform var(--nx-dur-slow) var(--nx-ease-elastic);
   }
 
   &:checked {
