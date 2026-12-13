@@ -299,7 +299,7 @@ app-menu {
     transition: transform 0.25s ease, opacity 0.2s ease;
   }
 
-  &:hover { background: rgba(155, 47, 255, 0.08); }
+  &:hover { background: color-mix(in srgb, var(--nx-brand, #6D28D9) 10%, transparent); }
 
   /* Aberto: o risco do meio some e os outros dois viram um X. */
   &.aberto {
@@ -404,7 +404,7 @@ app-menu {
 .text-main   { color: var(--text-main)  !important; }
 .text-muted  { color: var(--text-muted) !important; }
 
-.purple-text { color: #9b2fff !important; }
+.purple-text { color: var(--nx-brand, #6D28D9) !important; }
 .green-text  { color: #06d25e !important; }
 .blue-text   { color: #2196f3 !important; }
 .gold-text   { color: #ffd700 !important; }
@@ -452,7 +452,7 @@ select.form-control,
   &:focus {
     background-color: var(--bg-input);
     color: var(--text-main);
-    border-color: #9b2fff;
+    border-color: var(--nx-brand, #6D28D9);
     box-shadow: none;
     outline: none;
   }
@@ -486,7 +486,7 @@ select.form-control,
     &::placeholder { color: var(--text-muted); }
   }
 
-  &:focus-within { border-color: #9b2fff; }
+  &:focus-within { border-color: var(--nx-brand, #6D28D9); }
 }
 
 /* Progress bars */
@@ -525,7 +525,7 @@ select.form-control,
 .profile-image {
   width: 50px; height: 50px;
   border-radius: 50%; object-fit: cover;
-  border: 2px solid #9b2fff;
+  border: 2px solid var(--nx-brand, #6D28D9);
 }
 
 
@@ -663,7 +663,7 @@ html.alto-contraste {
   display: flex; align-items: center; padding: 10px 14px;
   background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 14px;
   transition: border-color 0.2s;
-  &:focus-within { border-color: #9b2fff; }
+  &:focus-within { border-color: var(--nx-brand, #6D28D9); }
   :is(i, .ic)     { color: var(--text-muted); margin-right: 8px; }
   input { background: transparent; border: none; color: var(--text-main); width: 100%;
     &::placeholder { color: var(--text-muted); }
@@ -682,7 +682,7 @@ html.alto-contraste {
   background: var(--bg-input); border: 1px solid var(--border-color);
   color: var(--text-main); border-radius: 12px; padding: 10px 20px;
   font-weight: 600; cursor: pointer; transition: border-color 0.2s;
-  &:hover { border-color: #9b2fff; }
+  &:hover { border-color: var(--nx-brand, #6D28D9); }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
@@ -700,7 +700,7 @@ html.alto-contraste {
   border-radius: 18px;
   height: 100%;
   transition: transform 0.2s, border-color 0.2s;
-  &:hover { transform: translateY(-2px); border-color: #9b2fff; }
+  &:hover { transform: translateY(-2px); border-color: var(--nx-brand, #6D28D9); }
 }
 
 .student-row-card {

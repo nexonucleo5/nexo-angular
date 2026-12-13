@@ -24,7 +24,7 @@
   border-radius: 16px;
 }
 
-.recurso-icone { font-size: 22px; color: #9b2fff; flex-shrink: 0; }
+.recurso-icone { font-size: 22px; color: var(--nx-brand, #6D28D9); flex-shrink: 0; }
 
 .perfil-card {
   background: var(--bg-card);
@@ -34,7 +34,7 @@
 
   /* O perfil de quem está lendo ganha destaque: a pergunta que traz alguém aqui
      costuma ser "o que EU posso fazer". */
-  &.perfil-atual { border-color: #9b2fff; box-shadow: 0 0 0 1px rgba(155, 47, 255, 0.25); }
+  &.perfil-atual { border-color: var(--nx-brand, #6D28D9); box-shadow: 0 0 0 1px color-mix(in srgb, var(--nx-brand, #6D28D9) 25%, transparent); }
 }
 
 .lista-permissoes {

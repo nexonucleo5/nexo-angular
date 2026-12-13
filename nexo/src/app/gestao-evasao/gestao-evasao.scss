@@ -20,7 +20,7 @@
   display: flex; align-items: center;
   background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 14px; padding: 8px 14px;
   transition: border-color 0.2s;
-  &:focus-within { border-color: #9b2fff; }
+  &:focus-within { border-color: var(--nx-brand, #6D28D9); }
   :is(i, .ic) { color: var(--text-muted); margin-right: 8px; }
   input { background: transparent; border: none; color: var(--text-main); width: 100%;
     &::placeholder { color: var(--text-muted); } &:focus { outline: none; }
@@ -41,7 +41,7 @@
   background: var(--bg-input); border: 1px solid var(--border-color);
   color: var(--text-main); border-radius: 12px; padding: 10px 20px;
   font-weight: 600; cursor: pointer; transition: border-color 0.2s;
-  &:hover { border-color: #9b2fff; }
+  &:hover { border-color: var(--nx-brand, #6D28D9); }
 }
 .student-card {
   background: var(--bg-card); border: 1px solid var(--border-color);
@@ -64,7 +64,7 @@
 .btn-dark-custom {
   background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main);
   border-radius: 10px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
-  transition: border-color 0.2s; &:hover { border-color: #9b2fff; }
+  transition: border-color 0.2s; &:hover { border-color: var(--nx-brand, #6D28D9); }
 }
 
 /* Rótulo de botão não quebra no meio: "Ver Detalhes" virava duas linhas quando

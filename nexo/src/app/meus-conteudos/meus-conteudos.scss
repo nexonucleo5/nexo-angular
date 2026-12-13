@@ -15,7 +15,7 @@
     &:focus {
       background-color: var(--bg-input);
       color: var(--text-main);
-      border-color: #9b2fff;
+      border-color: var(--nx-brand, #6D28D9);
       box-shadow: none;
     }
 

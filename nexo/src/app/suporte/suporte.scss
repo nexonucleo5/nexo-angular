@@ -6,7 +6,7 @@
   border-radius: 14px;
   overflow: hidden;
   transition: border-color 0.2s;
-  &.aberta { border-color: #9b2fff; }
+  &.aberta { border-color: var(--nx-brand, #6D28D9); }
 }
 
 .faq-pergunta {
@@ -35,7 +35,7 @@
   border-radius: 14px;
 }
 
-.canal-icone { font-size: 20px; color: #9b2fff; flex-shrink: 0; }
+.canal-icone { font-size: 20px; color: var(--nx-brand, #6D28D9); flex-shrink: 0; }
 
 .canal-detalhe {
   color: var(--text-main);
@@ -57,10 +57,10 @@
   padding: 4px 12px;
   font-size: 12px; font-weight: 600;
   cursor: pointer; white-space: nowrap;
-  &:hover { border-color: #9b2fff; }
+  &:hover { border-color: var(--nx-brand, #6D28D9); }
   .ic { color: #06d25e; }
 }
 
-.link-sobre { color: #9b2fff; font-weight: 600; text-decoration: none;
+.link-sobre { color: var(--nx-brand, #6D28D9); font-weight: 600; text-decoration: none;
   &:hover { text-decoration: underline; }
 }

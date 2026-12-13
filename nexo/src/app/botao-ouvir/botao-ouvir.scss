@@ -13,11 +13,11 @@
   white-space: nowrap;
   transition: border-color 0.2s, background-color 0.2s;
 
-  &:hover { border-color: #9b2fff; }
-  &:focus-visible { outline: 2px solid #9b2fff; outline-offset: 2px; }
+  &:hover { border-color: var(--nx-brand, #6D28D9); }
+  &:focus-visible { outline: 2px solid var(--nx-brand, #6D28D9); outline-offset: 2px; }
 
   &.falando {
-    border-color: #9b2fff;
-    background: rgba(155, 47, 255, 0.14);
+    border-color: var(--nx-brand, #6D28D9);
+    background: color-mix(in srgb, var(--nx-brand, #6D28D9) 14%, transparent);
   }
 }

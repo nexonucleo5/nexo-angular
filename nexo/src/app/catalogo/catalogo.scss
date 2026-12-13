@@ -70,7 +70,7 @@
   display: inline-flex; align-items: center; gap: 4px;
   padding: 3px 8px; font-size: 11px; font-weight: 600; line-height: 1;
   .ic { width: 12px; height: 12px; }
-  &:hover:not(:disabled) { border-color: #9b2fff; }
+  &:hover:not(:disabled) { border-color: var(--nx-brand, #6D28D9); }
   &:disabled { opacity: 0.35; cursor: default; }
 }
 

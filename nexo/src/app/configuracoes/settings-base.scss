@@ -40,7 +40,7 @@
 }
 
 /* Cores dos ícones de secção */
-.purple-text { color: #9b2fff !important; }
+.purple-text { color: var(--nx-brand, #6D28D9) !important; }
 .pink-text   { color: #f2389d !important; }
 .green-text  { color: #06d25e !important; }
 .blue-text   { color: #2196f3 !important; }
@@ -101,7 +101,7 @@
   outline: none;
   flex-shrink: 0;
   transition: border-color 0.2s;
-  &:focus { border-color: #9b2fff; }
+  &:focus { border-color: var(--nx-brand, #6D28D9); }
 }
 
 .input-texto { width: 260px; max-width: 100%; }

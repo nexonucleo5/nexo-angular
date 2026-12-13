@@ -29,7 +29,7 @@
   color: var(--text-main) !important;
   font-size: 14px; cursor: pointer; transition: border-color 0.2s;
   option { background: var(--bg-card); color: var(--text-main); }
-  &:focus { outline: none; border-color: #9b2fff; }
+  &:focus { outline: none; border-color: var(--nx-brand, #6D28D9); }
 }
 
 /* KPI cards */
@@ -48,7 +48,7 @@
   &.blue   { background: rgba(33,150,243,0.12);  color: #2196f3; }
   &.orange { background: rgba(245,158,11,0.12);  color: #f59e0b; }
   &.green  { background: rgba(6,210,94,0.12);    color: #06d25e; }
-  &.purple { background: rgba(155,47,255,0.12);  color: #9b2fff; }
+  &.purple { background: color-mix(in srgb, var(--nx-brand, #6D28D9) 12%, transparent);  color: var(--nx-brand, #6D28D9); }
 }
 
 .trend-badge {
@@ -56,7 +56,7 @@
   &.blue   { background: rgba(33,150,243,0.1);  color: #2196f3; }
   &.orange { background: rgba(245,158,11,0.1);  color: #f59e0b; }
   &.green  { background: rgba(6,210,94,0.1);    color: #06d25e; }
-  &.purple { background: rgba(155,47,255,0.1);  color: #9b2fff; }
+  &.purple { background: color-mix(in srgb, var(--nx-brand, #6D28D9) 10%, transparent);  color: var(--nx-brand, #6D28D9); }
 }
 
 /* Gráfico de barras */

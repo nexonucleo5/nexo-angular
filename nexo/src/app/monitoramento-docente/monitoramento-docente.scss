@@ -18,7 +18,7 @@
 .orange-indicator { border-bottom-color: #f59e0b; }
 .green-indicator  { border-bottom-color: #06d25e; }
 .blue-indicator   { border-bottom-color: #2196f3; }
-.purple-indicator { border-bottom-color: #9b2fff; }
+.purple-indicator { border-bottom-color: var(--nx-brand, #6D28D9); }
 
 /* Trend badges */
 .badge-trend {
@@ -94,7 +94,7 @@
   background: var(--bg-input); color: var(--text-muted); font-size: 16px;
   display: inline-flex; align-items: center; justify-content: center;
   transition: all 0.2s; cursor: pointer;
-  &:hover { border-color: #9b2fff; color: #9b2fff; }
+  &:hover { border-color: var(--nx-brand, #6D28D9); color: var(--nx-brand, #6D28D9); }
 }
 /* No celular as 4 métricas viram grade 2x2: lado a lado em ~300px os rótulos
    ("Interações" / "Avaliação") se tocavam e a nota quebrava em duas linhas. */

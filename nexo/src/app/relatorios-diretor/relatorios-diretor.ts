@@ -27,6 +27,16 @@ interface Gargalo {
   nivel: 'Alta' | 'Média';
 }
 
+/** Cor da marca (--nx-brand) em rgba com a opacidade pedida; o Chart.js não lê variáveis CSS. */
+export function corMarcaComOpacidade(opacidade: number): string {
+  const bruto = typeof document === 'undefined'
+    ? ''
+    : getComputedStyle(document.documentElement).getPropertyValue('--nx-brand').trim();
+  const m = /^#([0-9a-f]{6})$/i.exec(bruto);
+  const hex = m ? m[1] : '6D28D9';
+  const n = parseInt(hex, 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${opacidade})`;
+}
 @Component({
   selector: 'app-relatorios-diretor',
   standalone: true,
@@ -98,7 +108,7 @@ export class RelatoriosDiretor {
         {
           label: 'Frequência (%)',
           data: turmas.map((t) => t.frequencia),
-          backgroundColor: 'rgba(155,47,255,0.55)',
+          backgroundColor: corMarcaComOpacidade(0.55),
           borderRadius: 6,
         },
       ],

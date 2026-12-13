@@ -105,13 +105,13 @@ html[data-theme='dark'] {
 }
 
 /* ==========================================================================
-   Escopo do redesign: Aluno, Professor e Admin.
-   O Diretor fica de fora (o layout dele tem <app-menu data-perfil="diretor">), então nada
-   aqui muda as telas dele. O :where() zera a especificidade do escopo: estas
+   Escopo do redesign: Aluno, Professor, Admin e Diretor.
+   Todo perfil logado entra no escopo (spec nexo-diretor-cor), sem seletor por perfil.
+   O :where() zera a especificidade do escopo: estas
    regras vencem as globais de styles.scss (vêm depois) mas continuam
    perdendo para o SCSS de cada componente.
    ========================================================================== */
-$nx-escopo: ':where(.app-layout:not(:has(app-menu[data-perfil='diretor'])))';
+$nx-escopo: ':where(.app-layout)';
 $nx-cards: '.card-custom, .content-card, .main-card, .metric-card, .stat-card, .quick-card, .student-row-card';
 $nx-anel: 0 0 0 3px color-mix(in srgb, var(--nx-brand, #6D28D9) 35%, transparent);
 
@@ -269,7 +269,7 @@ html[data-theme='dark'] #{$nx-escopo} .btn-hamburguer span { background: var(--n
    ==========================================================================
    Entradas (subir, aparecer, preencher barras) custam quadros num celular de
    entrada e não informam nada: o elemento já nasce no estado final. Vale para
-   todos os perfis, inclusive o diretor (fora do escopo do redesign). Spinners,
+   todos os perfis, inclusive o diretor. Spinners,
    pulsos de gravação e conexão e o esqueleto de carregamento continuam, pois
    comunicam estado; o esqueleto já fica estático com `.sem-animacoes` e com
    prefers-reduced-motion (styles.scss). Acima de 768 px nada muda, e o

@@ -93,7 +93,7 @@ router-outlet + * {
   font-size: 13px; font-weight: 600;
   cursor: pointer; white-space: nowrap;
   transition: border-color 0.2s;
-  &:hover { border-color: #9b2fff; }
+  &:hover { border-color: var(--nx-brand, #6D28D9); }
 }
 
 /* No celular o header já disputa espaço: fica só o ícone. */

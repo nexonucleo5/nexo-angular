@@ -98,6 +98,6 @@
     border-radius: 10px;
     color: var(--text-main);
     padding: 10px 12px; font-size: 14px; outline: none;
-    &:focus { border-color: #9b2fff; }
+    &:focus { border-color: var(--nx-brand, #6D28D9); }
   }
 }
