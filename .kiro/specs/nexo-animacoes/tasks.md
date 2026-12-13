@@ -200,21 +200,21 @@ Convenções:
     - Registrar na Documentacao (SPEC 8, 18 e 21) e commit: `FEAT: alvos de toque, fim de fluxo marcante e menus com menos opções`
     - _Requirements: 21.7, 22.1, 22.2, 22.8, 22.9, 22.10, 22.11_
 
-- [ ] 8. Verificação final e documentação
-  - [ ] 8.1 Verificação geral nas telas principais
+- [x] 8. Verificação final e documentação
+  - [x] 8.1 Verificação geral nas telas principais
     - Verificador_CDP completo: login, menu, Meus Conteúdos, Catálogo, chat e configurações, em 390 px e 1280 px, tema claro e escuro, com e sem `prefers-reduced-motion`, com toques rápidos seguidos; FPS e long tasks a 390 px com CPU 4x; alvos de 44 px; primeiro feedback em 40 ms ou menos
     - Evidências em `animacoes\final\`
     - _Requirements: 3.8, 3.9, 23.3, 23.4, 23.5, 23.6, 23.7, 23.8, 23.9_
-  - [ ] 8.2 Documentar o resultado
+  - [x] 8.2 Documentar o resultado
     - Em `DOCUMENTACAO-PROJETO-APLICADO.md`, completar a seção "Animações": tabela de tokens, durações por seletor, decisões, divergências, itens NÃO APLICÁVEIS, medições, resultado por SPEC (OK, FALHOU ou NÃO TESTADO) e as pendências humanas (celular Android real a 60 fps e preferência de movimento do sistema operacional real)
     - Registrar budgets: medido, e qualquer aumento (máximo de 20%)
     - _Requirements: 2.6, 22.3, 22.8, 22.10_
-  - [ ] 8.3 Fechar a entrega
+  - [x] 8.3 Fechar a entrega
     - `npm run test:ci` e `npm run build` finais em `nexo/`
     - Commit na branch `31`: `FEAT: documenta e verifica as animações do Nexo`
     - _Requirements: 22.1, 22.2, 22.3, 22.4, 22.11, 22.12, 22.13_
 
-- [ ] 9. Checkpoint final
+- [x] 9. Checkpoint final
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

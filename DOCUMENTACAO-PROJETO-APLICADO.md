@@ -622,3 +622,68 @@ Scripts `anim-alvos44.mjs` e `anim-fluxos7.mjs` (novos); evidências em `...\ani
 - **Desafio (envio interceptado por `Fetch.fulfillRequest`, nada é gravado), 8 de 8 OK:** sucesso com banner `role="status"` e três animações `nx-pico` de 250 ms (banner, placar, XP); erro 503 com `role="alert"`, causa e ação. Movimento reduzido: duração de 0,01 ms.
 - **Login:** a faixa de sucesso (`role="status"`) existe em 121 ms (390 px) e 130 ms (1280 px) depois do toque, no mesmo instante da primeira tela autenticada, sem tela vazia: dentro dos 400 ms. **Chat:** bolha com `nx-entrada` de 0,15 s, 2 de 2 OK. Não foi enviada mensagem real (gravaria no servidor); a entrada foi medida nas bolhas que abrem com a conversa.
 - **Resultado por SPEC:** SPEC 8 OK (390 px); SPEC 18 OK (publicar, desafio, chat e login; onboarding NÃO APLICÁVEL); SPEC 21 OK (menus e formulário; filtros NÃO CRIADOS, divergência acima).
+### Verificação final (grupo 8, tarefa 8.1)
+Rodada completa no Chrome sem interface (`C:\Program Files\Google\Chrome\Application\chrome.exe`, WebSocket nativo do Node, sem pacote novo) sobre o build servido em `127.0.0.1:4310`, com a base de dados do seed. Evidências (JSON bruto e capturas PNG por tela, viewport e tema) em `C:\Users\olafe\Documents\nexo-31-evidencias\animacoes\final\`. Telas: login, menu (professor e diretor com "Mais"), Meus Conteúdos, Catálogo, chat e configurações; 390 e 1280 px; tema claro e escuro; com e sem `prefers-reduced-motion` (e com `.sem-animacoes`).
+- **`document.getAnimations()` e propriedades animadas (`anim-getanimations.mjs`):** 24 combinações (6 telas, 2 viewports, 2 temas), 0 reprovadas: só `transform`, `opacity`, `translate`, `scale`, cor de pintura e as exceções registradas, nenhuma duração acima de 500 ms fora do esqueleto e dos spinners.
+- **Movimento reduzido (`anim-reduzido.mjs`, `Emulation.setEmulatedMedia` e `.sem-animacoes`):** 48 de 48 OK; duração máxima computada de 0,01 ms, atraso 0 e 0 animações em execução.
+- **Primeiro feedback (`anim-feedback40.mjs`, `Input.dispatchTouchEvent` a 390 px e mouse a 1280 px, 8 combinações por viewport):** toque: pior caso de 33,6 ms e medianas de 20,7 a 26,3 ms; mouse: pior caso de 17 ms. Meta de 40 ms cumprida em 16 de 16. Onda (`nx-ripple`, 250 ms, `transform` e `opacity`) e movimento reduzido (sem onda, escurecimento) OK. Publicar com rede de 1,5 s de latência: o selo muda em 17 ms e o botão fica em `aria-busy` até a resposta (restaurado depois); Publicar offline: muda em 14,8 ms, reverte sozinho e mostra "Não foi possível alterar o conteúdo. Ele voltou ao estado de antes.".
+- **Toques rápidos seguidos (`anim-interrupcao.mjs`):** 4 de 4 OK (3 toques no menu terminam no estado do último, navegação no meio da transição, 5 toques no interruptor; 0 animações em curso em até 600 ms).
+- **FPS e long tasks a 390 px com CPU 4x (`Emulation.setCPUThrottlingRate`, rolagem de 5 s):** Catálogo 60,2 fps (302 quadros, pior quadro 33,3 ms, p95 16,9 ms, 0 long tasks); chat 60,2 fps (pior quadro 17,1 ms, 0 long tasks; a conversa do seed cabe na tela, sem rolagem).
+- **Alvos de 44 px e 8 px (`anim-alvos44.mjs`):** 390 px, 6 de 6 telas OK; 1280 px, 5 de 6 (informativo).
+- **Fluxos do grupo 7 (`anim-fluxos7.mjs`):** menus por perfil 8 de 8 OK, publicar 4 de 4, desafio 8 de 8, chat 2 de 2; login observado (confirmação em 121 e 130 ms).
+- **Credenciais:** os quatro perfis do seed tinham senha disponível; nenhum perfil ficou "não medido".
+### Resumo da entrega (grupo 8, tarefa 8.2)
+**Durações por seletor** (todas por token, nenhuma acima de 500 ms fora de loading):
+| Seletor ou efeito | Duração | Propriedades |
+|---|---|---|
+| `button`, `.btn`, `[role=button]` ao pressionar | 40 ms (`--nx-dur-feedback`) | `scale` (0,97), `opacity` (0,9) |
+| `.nx-achatar`, `.gradient-btn`, `.btn-enviar`, `.custom-switch` | 40 ms ao pressionar, 250 ms na volta | `scale` (1,05 por 0,92) |
+| `.nx-ripple` | 250 ms | `transform`, `opacity` |
+| `.nx-exagero` / `nx-segue` | 250 ms / 150 ms (+60 ms) | `transform` (1,25), `scale` (1,1) |
+| `.nx-elastico` | 350 ms, easing elástico | `transform` |
+| `.nx-destaque` (item atual) | 250 ms (barra) e 150 ms (opacidade) | `transform`, `opacity`, `scale` (1,02) |
+| `app-menu` (deslizar) | 250 ms | `transform`, `opacity`, `visibility` |
+| `.sidebar-list > li` ao abrir o menu (`nx-curva`) | 250 ms, atraso de 60 ms | `translate`, `opacity`, `scale` |
+| `.menu-abrindo .sidebar` (antecipação) | 100 ms | `translate` |
+| `.nx-modal-entra`, `.nx-modal-sai`, `.nx-fundo-*` | 250 ms | `opacity`, `translate`, `scale` |
+| `.nx-confirmacao-entra`, `.nx-detalhe-entra` | 350 ms | idem |
+| `.nx-entrada` (listas) | 250 ms, atraso de 40 ms por item, limite de 250 ms | `opacity`, `translate` |
+| `.bolha-wrap.nx-entrada` (chat) | 150 ms | `opacity`, `translate` |
+| camada de sombra (`::after`) | 250 ms | `opacity` |
+| View Transitions | 350 ms (150 ms em `vt-rapida`) | `opacity` (raiz) |
+| `.nx-pico`, `.nx-pico-item`, `.nx-mais-entra` | 250 ms (+60 ms no item) | `opacity`, `translate`, `scale` |
+| hover e foco de cor | 150 ms | `color`, `background-color`, `border-color` |
+| troca de tema | 250 ms | cores |
+| esqueleto (`esqueleto-brilho`) | 1200 ms | `background-position` (exceção de loading) |
+**Decisões:** as das seções dos grupos 1 a 7 e, no grupo 7, os 6 itens principais por perfil, a lista de "Mais" que só existe aberta, o formulário de Meus Conteúdos com "Mais opções" e o envio de salvar sem sucesso antecipado. Onde as SPECs novas colidiram com a spec mobile anterior, valeram as novas (decisão 2). `prefers-reduced-motion` e `.sem-animacoes` zeram tudo (0,01 ms).
+**Divergências:** Catálogo e Meus Conteúdos sem filtros (nenhum criado); Catálogo sem tela de detalhe (a continuidade usa Minhas Matérias para a disciplina); sem tela de notificações; conteúdos sem imagem; o chat não ganhou o componente de confirmação (já tinha a sua janela); o morph de volta ao cartão vira fade porque os cartões só existem depois da API; nos testes de desktop a exigência de 44 px não vale (lista de matérias com 41 px e botões de 43 px em Meus Conteúdos).
+**NÃO APLICÁVEL:** curtir e favoritar (o equivalente é o interruptor), lista de notificações (usa-se Alertas), arrastar card, puxar para atualizar, deslizar entre abas, botão flutuante, notificação para tela, imagem de conteúdo no Catálogo, destaque recomendado, badge "novo" e onboarding.
+**Medições:** ver "Verificação final" acima e as seções de cada grupo.
+**Resultado por SPEC (2 a 21):**
+| SPEC | Tema | Resultado |
+|---|---|---|
+| 2 | Exagero | OK |
+| 3 | Origem do toque (ripple) | OK |
+| 4 | Escalonamento | OK ("Carregar mais" no Chrome: NÃO TESTADO, o seed não tem mais de 20 conteúdos; coberto por teste de componente) |
+| 5 | Efeito elástico | OK |
+| 6 | Resposta rápida (40 ms) | OK |
+| 7 | Antecipação | OK |
+| 8 | Lei de Fitts | OK a 390 px (1280 px informativo: 5 de 6) |
+| 9 | Entradas e saídas | OK |
+| 10 | Continuidade | OK (volta em fade; morph de volta NÃO TESTADO; Safari NÃO TESTADO) |
+| 11 | Movimento em curva | OK |
+| 12 | Destaque do diferente | OK |
+| 13 | Tempo certo | OK |
+| 14 | Interrupção | OK |
+| 15 | Ação secundária | OK |
+| 16 | Profundidade | OK |
+| 17 | Frequência de uso | OK |
+| 18 | Pico e fim | OK (envio real de mensagem no chat NÃO TESTADO, para não gravar no servidor; a entrada da bolha foi medida) |
+| 19 | Tokens e movimento reduzido | OK (preferência de movimento do sistema operacional real NÃO TESTADA; a medição usa a emulação do Chrome) |
+| 20 | Achatar e esticar | OK |
+| 21 | Lei de Hick | OK |
+**Budgets (`angular.json`):** bundle inicial medido 523,63 kB brutos (519,98 kB no grupo 6; aviso em 543,373 kB e erro em 592,770 kB), `styles` 150,98 kB, nenhum `anyComponentStyle` acima do aviso de 7,766 kB. Nenhum budget foi alterado, e nenhuma dependência foi acrescentada ao `package.json`.
+**Pendências humanas:**
+- [ ] Celular Android real: conferir 60 fps na rolagem de listas, no menu e nas transições, com o aparelho de entrada de gama (o CPU 4x do Chrome é só indicador).
+- [ ] Preferência de movimento do sistema operacional real: ligar "Reduzir movimento" (Android, iOS, Windows ou macOS) e conferir que o Nexo para de animar sem a opção do próprio app.
+- [ ] Conferir a sensação do toque em tela real (os 40 ms medidos por `Input.dispatchTouchEvent` são indicador auxiliar).
