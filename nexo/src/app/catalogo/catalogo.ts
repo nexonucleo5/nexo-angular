@@ -4,7 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminService } from '../api/admin.service';
 import { ConteudoAdminDTO, MateriaCatalogoDTO } from '../core/api.models';
+import { executarOtimista } from '../core/acao-otimista';
 import { TAMANHO_LOTE, fatiar } from '../core/paginacao-incremental';
+import { NxRipple } from '../core/nx-ripple';
 
 /**
  * Catálogo de conteúdo: o que está no ar para o aluno, e em que ordem.
@@ -19,7 +21,7 @@ import { TAMANHO_LOTE, fatiar } from '../core/paginacao-incremental';
 @Component({
   selector: 'app-catalogo',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, NxRipple],
   templateUrl: './catalogo.html',
   styleUrl: './catalogo.scss',
 })
@@ -108,23 +110,35 @@ export class Catalogo {
 
   // ── Publicação ────────────────────────────────────────────────────────────
 
+  /**
+   * Publicar e despublicar são reversíveis, então o selo e o botão mudam no mesmo
+   * toque (SPEC 6). Se o servidor recusar, o conteúdo volta ao estado de antes e o
+   * erro aparece em `role="alert"`.
+   */
   alternarPublicadoConteudo(c: ConteudoAdminDTO): void {
-    this.acaoEmCurso.set(c.id);
+    const publicado = !c.publicado;
     this.limparFeedback();
-    this.admin.publicarConteudo(c.id, !c.publicado).subscribe({
-      next: (atualizado) => {
+    this.acaoEmCurso.set(c.id);
+    executarOtimista<ConteudoAdminDTO[], ConteudoAdminDTO>({
+      estado: this.conteudos,
+      aplicar: (lista) => lista.map((x) => (x.id === c.id ? { ...x, publicado } : x)),
+      reverter: (lista) => lista.map((x) => (x.id === c.id ? { ...x, publicado: c.publicado } : x)),
+      chamada: () => this.admin.publicarConteudo(c.id, publicado),
+      mensagemErro: (erro) =>
+        (erro as { error?: { message?: string } } | null)?.error?.message ?? 'Não foi possível alterar o conteúdo. Ele voltou ao estado de antes.',
+      erro: this.acaoErro,
+      aoSucesso: (atualizado) => {
         this.conteudos.update((lista) => lista.map((x) => (x.id === atualizado.id ? atualizado : x)));
-        this.acaoEmCurso.set(null);
         this.acaoSucesso.set(atualizado.publicado
           ? `"${atualizado.titulo}" voltou para a tela do aluno.`
           : `"${atualizado.titulo}" saiu da tela do aluno — o progresso de quem já leu ficou.`);
+      },
+      aoFinalizar: () => {
+        this.acaoEmCurso.set(null);
         this.atualizarContagemDaMateria();
       },
-      error: (erro) => {
-        this.acaoEmCurso.set(null);
-        this.acaoErro.set(erro?.error?.message ?? 'Não foi possível alterar o conteúdo.');
-      },
     });
+    this.atualizarContagemDaMateria();
   }
 
   /** Mantém o contador da lista de matérias em dia sem recarregar o catálogo inteiro. */

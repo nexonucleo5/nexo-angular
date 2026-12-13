@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { AdminService } from '../api/admin.service';
 import { Catalogo } from './catalogo';
 
@@ -42,5 +42,71 @@ describe('Catálogo: paginação incremental', () => {
     expect(t.length).toBe(45);
     expect(new Set(t).size).toBe(45);
     expect(botao(el)).toBeUndefined();
+  });
+});
+
+describe('Catálogo: publicar e despublicar com estado otimista (SPEC 6)', () => {
+  const um = { id: 7, titulo: 'Frações', resumo: '', minutos: 5, publicado: true };
+
+  function montar(resposta: Subject<unknown>) {
+    TestBed.configureTestingModule({
+      imports: [Catalogo],
+      providers: [
+        {
+          provide: AdminService,
+          useValue: {
+            catalogo: () => of([{ id: 1, nome: 'Mat', conteudosPublicados: 1 }]),
+            conteudosDaMateria: () => of([um]),
+            publicarConteudo: () => resposta,
+          },
+        },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
+      ],
+    });
+    const f = TestBed.createComponent(Catalogo);
+    f.detectChanges();
+    return f;
+  }
+  const botaoPublicar = (el: HTMLElement) => el.querySelector('.conteudo-row button.btn-sm') as HTMLButtonElement;
+  const selo = (el: HTMLElement) => el.querySelector('.conteudo-row .badge-compliance')?.textContent?.trim();
+
+  it('o selo e o botão mudam no toque, antes da resposta, e o botão fica ocupado', () => {
+    const resposta = new Subject<unknown>();
+    const f = montar(resposta);
+    const el = f.nativeElement as HTMLElement;
+    expect(selo(el)).toBe('No ar');
+    botaoPublicar(el).click();
+    f.detectChanges();
+    expect(selo(el)).toBe('Fora do ar');
+    expect(botaoPublicar(el).textContent).toContain('Publicar');
+    expect(botaoPublicar(el).getAttribute('aria-busy')).toBe('true');
+  });
+
+  it('se o servidor recusar, volta ao estado de antes e mostra o erro em role="alert"', () => {
+    const resposta = new Subject<unknown>();
+    const f = montar(resposta);
+    const el = f.nativeElement as HTMLElement;
+    botaoPublicar(el).click();
+    f.detectChanges();
+    resposta.error({ status: 500 });
+    f.detectChanges();
+    expect(selo(el)).toBe('No ar');
+    expect(botaoPublicar(el).textContent).toContain('Despublicar');
+    expect(botaoPublicar(el).disabled).toBe(false);
+    const alerta = el.querySelector('[role="alert"]');
+    expect(alerta?.textContent).toContain('Não foi possível alterar o conteúdo');
+  });
+
+  it('com sucesso, mantém o novo estado e confirma em role="status"', () => {
+    const resposta = new Subject<unknown>();
+    const f = montar(resposta);
+    const el = f.nativeElement as HTMLElement;
+    botaoPublicar(el).click();
+    resposta.next({ ...um, publicado: false });
+    resposta.complete();
+    f.detectChanges();
+    expect(selo(el)).toBe('Fora do ar');
+    expect(el.querySelector('[role="status"]')?.textContent).toContain('saiu da tela do aluno');
+    expect(el.querySelector('[role="alert"]')).toBeNull();
   });
 });

@@ -7,6 +7,7 @@ import { MenuUsuario } from './menu-usuario/menu-usuario';
 import { LogoNexo } from './logo-nexo/logo-nexo';
 import { AvisoVersao } from './aviso-versao/aviso-versao';
 import { ServicoDeAtualizacaoService } from './core/atualizacao.service';
+import { instalarFeedbackDeToque } from './core/feedback-toque';
 import { AuthService } from './services/auth.service';
 import { PerfilSettings, aplicarTema, temaSalvoEscuro } from './configuracoes/settings-store';
 import { ConfiguracaoAlunoService } from './configuracao-aluno/configuracao-aluno.service';
@@ -97,6 +98,8 @@ export class App {
   constructor() {
     aplicarTema(this.temaLocal());
     this.atualizacao.iniciar();
+    // Estado "pressionado" de botões no primeiro quadro do toque (SPEC 6); vale enquanto o App existir.
+    instalarFeedbackDeToque(document);
 
     // Instancia o service de configurações do perfil logado: sincroniza com a
     // API (GET /api/configuracoes) e aplica tema/animações sem precisar

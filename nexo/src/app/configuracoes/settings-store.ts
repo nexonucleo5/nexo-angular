@@ -1,10 +1,17 @@
 import { HttpClient } from '@angular/common/http';
 import { Signal, WritableSignal, computed, effect, signal } from '@angular/core';
+import { executarOtimista } from '../core/acao-otimista';
 import { AuthService, RoleCliente } from '../services/auth.service';
 import { environment } from '../../environments/environment';
 
 const TEMA_KEY = 'nexo_tema';
 const DEBOUNCE_MS = 600;
+/**
+ * Erro ao salvar um interruptor, mostrado em `role="alert"` na tela de Configurações.
+ * shortcut: um sinal só para os quatro perfis (só um fica ativo por vez); separar por
+ * store se um dia houver duas telas de configuração abertas juntas.
+ */
+export const erroSalvarConfiguracao = signal<string | null>(null);
 
 /** Seção de Aparência — comum aos três perfis (Aluno, Professor, Diretor). */
 export interface AparenciaConfig {
@@ -80,6 +87,8 @@ export class SettingsStore<T extends { aparencia: AparenciaConfig }> {
     private readonly _settings: WritableSignal<T>;
     private readonly _timersPatch = new Map<string, ReturnType<typeof setTimeout>>();
     private _sincronizadoPara: number | null = null;
+    /** Valor da seção antes da primeira mudança ainda não confirmada pelo servidor (para reverter). */
+    private readonly _anterior = new Map<string, unknown>();
     private readonly api = `${environment.apiUrl}/configuracoes`;
 
     readonly settings: Signal<T>;
@@ -126,6 +135,7 @@ export class SettingsStore<T extends { aparencia: AparenciaConfig }> {
      * @example store.updateSection('aparencia', { temaEscuro: true })
      */
     updateSection<K extends keyof T & string>(section: K, patch: Partial<T[K]>): void {
+        this._guardarAnterior(section);
         this._settings.update((atual) => ({
             ...atual,
             [section]: { ...atual[section], ...patch },
@@ -135,6 +145,7 @@ export class SettingsStore<T extends { aparencia: AparenciaConfig }> {
 
     /** Restaura todas as configurações para os valores padrão do perfil. */
     resetToDefaults(): void {
+        Object.keys(this.opts.defaults).forEach((secao) => this._guardarAnterior(secao as keyof T & string));
         this._settings.set(structuredClone(this.opts.defaults));
         Object.keys(this.opts.defaults).forEach((secao) =>
             this._agendarPatch(secao as keyof T & string)
@@ -161,20 +172,34 @@ export class SettingsStore<T extends { aparencia: AparenciaConfig }> {
 
     private _agendarPatch(secao: keyof T & string): void {
         const usuario = this.opts.auth.usuarioLogado();
-        if (!usuario || usuario.role !== this.opts.role) return;
+        if (!usuario || usuario.role !== this.opts.role) {
+            this._anterior.delete(secao);
+            return;
+        }
 
         const timerAnterior = this._timersPatch.get(secao);
         if (timerAnterior) clearTimeout(timerAnterior);
 
         this._timersPatch.set(secao, setTimeout(() => {
             this._timersPatch.delete(secao);
-            this.opts.http.patch(`${this.api}/${secao}`, this._settings()[secao]).subscribe({
-                error: (erro) =>
-                    console.warn(`[SettingsStore:${this.opts.role}] Falha ao sincronizar seção "${secao}":`, erro),
+            // O interruptor já mudou na tela (SPEC 6). Se o servidor recusar, a seção volta ao
+            // valor de antes e o erro aparece; as outras seções ficam como estão.
+            const anterior = this._anterior.get(secao) as T[typeof secao];
+            this._anterior.delete(secao);
+            executarOtimista({
+                estado: this._settings,
+                aplicar: (atual) => atual,
+                reverter: (atual) => ({ ...atual, [secao]: anterior }),
+                chamada: () => this.opts.http.patch(`${this.api}/${secao}`, this._settings()[secao]),
+                mensagemErro: 'Não foi possível salvar a configuração. Ela voltou ao valor de antes.',
+                erro: erroSalvarConfiguracao,
             });
         }, DEBOUNCE_MS));
     }
 
+    private _guardarAnterior(secao: keyof T & string): void {
+        if (!this._anterior.has(secao)) this._anterior.set(secao, structuredClone(this._settings()[secao]));
+    }
     // ---------------------------------------------------------------------------
     // Persistência local (cache)
     // ---------------------------------------------------------------------------

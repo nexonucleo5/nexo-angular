@@ -6,13 +6,14 @@ import { AlunoDashboardService } from '../api/aluno-dashboard.service';
 import { MateriaProgressoDTO } from '../core/api.models';
 import { Subject, SUBJECTS } from './materias.data';
 import { Icone } from '../icone/icone';
+import { NxRipple } from '../core/nx-ripple';
 
 /** Filtros que a tela oferece — por progresso, que é o que o aluno usa para decidir. */
 type FiltroProgresso = 'todas' | 'em-andamento' | 'nao-iniciadas' | 'concluidas';
 
 @Component({
   selector: 'app-materias',
-  imports: [CommonModule, FormsModule, RouterLink, Icone],
+  imports: [CommonModule, FormsModule, RouterLink, Icone, NxRipple],
   standalone: true,
   templateUrl: './materias.html',
   styleUrls: ['./materias.scss'],

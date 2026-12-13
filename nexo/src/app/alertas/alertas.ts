@@ -4,12 +4,13 @@ import { GestaoDiretorService } from '../api/gestao-diretor.service';
 import { ConfiguracaoDiretorService } from '../configuracao-diretor/configuracao-diretor.service';
 import { AlunoRiscoDTO, ProfessorMonitorDTO } from '../core/api.models';
 import { montarAlertas } from '../diretor-dashboard/alertas.util';
+import { NxRipple } from '../core/nx-ripple';
 
 /** Alertas críticos do diretor, antes uma coluna do painel. As regras são as do painel. */
 @Component({
   selector: 'app-alertas',
   standalone: true,
-  imports: [NgClass],
+  imports: [NgClass, NxRipple],
   templateUrl: './alertas.html',
   styleUrl: './alertas.scss',
 })

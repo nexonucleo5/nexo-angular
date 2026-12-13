@@ -54,6 +54,12 @@ Conferência feita em `C:\nexo-angular-31\nexo\src` antes de redigir os requisit
 | Execução, grupo 1 | Barras de dados | `transition` de `width` e `height` em `dashboards`, `dashboard-professor`, `monitoramento-docente`, `relatorios-diretor` e `perfil-base`. | Removido (layout). As barras com `nx-draw` seguem animando por `scaleX`; as demais passam a mudar sem transição. |
 | Execução, grupo 1 | Sombra dos cards | `transition` de `box-shadow` em `nexo-tokens.scss`, `login` e `meus-niveis-notas`. | Removido. A sombra troca no hover sem transição até a Camada_de_Sombra do grupo 4. |
 | Execução, grupo 1 | Atrasos literais | `0,15 s`, `0,2 s` e `25 ms * i` em `animation`. | Tokens novos `--nx-atraso-entrada` (150 ms) e `--nx-atraso-barra-item` (25 ms). |
+| Execução, grupo 2 | SPEC 6, `:active` por toque | No Chrome sem interface o `:active` por toque só liga depois do gesto; no Safari do iPhone exige ouvinte de toque. | `core/feedback-toque.ts` liga `[data-pressionado]` no `pointerdown` de toque; o CSS trata como `:active`. |
+| Execução, grupo 2 | SPEC 6 e 20, `transform` único | Componentes definem `transform` no hover, com mais especificidade que a regra global. | Pressionar e achatar usam a propriedade `scale`, que compõe com o `transform` deles. |
+| Execução, grupo 2 | SPEC 6, interruptores | O interruptor já mudava no toque e o PATCH (adiado em 600 ms) só registrava falha em `console.warn`. | `settings-store.ts` reverte a seção ao valor anterior e `configuracoes.html` mostra o erro em `role="alert"`. |
+| Execução, grupo 2 | SPEC 6, chat | Mensagem de texto vai por WebSocket e aparece no eco; só anexos usam `enviando`. | Feedback do botão pelo `:active`; `aria-busy` ligado a `enviando()`. |
+| Execução, grupo 2 | SPEC 3, lista de notificações | Não existe; o equivalente é a lista de Alertas do diretor. | `nxRipple` em `alert-card`. |
+| Execução, grupo 2 | SPEC 20, cards e selos | Esticar um card largo em 5% desloca a borda dezenas de pixels; selos não são tocáveis. | Achatar completo nas ações e interruptores; cards `[role=button]` só com o feedback genérico. |
 
 Divergências que só podem ser confirmadas na implementação são acrescentadas a esta tabela durante a execução.
 

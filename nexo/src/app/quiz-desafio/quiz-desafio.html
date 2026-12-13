@@ -83,7 +83,7 @@
 
       <!-- Envio -->
       <div *ngIf="!modoRevisao() && perguntas().length > 0" class="d-flex justify-content-end mt-3">
-        <button class="btn btn-gradient" [disabled]="!todasRespondidas() || enviando()" (click)="enviar()">
+        <button class="btn btn-gradient" [disabled]="!todasRespondidas() || enviando()" [attr.aria-busy]="enviando()" (click)="enviar()">
           {{ enviando() ? 'Enviando...' : (tentativaReprovada() ? 'Tentar novamente' : 'Enviar respostas') }}
         </button>
       </div>

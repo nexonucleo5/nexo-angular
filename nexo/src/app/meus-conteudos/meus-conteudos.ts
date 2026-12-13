@@ -9,6 +9,7 @@ import {
   MateriaDoProfessorDTO,
 } from '../core/api.models';
 import { fatiar } from '../core/paginacao-incremental';
+import { NxRipple } from '../core/nx-ripple';
 
 interface FormularioConteudo {
   titulo: string;
@@ -27,7 +28,7 @@ const LIMITES = { titulo: 255, resumo: 500, texto: 4000, exemplo: 1000 } as cons
 @Component({
   selector: 'app-meus-conteudos',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, NxRipple],
   templateUrl: './meus-conteudos.html',
   styleUrl: './meus-conteudos.scss',
 })

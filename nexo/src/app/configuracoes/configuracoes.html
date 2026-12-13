@@ -4,6 +4,9 @@
     <p class="settings-page-subtitle">{{ subtitulo() }}</p>
   </div>
 
+  @if (erroSalvar(); as msg) {
+    <p class="settings-error" role="alert">{{ msg }}</p>
+  }
   <div class="settings-wrapper">
     @for (secao of secoes(); track secao.id) {
       <ng-container *ngComponentOutlet="secao.componente" />

@@ -17,6 +17,7 @@ import { AuthService } from '../services/auth.service';
 import { resolverFoto } from '../core/avatar';
 import { ChatAudio } from './chat-audio';
 import { ApiErro } from '../core/api.models';
+import { NxRipple } from '../core/nx-ripple';
 
 /** Arquivo escolhido (ou áudio gravado) aguardando o envio. */
 interface AnexoPendente {
@@ -40,7 +41,7 @@ export function statusDaConexao(conectado: boolean, conectando: boolean): Status
 @Component({
   selector: 'app-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule, ScrollingModule, ChatAudio],
+  imports: [CommonModule, FormsModule, ScrollingModule, ChatAudio, NxRipple],
   templateUrl: './chat.html',
   styleUrl: './chat.scss',
   host: { '(document:keydown.escape)': 'fecharApagar()' },

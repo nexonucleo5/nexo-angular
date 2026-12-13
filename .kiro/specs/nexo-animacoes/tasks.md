@@ -57,29 +57,29 @@ Convenções:
     - Commit na branch `31`: `FEAT: tokens de animação, movimento reduzido e escala de duração`
     - _Requirements: 2.5, 3.8, 3.9, 22.1, 22.2, 22.8, 22.9, 22.10, 22.11_
 
-- [ ] 2. Grupo 2: SPEC 6 (resposta rápida), SPEC 20 (achatar e esticar) e SPEC 3 (origem do toque)
-  - [ ] 2.1 Feedback imediato e achatar em `movimento.scss`
+- [x] 2. Grupo 2: SPEC 6 (resposta rápida), SPEC 20 (achatar e esticar) e SPEC 3 (origem do toque)
+  - [x] 2.1 Feedback imediato e achatar em `movimento.scss`
     - Criar a regra global de `:active` para `button`, `.btn`, `.gradient-btn` e `[role='button']` com `transform: scale(var(--nx-escala-pressionado))`, `opacity` e `transition` em `--nx-dur-feedback`
     - Criar `.nx-achatar` (`scale(x, y)` com tokens) aplicada a botões de ação, interruptores, cards e selos, combinada com o feedback em uma única regra `transform`; aplicar ao invólucro quando houver texto ou ícone, sem distorcê-los; sem mudar layout nem a área de toque
     - Desativar sob movimento reduzido e `.sem-animacoes`
     - _Requirements: 8.1, 8.2, 10.6, 20.1, 20.2, 20.3, 20.4, 20.5, 20.6_
-  - [ ] 2.2 Estado otimista com reversão em Publicar, Despublicar e interruptores
+  - [x] 2.2 Estado otimista com reversão em Publicar, Despublicar e interruptores
     - Criar `nexo/src/app/core/acao-otimista.ts` (`executarOtimista` com `signal`)
     - Aplicar ao Publicar e Despublicar do Catálogo (`catalogo.ts` e `catalogo.html`, linha 119) e aos interruptores de configurações (`settings-store.ts` e telas `configuracao-*`)
     - Reverter o estado e mostrar erro em português se a chamada falhar; usar `aria-busy` e `role="alert"`
     - _Requirements: 8.3, 8.4, 8.7, 8.10_
-  - [ ] 2.3 Loading imediato em Salvar e Enviar
+  - [x] 2.3 Loading imediato em Salvar e Enviar
     - Em `meus-conteudos` (Publicar agora e Salvar alterações), chat (enviar), `quiz-desafio` (enviar respostas), login (Entrar), trocar-senha e formulários de configuração: estado `salvando` ou `enviando` imediato, botão desabilitado com `aria-busy`, sem sucesso antes da resposta, texto preservado em caso de erro
     - _Requirements: 8.5, 8.6, 8.7, 8.10_
-  - [ ] 2.4 Diretiva de ripple e aplicação
+  - [x] 2.4 Diretiva de ripple e aplicação
     - Criar `nexo/src/app/core/nx-ripple.ts` (diretiva standalone `[nxRipple]` e função pura `origemDoToque`), com `transform` e `opacity` em `--nx-dur-base`, remoção no `animationend`, e escurecimento sem movimento sob movimento reduzido
     - Aplicar à lista de Alertas (equivalente de notificações), aos contatos e às mensagens do chat, às linhas de conteúdo e matérias do Catálogo e de Meus Conteúdos, aos cards e aos botões `.gradient-btn` e `.btn`
     - Registrar a divergência "lista de notificações" na tabela
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8_
-  - [ ] 2.5 Escrever os testes do grupo 2
+  - [x] 2.5 Escrever os testes do grupo 2
     - `nx-ripple.spec.ts` (origem do toque em cantos diferentes, sem `<span>` com movimento reduzido), `acao-otimista.spec.ts` (sucesso, falha com reversão, chamadas seguidas), testes do Catálogo (reversão ao falhar) e CSS (`:active` com tokens, achatar sem propriedade proibida)
     - _Requirements: 5.6, 8.3, 8.4, 20.1_
-  - [ ] 2.6 Fechar o grupo 2
+  - [x] 2.6 Fechar o grupo 2
     - Criar `anim-feedback40.mjs` (toque por `Input.dispatchTouchEvent`, primeiro quadro com mudança de estilo, meta de 40 ms ou menos) e testar publicar com rede lenta e com falha simulada
     - `npm run test:ci`, `npm run build`, verificação em 390 px e 1280 px, claro e escuro; evidências em `animacoes\grupo2\`
     - Registrar na Documentacao (SPEC 6, 20 e 3) e commit: `FEAT: feedback imediato, achatar e esticar e ripple no toque`

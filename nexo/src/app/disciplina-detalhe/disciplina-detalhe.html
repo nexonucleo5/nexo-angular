@@ -134,7 +134,7 @@
                    que vai encontrar antes de abrir. -->
               <p class="topic-resumo text-soft mb-0">{{ c.resumo }}</p>
 
-              <button type="button" class="topic-cta mt-auto" (click)="selecionarTopico(c)">
+              <button type="button" class="topic-cta mt-auto" nxRipple (click)="selecionarTopico(c)">
                 {{ estaConcluido(c) ? 'Reler' : 'Ler agora' }} <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-arrowr"></use></svg>
               </button>
             </div>

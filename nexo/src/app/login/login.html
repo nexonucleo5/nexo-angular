@@ -52,7 +52,7 @@
                 <label class="form-check-label" for="togglePassword">Mostrar senha</label>
             </div>
 
-            <button type="submit" class="btn btn-login w-100" [disabled]="carregando()">{{ carregando() ? 'Entrando…' : 'Entrar' }}</button>
+            <button type="submit" class="btn btn-login w-100" [disabled]="carregando()" [attr.aria-busy]="carregando()">{{ carregando() ? 'Entrando…' : 'Entrar' }}</button>
             <p class="text-center mt-3 mb-0"><a routerLink="/esqueci-senha" class="link-recuperar">Esqueci minha senha</a></p>
         </form>
         }
@@ -82,7 +82,7 @@
                     placeholder="Digite seu login" autocomplete="username">
                 <div class="invalid-feedback">O login é obrigatório.</div>
             </div>
-            <button type="submit" class="btn btn-login w-100" [disabled]="carregando() || esqueciForm.invalid">
+            <button type="submit" class="btn btn-login w-100" [disabled]="carregando() || esqueciForm.invalid" [attr.aria-busy]="carregando()">
                 {{ carregando() ? 'Enviando...' : 'Enviar link' }}
             </button>
             <p class="text-center mt-3 mb-0"><a routerLink="/login" class="link-recuperar">Voltar ao login</a></p>
@@ -124,7 +124,7 @@
                 <input type="checkbox" class="form-check-input" id="togglePassword2" (change)="mostrarSenha = !mostrarSenha">
                 <label class="form-check-label" for="togglePassword2">Mostrar senha</label>
             </div>
-            <button type="submit" class="btn btn-login w-100" [disabled]="carregando() || redefinirForm.invalid">
+            <button type="submit" class="btn btn-login w-100" [disabled]="carregando() || redefinirForm.invalid" [attr.aria-busy]="carregando()">
                 {{ carregando() ? 'Salvando...' : 'Redefinir senha' }}
             </button>
             <p class="text-center mt-3 mb-0"><a routerLink="/esqueci-senha" class="link-recuperar">Pedir um novo link</a></p>

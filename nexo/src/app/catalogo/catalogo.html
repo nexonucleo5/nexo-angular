@@ -32,7 +32,7 @@
       <h5 class="text-main fw-bold mb-3">Matérias</h5>
       <div class="lista-materias">
         @for (m of materias(); track m.id) {
-          <button class="materia-item"
+          <button class="materia-item" nxRipple
                   [class.selecionada]="m.id === materiaSelecionadaId()"
                   (click)="selecionarMateria(m.id)">
             <div class="d-flex justify-content-between align-items-center gap-2">
@@ -75,7 +75,7 @@
         } @else {
           <div class="d-flex flex-column gap-2">
             @for (c of pagina().visiveis; track c.id; let i = $index) {
-              <div class="conteudo-row p-3 d-flex align-items-center gap-3 flex-wrap"
+              <div class="conteudo-row p-3 d-flex align-items-center gap-3 flex-wrap" nxRipple
                    [class.fora-do-ar]="!c.publicado">
 
                 <!-- Setas de ordem: a sequência é do conjunto, e o servidor
@@ -112,6 +112,7 @@
                 <button class="btn-sm px-3 py-1"
                         [ngClass]="c.publicado ? 'btn btn-dark-custom' : 'gradient-btn'"
                         [disabled]="acaoEmCurso() !== null"
+                        [attr.aria-busy]="acaoEmCurso() === c.id"
                         (click)="alternarPublicadoConteudo(c)">
                   @if (acaoEmCurso() === c.id) {
                     <svg class="ic girando" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-refresh"></use></svg>

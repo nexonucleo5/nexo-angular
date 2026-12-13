@@ -25,7 +25,7 @@
                                      [style.--lista-h]="contatos().length * alturaLinha + 'px'"
                                      aria-label="Contatos">
           <div class="contato-linha" *cdkVirtualFor="let c of contatos(); trackBy: trackContato">
-            <div class="contato-item p-3" role="button" tabindex="0"
+            <div class="contato-item p-3" role="button" tabindex="0" nxRipple
                  [class.active]="contatoSelecionado()?.id === c.id"
                  [attr.aria-current]="contatoSelecionado()?.id === c.id ? 'true' : null"
                  (click)="selecionar(c)"
@@ -72,7 +72,7 @@
                 <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-trash"></use></svg>
               </button>
             }
-            <div class="bolha" [class.minha]="minha(m)" [class.com-anexo]="m.anexos?.length">
+            <div class="bolha" nxRipple [class.minha]="minha(m)" [class.com-anexo]="m.anexos?.length">
               @if (m.anexos?.length) {
                 <div class="anexos">
                   @for (a of m.anexos ?? []; track a.id) {
@@ -172,6 +172,7 @@
             } @else {
               <button type="button" class="btn btn-enviar px-3" (click)="enviar()"
                       [disabled]="enviando() || (!pendentes().length && !conectado())"
+                      [attr.aria-busy]="enviando()"
                       title="Enviar" aria-label="Enviar">
                 <svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-send"></use></svg>
               </button>

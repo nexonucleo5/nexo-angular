@@ -74,7 +74,7 @@
           }
         </div>
 
-        <button type="submit" class="btn-salvar" [disabled]="enviando()">
+        <button type="submit" class="btn-salvar" [disabled]="enviando()" [attr.aria-busy]="enviando()">
           {{ enviando() ? 'Salvando…' : 'Salvar nova senha' }}
         </button>
       </form>
