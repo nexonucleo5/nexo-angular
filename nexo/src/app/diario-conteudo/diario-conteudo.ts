@@ -12,10 +12,11 @@ interface HistoricoView {
 }
 
 /** Conteúdo ministrado: formulário de registro e histórico de aulas da turma. */
+import { NxPulso } from '../core/nx-pulso';
 @Component({
   selector: 'app-diario-conteudo',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, NxPulso],
   templateUrl: './diario-conteudo.html',
   styleUrl: './diario-conteudo.scss',
 })

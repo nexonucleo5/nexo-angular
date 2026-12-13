@@ -5,7 +5,7 @@
   </section>
 
   @if (mensagemSucesso()) {
-    <div class="alert alert-success py-2 mb-3" role="status">{{ mensagemSucesso() }}</div>
+    <div class="alert alert-success py-2 mb-3" role="status" [nxPulso]="mensagemSucesso()" [nxPulsoAoCriar]="true">{{ mensagemSucesso() }}</div>
   }
   @if (mensagemErro()) {
     <div class="alert alert-danger py-2 mb-3" role="alert">{{ mensagemErro() }}</div>

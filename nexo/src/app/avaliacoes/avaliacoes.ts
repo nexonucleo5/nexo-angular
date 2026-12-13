@@ -44,10 +44,11 @@ const STATUS_CLASSE: Record<StatusAvaliacao, string> = {
   CORRIGIDA: 'concluida',
 };
 
+import { NxPulso } from '../core/nx-pulso';
 @Component({
   selector: 'app-avaliacoes',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, Icone],
+  imports: [CommonModule, FormsModule, RouterLink, Icone, NxPulso],
   templateUrl: './avaliacoes.html',
   styleUrl: './avaliacoes.scss',
 })

@@ -15,7 +15,7 @@
   </div>
 
   <!-- ── Feedback ─────────────────────────────────────── -->
-  <div *ngIf="mensagemSucesso()" class="alert alert-success">{{ mensagemSucesso() }}</div>
+  <div *ngIf="mensagemSucesso()" class="alert alert-success" [nxPulso]="mensagemSucesso()" [nxPulsoAoCriar]="true">{{ mensagemSucesso() }}</div>
   <div *ngIf="mensagemErro()" class="alert alert-danger">{{ mensagemErro() }}</div>
 
   <div *ngIf="acesso() as a" class="alert alert-info d-flex align-items-center gap-3 mb-4 flex-wrap">

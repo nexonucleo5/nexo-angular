@@ -8,10 +8,11 @@ import { BLOCOS_POR_PERFIL } from './perfil-blocos';
 import { FotoPerfil } from '../foto-perfil/foto-perfil';
 import { Icone } from '../icone/icone';
 
+import { NxPulso } from '../core/nx-pulso';
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [CommonModule, NgComponentOutlet, FormsModule, FotoPerfil, Icone],
+  imports: [CommonModule, NgComponentOutlet, FormsModule, FotoPerfil, Icone, NxPulso],
   templateUrl: './perfil.html',
   styleUrl: './perfil.scss',
 })

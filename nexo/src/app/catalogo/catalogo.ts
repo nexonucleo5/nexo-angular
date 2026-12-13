@@ -20,10 +20,11 @@ import { NxExagero } from '../core/nx-exagero';
  * <p>Não há apagar de propósito: excluir um conteúdo levaria junto o registro de
  * quem já o concluiu, e é justamente esse registro que mede a retenção.
  */
+import { NxPulso } from '../core/nx-pulso';
 @Component({
   selector: 'app-catalogo',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, NxRipple, NxExagero, Confirmacao],
+  imports: [CommonModule, FormsModule, RouterLink, NxRipple, NxExagero, NxPulso, Confirmacao],
   templateUrl: './catalogo.html',
   styleUrl: './catalogo.scss',
 })

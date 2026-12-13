@@ -11,7 +11,7 @@
     <p class="text-danger small" role="alert"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-alert"></use></svg> {{ msg }}</p>
   }
   @if (acaoSucesso(); as msg) {
-    <p class="text-success small" role="status"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-check"></use></svg> {{ msg }}</p>
+    <p class="text-success small" role="status" [nxPulso]="msg" [nxPulsoAoCriar]="true"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-check"></use></svg> {{ msg }}</p>
   }
 
   @if (carregando()) {
@@ -35,7 +35,7 @@
               {{ d.materia || 'Geral' }} • {{ d.nivel || 'sem nível' }} • {{ d.xp }} XP • {{ d.tempoMin }} min
             </small>
           </div>
-          <span class="badge-compliance" [ngClass]="d.publicado ? 'status-ok' : 'status-danger'">
+          <span class="badge-compliance" [nxExagero]="d.publicado" [ngClass]="d.publicado ? 'status-ok' : 'status-danger'">
             <span [class.ic-off]="!d.publicado"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-eye"></use></svg></span>
             {{ d.publicado ? 'No ar' : 'Fora do ar' }}
           </span>

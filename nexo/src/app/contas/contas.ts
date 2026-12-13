@@ -22,10 +22,11 @@ const PAPEL_LABEL: Record<PapelConta, string> = {
  * nome e login estão aqui apenas para se saber de quem é a conta que se vai
  * desativar.
  */
+import { NxPulso } from '../core/nx-pulso';
 @Component({
   selector: 'app-contas',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, NxPulso],
   templateUrl: './contas.html',
   styleUrl: './contas.scss',
 })

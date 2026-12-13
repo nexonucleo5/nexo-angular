@@ -6,48 +6,48 @@ Implementa o Bloco D (D-1 a D-6) depois de `nexo-animacoes`, reaproveitando os t
 
 ## Tasks
 
-- [ ] 1. Preparação e base compartilhada (D-0)
-  - [ ] 1.1 Confirmar a dependência e os tokens reais da SPEC 19
+- [x] 1. Preparação e base compartilhada (D-0)
+  - [x] 1.1 Confirmar a dependência e os tokens reais da SPEC 19
     - Conferir em `src/styles/nexo-tokens.scss` os nomes dos tokens de duração, easing e distância criados por `nexo-animacoes`
     - Trocar os alias do `design.md` pelos nomes reais; se faltar token, registrar em `DOCUMENTACAO-PROJETO-APLICADO.md` e parar a tarefa afetada
     - Confirmar se `nexo-animacoes` já criou um serviço de movimento reduzido e reutilizá-lo; senão criar `MovimentoReduzidoService`
     - _Requirements: 1.1, 1.2, 1.3_
 
-  - [ ] 1.2 Criar a base de classes globais e o teste de CSS
+  - [x] 1.2 Criar a base de classes globais e o teste de CSS
     - Criar o bloco D em `src/styles.scss` (classes `nx-pulso`, `nx-troca-icone`, `nx-revela-*`, `nx-sem-entrada`) usando só tokens
     - Criar `detalhes-design-css.spec.ts` (padrão de `core/mobile-css.spec.ts`): sem `ms`/`s`/`cubic-bezier` soltos, só `transform`/`opacity` (mais `filter` em D-2 e `clip-path` em D-4), bloco `prefers-reduced-motion` e `.sem-animacoes`
     - _Requirements: 1.1, 1.3, 1.4, 1.5_
 
-  - [ ] 1.3 Criar a base de verificação CDP
+  - [x] 1.3 Criar a base de verificação CDP
     - Criar `detalhes-design-lib.mjs` em `C:\Users\olafe\Documents\nexo-31-evidencias\scripts\` com viewports (1366 x 900 e 390), tema claro/escuro, `prefers-reduced-motion` e gravação de JSON e capturas na pasta de evidências
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5_
 
-- [ ] 2. Checkpoint - Ensure all tests pass
+- [x] 2. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
   - Rodar `npm run test:ci` e `npm run build`; commit `FEAT: base dos detalhes de design (tokens e testes)`
   - _Requirements: 9.1, 9.3, 9.4_
 
-- [ ] 3. D-1 Pulsar para confirmar
-  - [ ] 3.1 Implementar `NxPulsoDirective`
+- [x] 3. D-1 Pulsar para confirmar
+  - [x] 3.1 Implementar `NxPulsoDirective`
     - Aplicar `.nx-pulso` (1 → 1,08 → 1, uma vez, `transform`), remover em `animationend`, reiniciar sem empilhar, ignorar com movimento reduzido
     - _Requirements: 2.1, 2.2, 2.3, 2.8, 2.9_
 
-  - [ ] 3.2 Aplicar nos elementos de confirmação existentes
+  - [x] 3.2 Aplicar nos elementos de confirmação existentes
     - Selo "No ar/Fora do ar" em `catalogo.html` e `catalogo-desafios.html`
     - Mensagens de sucesso em `catalogo`, `catalogo-desafios`, `contas`, `diario-conteudo`, `avaliacoes`, `cadastro`
     - Botão Salvar de `perfil` e de `diario-frequencia` (sinal de um ciclo `salvouAgora`, sem criar mensagem nova)
     - Garantir que o caminho de erro não pulsa
     - _Requirements: 2.4, 2.5, 2.6, 2.7_
 
-  - [ ]* 3.3 Escrever testes unitários da diretiva e dos pontos de uso
+  - [x]* 3.3 Escrever testes unitários da diretiva e dos pontos de uso
     - Aplica uma vez, reinicia, não pulsa em erro nem com movimento reduzido
     - _Requirements: 2.1, 2.3, 2.7, 2.8, 2.9_
 
-  - [ ] 3.4 Verificação CDP do D-1
+  - [x] 3.4 Verificação CDP do D-1
     - Script `detalhes-design-d1.mjs`: `getAnimations()` do selo, duração 280 a 320 ms, escala máxima 1,08, falha forçada sem pulso, desktop e 390 px, claro e escuro, movimento reduzido
     - _Requirements: 8.1, 8.2, 8.3, 8.5_
 
-- [ ] 4. Checkpoint D-1 - testes, build e commit
+- [x] 4. Checkpoint D-1 - testes, build e commit
   - Ensure all tests pass, ask the user if questions arise.
   - `npm run test:ci`, `npm run build`, documentar em `DOCUMENTACAO-PROJETO-APLICADO.md`; commit `FEAT: pulso de confirmação ao salvar e publicar (D-1)`
   - _Requirements: 9.1, 9.2, 9.3_

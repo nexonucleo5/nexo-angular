@@ -797,3 +797,12 @@ Suítes: `npm run test:ci` 44 arquivos / 329 testes; `npm run build` bundle inic
 - Conferir `Host` recebido no proxy TLS e rodar `nginx -t` e `curl -I -H "Host: ..."` onde houver Docker.
 - Arte da capa 1200x630 para o preview social.
 - Reiniciar o backend para o filtro de Host passar a valer no processo em execução.
+
+## Detalhes de design (branch 31)
+
+Bloco D (D-1 a D-6) da spec `nexo-detalhes-design`. Só `transform` e `opacity` (D-2 também `filter` nos ícones; D-4 também `clip-path` nas imagens pequenas), tudo com tokens (`--nx-dur-*`, `--nx-ease*`, `--nx-dist-*`) e desligado por `prefers-reduced-motion` e `.sem-animacoes`. CSS em `nexo/src/styles/detalhes-design.scss`; teste em `core/detalhes-design-css.spec.ts`.
+
+**D-0 (tokens).** Nomes reais da SPEC 19: `--nx-dur-fast` (150 ms), `--nx-dur-base` (250), `--nx-dur-slow` (350), `--nx-dur-antecipacao` (100), `--nx-ease`, `--nx-ease-out`, `--nx-ease-elastic`, `--nx-dist-1/2/3`. Nenhum token faltou. O serviço de movimento reduzido já existia como a função `movimentoReduzido()` (`core/nx-ripple.ts`); foi reaproveitada, sem criar `MovimentoReduzidoService`.
+
+| Item | Decisão | Resultado |
+| --- | --- | --- |

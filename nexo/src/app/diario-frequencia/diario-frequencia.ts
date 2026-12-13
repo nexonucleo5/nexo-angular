@@ -18,10 +18,11 @@ interface AlunoFreqView {
 }
 
 /** Chamada do dia: filtros de turma e data, estatísticas, marcação, salvar e exportar CSV. */
+import { NxPulso } from '../core/nx-pulso';
 @Component({
   selector: 'app-diario-frequencia',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, Icone],
+  imports: [CommonModule, FormsModule, RouterLink, Icone, NxPulso],
   templateUrl: './diario-frequencia.html',
   styleUrl: './diario-frequencia.scss',
 })
@@ -34,6 +35,8 @@ export class DiarioFrequencia implements OnInit {
   readonly mensagemSucesso = signal('');
   readonly mensagemErro = signal('');
   readonly salvando = signal(false);
+  /** Conta os salvamentos com sucesso; o botão Salvar pulsa a cada incremento (D-1). */
+  readonly salvouAgora = signal(0);
   readonly alunos = signal<AlunoFreqView[]>([]);
 
   readonly stats = computed(() => {
@@ -102,6 +105,7 @@ export class DiarioFrequencia implements OnInit {
     this.turmasApi.salvarFrequencia(turmaId, this.dataAula(), presencas).subscribe({
       next: (resumo) => {
         this.salvando.set(false);
+        this.salvouAgora.update((n) => n + 1);
         this.exibirSucesso(`Frequência salva! ${resumo.presentes} presentes, ${resumo.ausentes} ausentes.`);
       },
       error: () => {

@@ -76,7 +76,7 @@
     <p class="text-danger small"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-alert"></use></svg> {{ msg }}</p>
   }
   @if (acaoSucesso(); as msg) {
-    <p class="text-success small"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-check"></use></svg> {{ msg }}</p>
+    <p class="text-success small" [nxPulso]="msg" [nxPulsoAoCriar]="true"><svg class="ic" aria-hidden="true"><use href="assets/icones/nexo-icons.svg#ic-check"></use></svg> {{ msg }}</p>
   }
 
   <!-- ── Senha provisória recém-gerada ────────────────────── -->

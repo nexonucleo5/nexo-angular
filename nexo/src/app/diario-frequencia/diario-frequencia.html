@@ -10,7 +10,7 @@
   </section>
 
   @if (mensagemSucesso()) {
-    <div class="alert alert-success py-2 mb-3" role="status">{{ mensagemSucesso() }}</div>
+    <div class="alert alert-success py-2 mb-3" role="status" [nxPulso]="mensagemSucesso()" [nxPulsoAoCriar]="true">{{ mensagemSucesso() }}</div>
   }
   @if (mensagemErro()) {
     <div class="alert alert-danger py-2 mb-3" role="alert">{{ mensagemErro() }}</div>
@@ -52,7 +52,7 @@
       </h4>
       <div class="d-flex gap-2">
         <button class="btn btn-light-custom" (click)="marcarTodosPresentes()">Marcar Todos Presentes</button>
-        <button class="btn btn-gradient" [disabled]="salvando()" (click)="salvarFrequencia()">
+        <button class="btn btn-gradient" [nxPulso]="salvouAgora()" [disabled]="salvando()" (click)="salvarFrequencia()">
           <svg app-icone nome="save"></svg> Salvar Frequência
         </button>
       </div>

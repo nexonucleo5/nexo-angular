@@ -26,10 +26,11 @@ interface AcessoGerado {
  * escola. O do professor mantém os campos porque a validação de idade mínima
  * para lecionar continua sendo regra do servidor.
  */
+import { NxPulso } from '../core/nx-pulso';
 @Component({
   selector: 'app-cadastro',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, NxPulso],
   templateUrl: './cadastro.html',
   styleUrl: './cadastro.scss',
 })

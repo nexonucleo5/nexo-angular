@@ -8,10 +8,12 @@ import { DesafioAdminDTO } from '../core/api.models';
  * Desafios do catálogo: lista e publicação. Não há ordem a ajustar nem exclusão,
  * pelo mesmo motivo do catálogo de conteúdos (o registro de quem já fez mede a retenção).
  */
+import { NxExagero } from '../core/nx-exagero';
+import { NxPulso } from '../core/nx-pulso';
 @Component({
   selector: 'app-catalogo-desafios',
   standalone: true,
-  imports: [NgClass, RouterLink],
+  imports: [NgClass, RouterLink, NxExagero, NxPulso],
   templateUrl: './catalogo-desafios.html',
   styleUrl: './catalogo-desafios.scss',
 })

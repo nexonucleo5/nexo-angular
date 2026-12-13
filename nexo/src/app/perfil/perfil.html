@@ -41,7 +41,7 @@
                 </div>
             </div>
 
-            <div class="alert alert-success py-2 mt-3 mb-0" *ngIf="mensagem()">{{ mensagem() }}</div>
+            <div class="alert alert-success py-2 mt-3 mb-0" *ngIf="mensagem()" [nxPulso]="!mensagem().startsWith('❌') && mensagem()" [nxPulsoAoCriar]="true">{{ mensagem() }}</div>
 
             <!-- Formulário de edição inline -->
             <div class="edit-form mt-4" *ngIf="editando()">
